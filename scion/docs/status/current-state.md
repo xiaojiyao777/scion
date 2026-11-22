@@ -77,12 +77,20 @@ fixed driver accepted both problems' exposed engineering fixtures in
 Actual P6 task/cost/pilot design values still need freezing. P7 independent
 population and candidates still need actual evidence. [Design index](../../design/v0.5/README.md)
 
-November 22 parallel work prepared the [P5 open-question diagnosis](../../design/v0.5/v0.5-p5-e2-open-diagnosis.md).
-Both archived first H sessions had public observation available before they
-exported candidates. The stage cap ended the invocation after formal evaluation.
-The separate four-slot zero/four-cap diagnosis and CLI public subject
-and checker preflight are prepared with zero real generation dispatches. It uses
-a prospective diagnostic scope and preserves the existing E2 acceptance outcome.
+The November 22 P5 open-question diagnosis completed all four real-provider
+slots under the frozen zero/four formal-stage comparison. It used 173 of 384
+generation requests and 51 minutes 24.696 seconds of the three-hour batch cap.
+All requests returned successfully. Both zero-cap slots concluded without H/C.
+Both four-cap slots received a later H after formal feedback, reached four
+completed stages and retained champion v1. Three slots made no observation
+attempt. Warehouse-0's only observation request was rejected before execution.
+A provider-free replay reproduced the wall/output reservation failure and
+completed the public subject and checker when both limits left capacity.
+Two independent reviews checked the same four slots. The paired audit checked
+494 citations against the originals. Neither reviewer found a complete public
+measurement, explanation revision and changed next action in any slot.
+**E2 remains unestablished.** [Plan](../../design/v0.5/v0.5-p5-e2-open-diagnosis.md) · [Four-slot postrun and reviews](../experiments/v0.5/v05-p5-e2-open-diagnosis-postrun-20261122.md)
+
 P6's all-allocation handoff now carries original artifact references independently
 of process ratings. P7 now checks ordinary source bytes and known case-exposure
 conflicts, and distinguishes unverified evidence from native Protocol results.

@@ -238,6 +238,11 @@ the sole execution checklist):
   capacity diagnosis. Astra checked the comparison, stage exposure, resource
   envelope and review unit. All four exact configurations passed the provider-free
   CLI subject/checker preflight. [P5 diagnosis design and plan](design/v0.5/v0.5-p5-e2-open-diagnosis.md)
+- [x] Run the four real-provider diagnosis slots under 384 calls and a three-hour
+  batch cap. Close all four dispositions and complete independent double review.
+  The batch used 173 calls, with one rejected local observation request and no
+  provider errors or unstarted slot. Both reviews found no complete measurement,
+  explanation revision and changed next action. [Diagnosis postrun](docs/experiments/v0.5/v05-p5-e2-open-diagnosis-postrun-20261122.md)
 - [x] Connect P6 to P7 through an offline all-assignment handoff. Preserve
   missing references and pre-interruption promotion evidence separately from
   P6 reviews. Audit P7 source bytes, known case exposure and missing evidence
@@ -255,8 +260,8 @@ the sole execution checklist):
   promotion-chain and baseline checks, metric recomputation, and cross-problem
   fixed-funnel preflight. Actual confirmation retains its separate inputs and
   evidence requirements.
-- [ ] E2 empirical capability acceptance. Both open investigations lack a
-  jointly supported complete answer and no O-based revision chain was witnessed.
+- [ ] E2 empirical capability acceptance. The eight-slot follow-up and four-slot
+  diagnosis leave open research and O-based explanation revision unestablished.
   [P5 completion design](design/v0.5/v0.5-p5-e2-completion.md)
 - [ ] P6: finish the remaining offline acceptance cases, freeze the actual
   public pilot and use its results to size the repeated mechanism comparison. [P6 design](design/v0.5/v0.5-p6-mechanism-effect-design.md)
