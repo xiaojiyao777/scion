@@ -193,13 +193,29 @@ def validate_public_research_projection(context, *, phase):
     if keys != expected:
         raise ValueError("incomplete public research projection")
     capability = context["public_observation"]
-    if type(capability) is not dict or set(capability) - {"research_run"} != {
+    if type(capability) is not dict or set(capability) - {"research_run", "reservation_bounds"} != {
         "schema_version", "phase", "input_description", "args_description", "limits",
         "usage", "remaining_actions", "tool_results", "observation_enabled", "materials_enabled",
     } or capability["phase"] != phase or capability["schema_version"] != 1:
         raise ValueError("invalid public observation projection")
     if any(type(capability[key]) is not bool for key in ("observation_enabled", "materials_enabled")):
         raise ValueError("invalid research capability flags")
+    if "reservation_bounds" in capability:
+        modes = capability["reservation_bounds"]
+        if not capability["observation_enabled"] or type(modes) is not dict or set(modes) != {"subject_run", "analysis"}:
+            raise ValueError("invalid observation reservation bounds")
+        for bounds in modes.values():
+            if type(bounds) is not dict or set(bounds) != {
+                "wall_seconds", "cpu_seconds", "output_bytes", "memory_bytes", "scratch_bytes",
+            }:
+                raise ValueError("invalid observation reservation fields")
+            for field, interval in bounds.items():
+                is_wall = field == "wall_seconds"
+                lower = "exclusive_minimum" if is_wall else "minimum"
+                number_types = (int, float) if is_wall else (int,)
+                if (type(interval) is not dict or set(interval) != {lower, "maximum"}
+                        or any(type(value) not in number_types or value < 0 for value in interval.values())):
+                    raise ValueError("invalid observation reservation interval")
     if "research_run" in capability:
         run = capability["research_run"]
         if (type(run) is not dict or set(run) != {"run_intent", "formal_stage_limit", "formal_stages_used",

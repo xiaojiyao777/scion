@@ -56,6 +56,9 @@ def test_switches_are_independent(tmp_path, observation, materials):
         assert ctrl is None
         return
     first = opened(ctrl)
+    from scion.tests.unit.proposal.test_hypothesis_research_session import _snapshot
+    capability = first.augment(_snapshot(), actions=False).structured_context["public_observation"]
+    assert ("reservation_bounds" in capability) is observation
     result = note(first, "negative evidence")
     if not observation:
         assert first.execute(observe(first))["reason_code"] == "REQUEST_INVALID"

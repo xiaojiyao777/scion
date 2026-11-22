@@ -8,6 +8,7 @@ import tempfile
 
 from scion.observation.config import PublicResearchStop, TERMINAL_REASONS
 from scion.observation.sandbox import RunLimits
+from scion.observation.service import ReservationUnavailable
 from scion.observation.source import ObservationError, SourceCopier
 from scion.proposal.context_snapshot import _freeze_and_validate, validate_public_research_projection
 
@@ -129,6 +130,9 @@ class PublicResearchSession:
             if reason in TERMINAL_REASONS:
                 raise PublicResearchStop(reason, phase=self.phase)
             return result
+        except ReservationUnavailable as error:
+            return {"action": "observe", "ok": False, "mode": error.mode, "execution": "not_started",
+                    "reason_code": error.reason_code, "limit_violations": error.violations}
         except ObservationError as error:
             if error.reason_code in TERMINAL_REASONS:
                 raise PublicResearchStop(error.reason_code, phase=self.phase) from None
@@ -321,6 +325,9 @@ class PublicResearchSession:
         }
         if self.phase == "code":
             extra["research_handoff"] = [entry["ref"] for entry in self.handoff_entries]
+        if self.controller.observation_enabled:
+            extra["public_observation"]["reservation_bounds"] = {
+                mode: svc.reservation_bounds(mode) for mode in ("subject_run", "analysis")}
         if self.research_context is not None:
             extra["public_observation"]["research_run"] = self.research_context()
         validate_public_research_projection(extra, phase=self.phase)
@@ -354,7 +361,10 @@ class PublicResearchSession:
                "This ends the campaign, not a scientific judgment. Zero formal capacity forbids hypothesis export/staging/selection. "
                if self.investigation and self.phase == "hypothesis" else "")
             + "Public research tools are optional. Observe does not establish readiness or clear a failed falsifier. "
-            "handoff_refs selects only this H's files at finalization; C cannot browse history. "
+            + ("Observe limits cover the whole action. reservation_bounds lists each mode's resource bounds. "
+               "Reservation rejections return limit_violations with requested values and applicable bounds. "
+               if self.controller.observation_enabled else "")
+            + "handoff_refs selects only this H's files at finalization; C cannot browse history. "
             "Analysis scripts can import read_request and emit from scion.observation.wire; "
             "read_request()['instance'] maps each selected ref to {encoding: base64, data: ...}. "
             "Print text or emit a JSON value; subject observations never load the analysis script. "

@@ -8,7 +8,7 @@ import shutil
 import pytest
 
 from scion.observation.sandbox import ObservationSandbox, RunLimits
-from scion.observation.service import ObservationBudget, ObservationService
+from scion.observation.service import ObservationBudget, ObservationService, ReservationUnavailable
 from scion.observation.source import ObservationError, SourceBinding
 from scion.observation.source import SourceCopier, prepare_source
 from scion.problems.cvrp.public_observation import CvrpPublicObservationProvider
@@ -227,6 +227,51 @@ def test_insufficient_request_and_checker_reservation_do_not_launch(tmp_path):
     with pytest.raises(ObservationError, match="LIMIT_NOT_AVAILABLE"):
         observe(svc)
     assert not svc.stopped
+
+
+def test_reservation_bounds_match_admission_and_shared_headroom(tmp_path):
+    svc = service(tmp_path)
+    svc.budget = budget(total_wall_seconds=10, total_cpu_seconds=8)
+    svc.usage.update(wall_seconds=6.5, cpu_seconds=5.25)
+    subject = svc.reservation_bounds("subject_run")
+    analysis = svc.reservation_bounds("analysis")
+    assert subject["wall_seconds"] == {"exclusive_minimum": 3, "maximum": 3.5}
+    assert analysis["wall_seconds"] == {"exclusive_minimum": 1, "maximum": 3.5}
+    assert subject["cpu_seconds"] == {"minimum": 2, "maximum": 2}
+    assert analysis["cpu_seconds"] == {"minimum": 1, "maximum": 2}
+    edge = RunLimits(3.5, 2, CHECK.memory_bytes, CHECK.output_bytes + 1, CHECK.scratch_bytes)
+    svc._reserve("subject_run", edge)
+    svc._reserve("analysis", RunLimits(2, 1, 1, 1, 1))
+    invalid = RunLimits(3, 3, CHECK.memory_bytes - 1, CHECK.output_bytes, CHECK.scratch_bytes - 1)
+    with pytest.raises(ReservationUnavailable) as error:
+        svc._reserve("subject_run", invalid)
+    assert error.value.violations == {
+        field: {**bounds, "requested": getattr(invalid, field)} for field, bounds in subject.items()
+    }
+    svc.usage["wall_seconds"] = 7
+    with pytest.raises(ReservationUnavailable):
+        svc._reserve("subject_run", edge)
+    with pytest.raises(ReservationUnavailable):
+        svc._reserve("subject_run", replace(edge, wall_seconds=3))
+    svc._reserve("analysis", replace(edge, wall_seconds=3))
+    assert not svc.stopped
+    svc.usage["wall_seconds"] = 10
+    with pytest.raises(ObservationError, match="GLOBAL_RESEARCH_LIMIT"):
+        svc._reserve("subject_run", edge)
+    assert svc.stopped and svc.usage["started_subjects"] == 0
+
+
+def test_unrepresentable_subject_wall_reservation_keeps_analysis_available(tmp_path):
+    svc = service(tmp_path)
+    svc.budget = budget(preparation_wall_seconds=1e308, checker=replace(CHECK, wall_seconds=1e308),
+                        per_action=replace(RUN, wall_seconds=1.6e308), total_wall_seconds=1.7e308)
+    bounds = svc.reservation_bounds("subject_run")
+    json.dumps(bounds, allow_nan=False)
+    assert bounds["wall_seconds"]["exclusive_minimum"] >= bounds["wall_seconds"]["maximum"]
+    request = replace(RUN, wall_seconds=1.5e308)
+    with pytest.raises(ReservationUnavailable, match="LIMIT_NOT_AVAILABLE"):
+        svc._reserve("subject_run", request)
+    svc._reserve("analysis", request)
 
 
 def test_missing_isolation_does_not_execute(tmp_path):

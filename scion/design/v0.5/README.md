@@ -24,6 +24,7 @@ Git 阶段交接已完成：`v0.4` tag 指向 `eb339d32`，已通过 `6befa390` 
 - [P5b 实际研究记录](../../docs/experiments/v0.5/README.md)：固定矩阵的冻结输入、完整失败/无收益记录和过程验收；运行完成不等于 E2 通过。
 - [P5c 可复查实验与持续问题会话](v0.5-p5c-question-session-and-materials.md)：测试材料回读、实际源码保留、错误测试复核、无候选结束的接口与 Q01–Q15。A/B/C 已接入；C 显式 investigation 生命周期先由 V3 采纳再实施，旧正式模式不变；运行验证见 TASK/current-state。
 - [P5d 前瞻 E2 能力研究](../../docs/experiments/v0.5/v05-p5d-e2-preregistration-20261121.md)：P5c 后的新诊断、两问题开放调查、跨 attempt 复用机会和独立双评。首槽触发整批认证停止，E2 仍待验证。[实际运行与评审](../../docs/experiments/v0.5/v05-p5d-e2-postrun-20261121.md)
+- [P5 E2 公开观察的预留与失败恢复](v0.5-p5-e2-observation-reservation.md)规定两种观察模式的额度范围、逐项资源反馈及同一会话中的自主恢复。 [最小真实验证](v0.5-p5-e2-observation-recovery-verification.md)
 - [v0.4 阶段收官依据](../../docs/planning/v0.4/v04-stage-review-and-v05-research-mechanism-proposal-20261114.md)：M1–M5 与既有证据；详细机制以本目录的新设计为准。
 
 [V3](../scion-architecture-v3.md) 仍是唯一架构权威，

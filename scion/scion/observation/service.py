@@ -1,17 +1,26 @@
 """Host-only observation orchestration; H/C exposure is a separate P3 boundary."""
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, replace
-from contextlib import contextmanager
 import json
-from pathlib import Path
+import math
+import sys
 import tempfile
 import time
+from contextlib import contextmanager
+from dataclasses import asdict, dataclass, replace
+from pathlib import Path
 
 from scion.observation.materials import ResearchMaterials
 from scion.observation.sandbox import ObservationSandbox, RunLimits
 from scion.observation.source import ObservationError, SourceBinding, SourceCopier, prepare_source
 from scion.problem.public_input import PublicInputError, decode_public_json
+
+
+class ReservationUnavailable(ObservationError):
+    def __init__(self, mode, violations):
+        super().__init__("LIMIT_NOT_AVAILABLE")
+        self.mode = mode
+        self.violations = violations
 
 
 @dataclass(frozen=True)
@@ -36,7 +45,6 @@ class ObservationBudget:
     max_search_scan_bytes: int
 
     def __post_init__(self):
-        import math
         for name, value in vars(self).items():
             if name in {"per_action", "checker"}:
                 if type(value) is not RunLimits:
@@ -144,29 +152,54 @@ class ObservationService:
         return decode_public_json(raw, max_bytes=max_bytes or self.budget.max_input_bytes,
             max_depth=self.budget.max_json_depth, max_collection_items=self.budget.max_collection_items)
 
-    def _reserve(self, mode, limits):
-        cap = self.budget.per_action
-        if limits.wall_seconds <= self.budget.preparation_wall_seconds:
-            raise ObservationError("LIMIT_NOT_AVAILABLE")
-        if any(getattr(limits, key) > getattr(cap, key) for key in vars(cap)):
-            raise ObservationError("LIMIT_NOT_AVAILABLE")
-        required = [("started_analyses", self.budget.max_analysis_runs)] if mode == "analysis" else [
-            ("started_subjects", self.budget.max_subject_runs), ("started_checkers", self.budget.max_checker_runs)]
-        if (any(self.usage[key] >= cap for key, cap in required)
-                or self.usage["wall_seconds"] >= self.budget.total_wall_seconds
-                or self.usage["cpu_seconds"] >= self.budget.total_cpu_seconds
-                or self.materials.used_bytes() >= self.budget.max_storage_bytes):
-            self.stopped = True
-            raise ObservationError("GLOBAL_RESEARCH_LIMIT")
-        if (self.usage["wall_seconds"] + limits.wall_seconds > self.budget.total_wall_seconds
-                or self.usage["cpu_seconds"] + limits.cpu_seconds > self.budget.total_cpu_seconds):
-            raise ObservationError("LIMIT_NOT_AVAILABLE")
+    def _reserved(self, mode):
+        preparation = self.budget.preparation_wall_seconds
         if mode == "subject_run":
             check = self.budget.checker
-            if (limits.wall_seconds <= check.wall_seconds + self.budget.preparation_wall_seconds
-                    or limits.cpu_seconds <= check.cpu_seconds or limits.output_bytes <= check.output_bytes
-                    or limits.memory_bytes < check.memory_bytes or limits.scratch_bytes < check.scratch_bytes):
-                raise ObservationError("LIMIT_NOT_AVAILABLE")
+            return preparation + check.wall_seconds, check.cpu_seconds, check.output_bytes
+        return preparation, 0, 0
+
+    def reservation_bounds(self, mode):
+        budget = self.budget
+        cap = budget.per_action
+        check = budget.checker if mode == "subject_run" else None
+        wall, cpu, output = self._reserved(mode)
+        # Very large finite reservations can sum past the finite wall domain.
+        # Report an empty range without putting infinity in the turn snapshot.
+        maximum_wall = min(sys.float_info.max, cap.wall_seconds,
+                           max(0, budget.total_wall_seconds - self.usage["wall_seconds"]))
+        return {
+            "wall_seconds": {"exclusive_minimum": min(wall, sys.float_info.max), "maximum": maximum_wall},
+            "cpu_seconds": {"minimum": cpu + 1, "maximum": min(
+                cap.cpu_seconds, max(0, math.floor(budget.total_cpu_seconds - self.usage["cpu_seconds"])))},
+            "output_bytes": {"minimum": output + 1, "maximum": cap.output_bytes},
+            "memory_bytes": {"minimum": check.memory_bytes if check else 1, "maximum": cap.memory_bytes},
+            "scratch_bytes": {"minimum": check.scratch_bytes if check else 1, "maximum": cap.scratch_bytes},
+        }
+
+    def _reserve(self, mode, limits):
+        budget = self.budget
+        # Retain request-cap rejection ahead of checking the shared allowance.
+        within_action_cap = (limits.wall_seconds > budget.preparation_wall_seconds
+                             and all(getattr(limits, key) <= value for key, value in vars(budget.per_action).items()))
+        if within_action_cap:
+            required = [("started_analyses", budget.max_analysis_runs)] if mode == "analysis" else [
+                ("started_subjects", budget.max_subject_runs), ("started_checkers", budget.max_checker_runs)]
+            if (any(self.usage[key] >= cap for key, cap in required)
+                    or self.usage["wall_seconds"] >= budget.total_wall_seconds
+                    or self.usage["cpu_seconds"] >= budget.total_cpu_seconds
+                    or self.materials.used_bytes() >= budget.max_storage_bytes):
+                self.stopped = True
+                raise ObservationError("GLOBAL_RESEARCH_LIMIT")
+        violations = {}
+        for field, bounds in self.reservation_bounds(mode).items():
+            value = getattr(limits, field)
+            too_low = (value <= bounds["exclusive_minimum"] if "exclusive_minimum" in bounds
+                       else value < bounds["minimum"])
+            if too_low or value > bounds["maximum"]:
+                violations[field] = {"requested": value, **bounds}
+        if violations:
+            raise ReservationUnavailable(mode, violations)
 
     def observe(self, *, binding: SourceBinding, raw_input: bytes, public_args: dict,
                 seed: int, limits: RunLimits):
@@ -241,12 +274,9 @@ class ObservationService:
             setup_elapsed = time.monotonic() - start
             if setup_elapsed > self.budget.preparation_wall_seconds:
                 raise ObservationError("WALL_LIMIT")
-            check_limits = self.budget.checker
-            active = replace(limits, wall_seconds=limits.wall_seconds - self.budget.preparation_wall_seconds)
-            if analysis is None:
-                active = replace(active, wall_seconds=active.wall_seconds - check_limits.wall_seconds,
-                    cpu_seconds=active.cpu_seconds - check_limits.cpu_seconds,
-                    output_bytes=active.output_bytes - check_limits.output_bytes)
+            reserved_wall, reserved_cpu, reserved_output = self._reserved(mode)
+            active = replace(limits, wall_seconds=limits.wall_seconds - reserved_wall,
+                cpu_seconds=limits.cpu_seconds - reserved_cpu, output_bytes=limits.output_bytes - reserved_output)
             self._run("analysis" if analysis is not None else "subject", runs, staging,
                       inputs=input_dir, limits=active, analysis=analysis is not None)
             subject = next(iter(runs.values()))
@@ -269,6 +299,7 @@ class ObservationService:
                         checker_input = staging / "checker_input"
                         checker_input.mkdir()
                         self._json(checker_input / "request.json", {"instance": instance, "solution": payload["solution"]})
+                        check_limits = self.budget.checker
                         remaining_wall = limits.wall_seconds - (time.monotonic() - start)
                         if remaining_wall < check_limits.wall_seconds:
                             raise ObservationError("WALL_LIMIT")

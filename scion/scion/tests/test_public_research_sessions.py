@@ -206,6 +206,14 @@ def test_projection_is_detached_and_raw_bodies_only_in_user_data(tmp_path):
     assert got["data"] in after.user_prompt
     assert got["data"] not in json.dumps(after.system_blocks)
     assert before.structured_context["public_observation"]["tool_results"] == []
+    before_bounds = before.structured_context["public_observation"]["reservation_bounds"]
+    assert before_bounds["subject_run"]["wall_seconds"]["exclusive_minimum"] == 3
+    ctrl.service.usage["wall_seconds"] = ctrl.service.budget.total_wall_seconds - 4
+    code = opened(ctrl, "code")
+    code_bounds = code.augment(ctests._snapshot(), actions=False).structured_context["public_observation"]["reservation_bounds"]
+    assert code_bounds["subject_run"]["wall_seconds"]["maximum"] <= 4
+    assert before.structured_context["public_observation"]["reservation_bounds"] == before_bounds
+    assert before_bounds["subject_run"]["wall_seconds"]["maximum"] == RUN.wall_seconds
     # Existing recursive sensitive-key validation remains active.
     context = htests._context(include_history=False)
     context.update({k: v for k, v in after.structured_context.items() if k in {"public_observation", "research_material_index"}})

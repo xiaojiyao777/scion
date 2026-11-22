@@ -1,6 +1,7 @@
 """P5c C / Q11–Q15: operational conclusions without scientific authority."""
+import base64
 from copy import deepcopy
-from dataclasses import replace
+from dataclasses import asdict, replace
 import json
 from pathlib import Path
 
@@ -376,7 +377,6 @@ def test_q14_code_ignores_conclusion_and_ready_still_exports_immediately(tmp_pat
 
 
 def test_q12_cli_investigation_returns_zero_without_scientific_completion(tmp_path, monkeypatch):
-    from dataclasses import asdict
     from scion.cli.main import app
     from scion.proposal.engine import CreativeLayer
     problem = tmp_path / "problem-v1.yaml"
@@ -398,6 +398,78 @@ def test_q12_cli_investigation_returns_zero_without_scientific_completion(tmp_pa
     terminal = json.loads((tmp_path / "campaign" / "status.json").read_text())["run_result"]
     assert terminal["stop_reason"] == "research_concluded" and terminal["requested_rounds"] is None
     assert terminal["run_validity"]["reason"] == "invalid_no_evaluated_outcome"
+
+
+def test_warehouse_cli_reservation_feedback_and_deliberate_recovery(tmp_path, monkeypatch):
+    import yaml
+    from scion.cli.main import app
+    from scion.proposal.engine import CreativeLayer
+
+    problem = tmp_path / "problem-v1.yaml"
+    problem.write_text(yaml.safe_dump(wh._problem_v1().model_dump(mode="json")))
+    budget = config().budget
+    budget = replace(budget, preparation_wall_seconds=2,
+        per_action=replace(budget.per_action, wall_seconds=15, cpu_seconds=10, output_bytes=2**20),
+        checker=replace(budget.checker, wall_seconds=3, cpu_seconds=2),
+        max_source_bytes=64 * 1024**2, max_files_per_action=4000, max_storage_bytes=512 * 1024**2)
+    configs = {"input": {"current_question": QUESTION, "observations": []},
+        "limits": asdict(CodeResearchLimits()), "public": asdict(config(budget=budget))}
+    for name, value in configs.items():
+        (tmp_path / (name + ".json")).write_text(json.dumps(value))
+
+    def request(wall, output, rejected=()):
+        def action(snapshot):
+            context = snapshot.structured_context
+            observation = context["public_observation"]
+            assert observation["usage"]["started_subjects"] == observation["usage"]["started_checkers"] == 0
+            bounds = observation["reservation_bounds"]["subject_run"]
+            assert bounds["wall_seconds"] == {"exclusive_minimum": 5, "maximum": 15}
+            if rejected:
+                feedback = observation["tool_results"][-1]
+                assert feedback["reason_code"] == "LIMIT_NOT_AVAILABLE"
+                assert feedback["execution"] == "not_started"
+                assert set(feedback["limit_violations"]) == set(rejected)
+                for field, violation in feedback["limit_violations"].items():
+                    assert {k: v for k, v in violation.items() if k != "requested"} == bounds[field]
+                assert "limit_violations" in snapshot.user_prompt
+                assert "limit_violations" not in json.dumps(snapshot.system_blocks)
+            return {"action": "observe", "mode": "subject_run", "source_role": "current",
+                "input_ref": context["research_material_index"][0]["ref"], "seed": 0,
+                "public_args": {"time_limit_sec": 2, "max_iterations": 200}, "limits": {
+                    "wall_seconds": wall, "cpu_seconds": 3, "memory_bytes": 256 * 1024**2, "output_bytes": output}}
+        return action
+
+    def read_checker(snapshot):
+        observation = snapshot.structured_context["public_observation"]
+        result = observation["tool_results"][-1]
+        assert result["data"] == "valid"
+        assert observation["usage"]["started_subjects"] == observation["usage"]["started_checkers"] == 1
+        ref = next(ref for ref in result["output_refs"] if ref.endswith("/checker.result"))
+        return {"action": "read_research", "ref": ref, "offset": 0, "length": 4096}
+
+    def conclude(snapshot):
+        observation = snapshot.structured_context["public_observation"]
+        result = json.loads(base64.b64decode(observation["tool_results"][-1]["data"]))
+        assert result["consistency"] == result["feasibility"] == "pass"
+        assert observation["remaining_actions"] == budget.max_actions_per_session - 5
+        return CONCLUDE
+
+    script = HScript([request(5, 65536), request(10, 65536, ("wall_seconds", "output_bytes")),
+        request(5, 131072, ("output_bytes",)), request(10, 131072, ("wall_seconds",)), read_checker, conclude])
+    monkeypatch.setattr(CreativeLayer, "call_hypothesis_research_turn",
+        lambda _, snapshot: script.call_hypothesis_research_turn(snapshot))
+    campaign = tmp_path / "campaign"
+    result = CliRunner().invoke(app, ["run", "--problem", str(problem), "--mock-llm",
+        "--campaign-dir", str(campaign), "--run-intent", "investigation", "--formal-stage-limit", "0",
+        "--research-input", str(tmp_path / "input.json"), "--code-research-limits", str(tmp_path / "limits.json"),
+        "--public-research", str(tmp_path / "public.json"), "--provider-call-cap", "10", "--outer-hardwall-sec", "90",
+        "--protocol", str(wh.FIXTURE_DIR / "protocol.yaml"), "--split", str(wh.FIXTURE_DIR / "split_manifest.yaml"),
+        "--seeds", str(wh.FIXTURE_DIR / "seed_ledger.yaml")], catch_exceptions=False)
+    assert result.exit_code == 0, (result.output, result.exception)
+    assert len(script.snapshots) == 6 and not script.actions
+    terminal = json.loads((campaign / "status.json").read_text())["run_result"]
+    assert terminal["stop_reason"] == "research_concluded" and terminal["evaluated_rounds"] == 0
+    assert len(list((campaign / "public_research").glob("observation-*"))) == 1
 
 
 @pytest.mark.parametrize("fault", ["signal", "exception"])
