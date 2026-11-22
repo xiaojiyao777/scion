@@ -4,8 +4,8 @@ assign accepts a study declaration with tasks and seeds. verify replays the exac
 assignment. pilot and analyze accept the same declaration and assignment, plus
 a result bundle with dispositions, reviews and operator-recorded study issues.
 Review inputs carry already assessed binary judgments and pointers to independent
-originals. audit-reviews joins the archived initial assessments to those summaries
-and verifies cited bytes in a common blinded packet and its original evidence.
+originals. pilot and analyze verify those originals and their cited bytes before
+using the judgments. audit-reviews also exposes the archive checks on their own.
 Findings can cite their own run or their frozen public question; qualifying
 claims must come from their own run.
 Disposition records may include actual costs or null for unknown measurements.
@@ -51,7 +51,13 @@ DISPOSITIONS = {
 }
 REVIEW_FIELDS = ("run_ref", "reviewer_ref", "assessment_ref", "judgment", "claim_ref", "reason")
 REVIEW_DIMENSIONS = ("task_relevance", "evidence_scope", "next_action")
-AUDIT_COSTS = COSTS + ("public_storage_bytes", "formal_evaluated_rounds", "outer_wall_seconds")
+PUBLIC_RUN_BUDGETS = {
+    "started_subjects": "public_subject_runs",
+    "started_analyses": "public_analysis_runs",
+    "started_checkers": "public_checker_runs",
+}
+AUDIT_COSTS = COSTS + ("public_storage_bytes", "formal_evaluated_rounds", "outer_wall_seconds",
+                       *PUBLIC_RUN_BUDGETS)
 BUDGET_USAGE = {
     "physical_calls": "physical_calls",
     "research_wall_seconds": "public_wall_seconds",
@@ -59,6 +65,7 @@ BUDGET_USAGE = {
     "public_storage_bytes": "public_storage_bytes",
     "formal_evaluated_rounds": "formal_evaluated_rounds",
     "outer_wall_seconds": "outer_wall_seconds",
+    **PUBLIC_RUN_BUDGETS,
 }
 DISPOSITION_FIELDS = (
     "run_ref", "disposition", "terminal_reason", "terminal_ref", "evidence_status", "costs",
@@ -74,6 +81,10 @@ HANDOFF_CONTEXT = (
 FAMILY_ALPHA = 0.05
 PRACTICAL_DIFFERENCE = TARGET_HALFWIDTH = 0.20
 RANDOMIZATION_DRAWS = 100_000
+
+
+class _ReviewEvidenceIssue(ValueError):
+    """A citation could not be matched to the saved evidence."""
 
 
 def _study(declaration):
@@ -127,6 +138,7 @@ def _ceiling(repetitions):
         "public_wall_seconds": 8400 * repetitions,
         "public_cpu_seconds": 5520 * repetitions,
         "public_storage_bytes": 10 * 1024**3 * repetitions,
+        **dict.fromkeys(PUBLIC_RUN_BUDGETS.values(), 480 * repetitions),
         "external_confirmations": 0,
     }
 
@@ -146,6 +158,7 @@ def assign(declaration):
             arm_rng.shuffle(order)
             is_open = task["stratum"].endswith("/open")
             for position, arm in enumerate(order, 1):
+                public_run_cap = (96 if is_open else 24) if arm != "A" else 0
                 runs.append({
                     "run_ref": f"{block_ref}/{arm}",
                     "block_ref": block_ref,
@@ -167,6 +180,7 @@ def assign(declaration):
                         "public_cpu_seconds": (1200 if is_open else 180) if arm != "A" else 0,
                         "public_storage_bytes": (2 * 1024**3 if is_open else 512 * 1024**2)
                         if arm != "A" else 0,
+                        **dict.fromkeys(PUBLIC_RUN_BUDGETS.values(), public_run_cap),
                     },
                 })
     return {
@@ -191,7 +205,7 @@ def verify(declaration, assignment):
     return expected
 
 
-def _score(disposition, reviews):
+def _score(disposition, reviews, archive_checked):
     if disposition is None:
         return 0, "missing_disposition", True
     if disposition["disposition"] == "not_run":
@@ -202,6 +216,8 @@ def _score(disposition, reviews):
         return 0, "evidence_missing", True
     if len(reviews) != 2:
         return 0, "missing_independent_review", True
+    if not archive_checked:
+        return 0, "review_archive_unverified", True
     first, second = reviews
     if first["judgment"] != second["judgment"]:
         return 0, "reviews_disagree", True
@@ -214,7 +230,7 @@ def _score(disposition, reviews):
     return 1, "jointly_supported", False
 
 
-def _rows(assignment, results):
+def _rows(assignment, results, checked_runs=frozenset(), *, synthetic=False):
     fields(results, ("dispositions", "reviews", "study_issues"))
     for data in results.values():
         require(type(data) is list, "result bundle values must be lists")
@@ -246,7 +262,7 @@ def _rows(assignment, results):
     for planned in assignment["runs"]:
         key = planned["run_ref"]
         actual = dispositions.get(key)
-        score, reason, missing = _score(actual, reviews[key])
+        score, reason, missing = _score(actual, reviews[key], synthetic or key in checked_runs)
         rows.append({
             **planned, "actual": actual, "reviews": reviews[key],
             "Y": score, "Y_reason": reason, "missing_for_sensitivity": missing,
@@ -288,7 +304,9 @@ def _dispositions(run_refs, records):
                 continue
             require(type(value) in (float, int) and math.isfinite(value) and value >= 0,
                     "cost must be null or finite and nonnegative")
-            if name.endswith(("tokens", "_bytes")) or name in ("physical_calls", "formal_evaluated_rounds"):
+            if name.endswith(("tokens", "_bytes")) or name in (
+                "physical_calls", "formal_evaluated_rounds", *PUBLIC_RUN_BUDGETS,
+            ):
                 require(type(value) is int, "cost count must be integer")
             if row["disposition"] == "not_run":
                 require(value == 0, "not_run cannot contain nonzero costs")
@@ -378,7 +396,8 @@ def _audit_assessment(summary, assessment, blind_slot, public_question, check):
     }
 
 
-def audit_reviews(declaration, assignment, results, manifest, assessment_root, evidence_root, original_root):
+def audit_reviews(declaration, assignment, results, manifest, assessment_root, evidence_root, original_root,
+                  *, preserve_unverified=False):
     """Verify archived judgments and byte references, leaving semantics and blinding to reviewers."""
     ledger = verify(declaration, assignment)
     rows = _rows(ledger, results)
@@ -407,6 +426,8 @@ def audit_reviews(declaration, assignment, results, manifest, assessment_root, e
     def check(citation, run_path, public_question=None):
         fields(citation, ("path", "start", "end", "quote"))
         nonempty(citation["path"])
+        start, end = citation["start"], citation["end"]
+        require(type(start) is int and type(end) is int and 0 <= start < end, "invalid evidence range")
         entry = paths.get(citation["path"])
         require(entry is not None, "unmapped citation")
         origin = _relative_ref(entry["origin"])
@@ -414,7 +435,13 @@ def audit_reviews(declaration, assignment, results, manifest, assessment_root, e
         allowed_question = entry["origin"] == public_question and run_paths.isdisjoint(origin.parents)
         require(run_path in origin.parents or allowed_question,
                 "citation is outside its run and allowed frozen public question")
-        return check_original(citation, paths, evidence_root, original_root)
+        try:
+            return check_original(citation, paths, evidence_root, original_root)
+        except ValueError as error:
+            evidence_errors = {"evidence unavailable", "invalid evidence range", "quote mismatch"}
+            if preserve_unverified and str(error) in evidence_errors:
+                raise _ReviewEvidenceIssue(str(error)) from error
+            raise
 
     reviewed = []
     for row in rows:
@@ -429,18 +456,32 @@ def audit_reviews(declaration, assignment, results, manifest, assessment_root, e
                 assessments.append({"assessment_ref": path, "status": "missing_assessment"
                                     if raw is None else "missing_blind_slot"})
             else:
-                assessments.append(_audit_assessment(
-                    summary, raw, slots[ref], public_questions.get(row["block_ref"]), check,
-                ))
+                try:
+                    assessments.append(_audit_assessment(
+                        summary, raw, slots[ref], public_questions.get(row["block_ref"]), check,
+                    ))
+                except _ReviewEvidenceIssue as error:
+                    assessments.append({"assessment_ref": path, "status": "unverified_citation",
+                                        "reason": str(error)})
         reviewed.append({
             "run_ref": ref, "disposition": row["actual"]["disposition"] if row["actual"] else "unreported",
             "summaries": len(row["reviews"]), "assessments": assessments,
             "both_archives_checked": len(assessments) == 2 and all(a["status"] == "checked" for a in assessments),
         })
     return {
-        "study_ref": ledger["study_ref"], "runs": reviewed,
+        "study_ref": ledger["study_ref"], "runs": reviewed, "method": "original_byte_audit",
         "scope": "Archive and excerpt checks only; independence, blinding and scientific judgments require review",
     }
+
+
+def _reviewed_rows(declaration, ledger, results, archive, synthetic):
+    require(not synthetic or archive is None, "synthetic calculation cannot use review archives")
+    if archive is None:
+        method = "summary_only_calculation" if synthetic else "unverified_summary"
+        return _rows(ledger, results, synthetic=synthetic), {"method": method, "runs": []}
+    audit = audit_reviews(declaration, ledger, results, **archive, preserve_unverified=True)
+    checked = {row["run_ref"] for row in audit["runs"] if row["both_archives_checked"]}
+    return _rows(ledger, results, checked), audit
 
 
 def handoff(declaration, assignment, results, evidence_rows):
@@ -564,10 +605,10 @@ def _planning_value(row):
     return row["Y"]
 
 
-def pilot(declaration, assignment, results, funding_cap=None):
+def pilot(declaration, assignment, results, funding_cap=None, *, archive=None, synthetic=False):
     ledger = verify(declaration, assignment)
     require(ledger["phase"] == "pilot", "pilot needs a pilot assignment")
-    rows = _rows(ledger, results)
+    rows, review_audit = _reviewed_rows(declaration, ledger, results, archive, synthetic)
     blocks = _blocks(rows)
     contrasts = {}
     issues = _reported_issues(rows, results["study_issues"])
@@ -597,13 +638,18 @@ def pilot(declaration, assignment, results, funding_cap=None):
         repeats += 1
     unknown = any(cell["unknown"] for counts in contrasts.values() for cell in counts.values())
     ceiling = _ceiling(repeats)
+    planning_scope = "upper_bound_only" if unknown or issues else "observed_pilot"
+    if synthetic:
+        planning_scope = "synthetic_fixture"
     return {
         "study_ref": ledger["study_ref"], "pilot_ceiling": ledger["ceiling"],
         "contrasts": contrasts, "repetitions_per_stratum": repeats,
         "planned_halfwidths": halfwidths, "formal_ceiling": ceiling,
         "funding": _funding(funding_cap, ceiling), "study_issues": issues,
-        "planning_scope": "upper_bound_only" if unknown or issues else "observed_pilot",
-        "costs": _costs(rows),
+        "planning_scope": planning_scope,
+        "costs": _costs(rows), "runs": rows,
+        "review_basis": review_audit["method"],
+        "review_audit": review_audit,
     }
 
 
@@ -701,10 +747,10 @@ def _costs(rows):
     return result
 
 
-def analyze(declaration, assignment, results):
+def analyze(declaration, assignment, results, *, archive=None, synthetic=False):
     ledger = verify(declaration, assignment)
     require(ledger["phase"] == "formal", "analyze needs a formal assignment")
-    rows = _rows(ledger, results)
+    rows, review_audit = _reviewed_rows(declaration, ledger, results, archive, synthetic)
     blocks = _blocks(rows)
     issues = _reported_issues(rows, results["study_issues"])
     contrasts = {
@@ -733,7 +779,23 @@ def analyze(declaration, assignment, results):
         "runs": rows, "costs": _costs(rows),
         "costs_by_arm": {arm: _costs([row for row in rows if row["arm"] == arm]) for arm in ARMS},
         "study_issues": issues,
+        "review_basis": review_audit["method"],
+        "review_audit": review_audit,
     }
+
+
+def _analysis_archive(args):
+    roots = {
+        "assessment_root": args.assessment_root,
+        "evidence_root": args.evidence_root,
+        "original_root": args.original_root,
+    }
+    if not args.review_manifest and not any(roots.values()):
+        return None
+    require(not args.synthetic, "synthetic calculation cannot use review archive options")
+    require(args.review_manifest and all(roots.values()),
+            "review manifest and all three archive roots are required together")
+    return {"manifest": load(args.review_manifest), **roots}
 
 
 def main():
@@ -746,6 +808,11 @@ def main():
             command.add_argument("assignment")
         if name in {"pilot", "analyze"}:
             command.add_argument("results")
+            command.add_argument("--synthetic", action="store_true",
+                                 help="calculate from summary judgments for arithmetic fixtures")
+            command.add_argument("--review-manifest")
+            for root in ("assessment-root", "evidence-root", "original-root"):
+                command.add_argument(f"--{root}")
         if name != "verify":
             command.add_argument("output")
         if name == "pilot":
@@ -772,9 +839,6 @@ def main():
         elif args.command == "verify":
             verify(declaration, load(args.assignment))
             return
-        elif args.command == "pilot":
-            cap = load(args.funding_cap) if args.funding_cap else None
-            result = pilot(declaration, load(args.assignment), load(args.results), cap)
         elif args.command == "handoff":
             result = handoff(declaration, load(args.assignment), load(args.results), load(args.evidence))
         elif args.command == "audit-reviews":
@@ -782,7 +846,13 @@ def main():
                                    load(args.manifest), args.assessment_root, args.evidence_root,
                                    args.original_root)
         else:
-            result = analyze(declaration, load(args.assignment), load(args.results))
+            assignment, results = load(args.assignment), load(args.results)
+            archive = _analysis_archive(args)
+            if args.command == "pilot":
+                cap = load(args.funding_cap) if args.funding_cap else None
+                result = pilot(declaration, assignment, results, cap, archive=archive, synthetic=args.synthetic)
+            else:
+                result = analyze(declaration, assignment, results, archive=archive, synthetic=args.synthetic)
         write_new(args.output, result)
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.exit(2, f"{error}\n")

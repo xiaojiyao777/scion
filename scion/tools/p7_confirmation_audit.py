@@ -30,7 +30,8 @@ if str(SCION_ROOT) not in sys.path:
 from run_fixed_candidate_funnel import sources_equal
 from scion.config.protocol_config import ProtocolConfig
 from scion.config.split_manifest import SplitManifest
-from scion.core.models import PairwiseCaseFeedback
+from scion.core.decision import _PROTOCOL_ACTIONS
+from scion.core.models import Decision, PairwiseCaseFeedback
 from scion.core.public_refs import public_case_ref
 from scion.protocol.experiment.feedback import _aggregate_pairs_to_case_level
 from scion.protocol.experiment.selection import resolve_case_path_details
@@ -42,6 +43,11 @@ STAGES = {
     "validation": "validation",
     "frozen": "frozen",
     "retained": "frozen",
+}
+FIXED_FUNNEL_DECISIONS = {
+    "expanded_screening": "queue_validate",
+    "validation": "queue_frozen",
+    "frozen": "promote",
 }
 SEMANTIC_TERMINALS = {
     "NOT_CONFIRMED": "retained_not_executed",
@@ -518,8 +524,44 @@ def canary_audit(grid, canary):
     if canary["passed"]:
         require(details["complete_pairs_required"] is True and attempted == row["planned_pairs"],
                 "passing canary lacks complete pairs")
+        require(details.get("pair_failure_scope") is None
+                and not any(details.get(f"{side}_failed_pairs", 0)
+                            for side in ("candidate", "champion", "shared", "bilateral")),
+                "passing canary records a pair failure")
         row.update(valid_pairs=attempted, failed_pairs=0)
     return {**row, "attempted_pairs": attempted, "original_canary": canary}
+
+
+def check_completed_funnel(original, stage_rows):
+    canary = stage_rows[0]["original_canary"]
+    evaluated = [row for row in stage_rows[1:] if row["disposition"] == "recorded"]
+    require(canary["passed"] is bool(evaluated), "completed funnel contradicts its canary outcome")
+    for row in evaluated:
+        stage = row["stage"]
+        if stage in FIXED_FUNNEL_DECISIONS:
+            if row["decision"] is not None:
+                gate = row["gate_outcome"]
+                action = _PROTOCOL_ACTIONS[STAGES[stage]].get("fail" if gate is None else gate)
+                if any(failure["side"] == "candidate" for failure in row["failures"]):
+                    action = Decision.ABANDON
+                require(action is not None and row["decision"] == action.value,
+                        f"{stage} Decision differs from the native stage outcome")
+            advances = (row["gate_outcome"] == "pass" and row["failed_pairs"] == 0
+                        and row["decision"] == FIXED_FUNNEL_DECISIONS[stage])
+            require(advances == (stage != original["stop_stage"]),
+                    f"completed funnel contradicts the {stage} gate or Decision")
+
+    last = evaluated[-1] if evaluated else None
+    if last is None:
+        comparator_failed = canary["details"].get("pair_failure_scope") in {"champion", "shared", "bilateral"}
+    else:
+        comparator_failed = any(failure["side"] in {"champion", "both"} for failure in last["failures"])
+        if last["stage"] in FIXED_FUNNEL_DECISIONS:
+            require((last["decision"] is None) == comparator_failed,
+                    "stopping Decision contradicts the comparator evidence")
+    require(comparator_failed == (original["terminal_type"] == "INCOMPLETE_COMPARATOR_EVIDENCE")
+            and comparator_failed == (original["status"] == "completed_incomplete"),
+            "completed funnel terminal contradicts the comparator evidence")
 
 
 def read_exposures(research, roots):
@@ -663,6 +705,9 @@ def read_confirmation(plan, record, grids, budget, roots):
     stage_rows = [stage_row(grid, "not_executed" if completed else "unknown") for grid in grids.values()]
     if original.get("canary") is not None:
         stage_rows[0] = canary_audit(grids["canary"], original["canary"])
+    elif completed:
+        stage_rows[0] = stage_row(grids["canary"], "evidence_missing")
+        result["evidence_issues"].append("canary_record_unavailable")
     observed = record.get("observed_metrics_refs", {})
     require(set(observed) <= set(grids) - {"canary"}, "observed metrics contain an unknown stage")
     require(not observed or not completed, "completed funnel must use original terminal's stage references")
@@ -691,14 +736,10 @@ def read_confirmation(plan, record, grids, budget, roots):
     result["stages"] = stage_rows
     if not completed or result["evidence_issues"]:
         return result
+    check_completed_funnel(original, stage_rows)
     if "retained" in stages:
-        require(original.get("canary", {}).get("passed") is True, "retained stage lacks a passing canary")
         require(original.get("promotion", {}).get("decision") == "promote",
                 "retained stage lacks a promoted candidate snapshot")
-        require([stages[stage]["decision"] for stage in ("expanded_screening", "validation", "frozen")]
-                == ["queue_validate", "queue_frozen", "promote"], "retained stage lacks original Decision chain")
-        require(all(row["gate_outcome"] == "pass" and row["failed_pairs"] == 0 for row in stage_rows[1:-1]),
-                "retained stage followed an unsuccessful original Protocol stage")
     if original_type == "PROMOTED_RETAINED":
         require("retained" in stages and cost == budget, "retained pass lacks a retained stage or full solver budget")
         require(stage_rows[-1]["gate_outcome"] == "pass" and

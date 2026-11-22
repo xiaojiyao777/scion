@@ -222,3 +222,62 @@ def test_audit_reviews_cli_writes_report_once(tmp_path, review_archives):
     assert json.loads(before)["runs"][0]["both_archives_checked"]
     assert subprocess.run(cmd, capture_output=True, check=False).returncode == 2
     assert report.read_bytes() == before
+
+
+@pytest.mark.parametrize("archive_case", ["checked", "unprovided", "partial", "original_changed", "original_missing"])
+def test_pilot_cli_uses_only_verified_archives(tmp_path, review_archives, archive_case):
+    inputs = [tmp_path / f"input-{i}.json" for i in range(4)]
+    for path, payload in zip(inputs, review_archives[:4], strict=True):
+        save(path, payload)
+    _, assignment, results, manifest, assessments, evidence, original = review_archives
+    saved_claim = original / manifest["mapping"][0]["origin"]
+    if archive_case == "partial":
+        (assessments / "reviewer-two.json").unlink()
+    elif archive_case == "original_changed":
+        with saved_claim.open("r+b") as stream:
+            stream.seek(manifest["mapping"][0]["unmodified_segments"][0]["original_start"])
+            stream.write(b"x")
+    elif archive_case == "original_missing":
+        saved_claim.unlink()
+
+    report_path = tmp_path / "report.json"
+    cmd = [sys.executable, p6.__file__, "pilot", *map(str, inputs[:3]), str(report_path)]
+    if archive_case != "unprovided":
+        cmd += ["--review-manifest", str(inputs[3]), "--assessment-root", str(assessments),
+                "--evidence-root", str(evidence), "--original-root", str(original)]
+    process = subprocess.run(cmd, capture_output=True, check=False)
+    assert process.returncode == 0, process.stderr
+    report = json.loads(report_path.read_text())
+    first = report["runs"][0]
+    assert len(report["runs"]) == len(assignment["runs"])
+    assert first["reviews"] == results["reviews"]
+    assert report["runs"][-1]["Y_reason"] == "not_run"
+    if archive_case == "checked":
+        assert first["Y"] == 1 and first["Y_reason"] == "jointly_supported"
+        assert report["review_audit"]["runs"][0]["both_archives_checked"]
+    else:
+        assert first["Y"] == 0 and first["Y_reason"] == "review_archive_unverified"
+        assert first["missing_for_sensitivity"]
+        assert report["planning_scope"] == "upper_bound_only"
+        if archive_case == "unprovided":
+            assert report["review_basis"] == "unverified_summary"
+        else:
+            assert report["review_basis"] == "original_byte_audit"
+            audits = report["review_audit"]["runs"][0]["assessments"]
+            expected = "missing_assessment" if archive_case == "partial" else "unverified_citation"
+            assert audits[1]["status"] == expected
+
+
+def test_pilot_api_requires_matching_originals_for_current_judgments(review_archives):
+    study, assignment, results, manifest, assessment, evidence, original = review_archives
+    unverified = p6.pilot(study, assignment, results)
+    assert unverified["runs"][0]["Y_reason"] == "review_archive_unverified"
+    assert unverified["planning_scope"] == "upper_bound_only"
+    archive = {"manifest": manifest, "assessment_root": assessment, "evidence_root": evidence,
+               "original_root": original}
+    assert p6.pilot(study, assignment, results, archive=archive)["runs"][0]["Y"] == 1
+
+    for row in results["reviews"]:
+        row["reason"] = "different assessment summary with the same references"
+    with pytest.raises(ValueError, match="assessment differs from the analysis review row"):
+        p6.pilot(study, assignment, results, archive=archive)

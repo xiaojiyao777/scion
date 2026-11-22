@@ -260,11 +260,17 @@ the sole execution checklist):
   promotion-chain and baseline checks, metric recomputation, and cross-problem
   fixed-funnel preflight. Actual confirmation retains its separate inputs and
   evidence requirements.
+- [x] Re-run the two timed scripted CLI arm cases after the live P5 batch. Check
+  all three P6 public execution caps and require matching archived reviews in
+  the analysis CLI. Reconcile P7's completed funnel with the original canary,
+  Protocol gates, Decisions and comparator failure evidence.
 - [ ] E2 empirical capability acceptance. The eight-slot follow-up and four-slot
   diagnosis leave open research and O-based explanation revision unestablished.
   [P5 completion design](design/v0.5/v0.5-p5-e2-completion.md)
-- [ ] P6: finish the remaining offline acceptance cases, freeze the actual
-  public pilot and use its results to size the repeated mechanism comparison. [P6 design](design/v0.5/v0.5-p6-mechanism-effect-design.md)
+- [ ] P6: freeze and preflight the actual public pilot, including run paths,
+  exposure and shared stop checks. The real pilot requires separate budget
+  authorization. Use its results and the original E2 acceptance to plan the
+  formal mechanism comparison. [P6 design](design/v0.5/v0.5-p6-mechanism-effect-design.md)
 - [ ] P7: independently assess eligible full-solver outcomes and report stage
   conclusions. [P7 design](design/v0.5/v0.5-p7-independent-confirmation-design.md)
 

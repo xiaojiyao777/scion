@@ -170,7 +170,7 @@ def test_analysis_preserves_actual_call_overrun_without_changing_other_rows():
     first = ledger["runs"][0]
     cap = first["budget"]["physical_calls"]
     results["dispositions"][0]["costs"]["physical_calls"] = cap + 1
-    report = p6.analyze(study, ledger, results)
+    report = p6.analyze(study, ledger, results, synthetic=True)
     assert report["runs"][0]["actual"]["costs"]["physical_calls"] == cap + 1
     assert report["study_issues"] == [f"{first['run_ref']}: {cap + 1} calls exceed frozen cap {cap}"]
     assert all(row["classification"] == "incomplete" for row in report["contrasts"].values())
@@ -194,7 +194,7 @@ def test_partial_run_keeps_trace_cost_and_evidence_separate_from_unstarted(stop)
                   evidence_status="missing", trace_refs=[], costs={})
     results["reviews"] = [r for r in results["reviews"] if r["run_ref"] != second["run_ref"]]
 
-    report = p6.analyze(study, ledger, results)
+    report = p6.analyze(study, ledger, results, synthetic=True)
     measured, unstarted = report["runs"][:2]
     assert measured["actual"] == first and measured["Y"] == 1
     assert unstarted["actual"] == second and unstarted["Y_reason"] == "not_run"
@@ -217,11 +217,12 @@ def test_unstarted_cannot_claim_execution_trace_even_with_zero_cost():
         "trace_refs": ["copied/turn.json"], "costs": {"physical_calls": 0},
     }], "reviews": [], "study_issues": []}
     with pytest.raises(ValueError, match="not_run cannot contain execution evidence"):
-        p6.pilot(study, ledger, results)
+        p6.pilot(study, ledger, results, synthetic=True)
 
 
 @pytest.mark.parametrize("usage", ["research_wall_seconds", "research_cpu_seconds",
-                                 "public_storage_bytes", "formal_evaluated_rounds", "outer_wall_seconds"])
+                                 "public_storage_bytes", "formal_evaluated_rounds", "outer_wall_seconds",
+                                 "started_subjects", "started_analyses", "started_checkers"])
 def test_recorded_budget_overrun_preserves_actual_usage_and_flags_comparability(usage):
     study = declaration("pilot")
     ledger = p6.assign(study)
@@ -230,10 +231,27 @@ def test_recorded_budget_overrun_preserves_actual_usage_and_flags_comparability(
     measured = next(row for row in results["dispositions"] if row["run_ref"] == chosen["run_ref"])
     limit = chosen["budget"][p6.BUDGET_USAGE[usage]]
     measured["costs"][usage] = limit + 1
-    report = p6.pilot(study, ledger, results)
+    report = p6.pilot(study, ledger, results, synthetic=True)
     assert report["study_issues"] == [f"{chosen['run_ref']}: {limit + 1} {usage} exceed frozen cap {limit}"]
     assert report["costs"][usage]["known_total"] == limit + 1
-    assert report["planning_scope"] == "upper_bound_only"
+    assert report["planning_scope"] == "synthetic_fixture"
+
+
+def test_public_run_counts_preserve_missing_measurements_and_flag_disabled_arm():
+    study = declaration("pilot")
+    ledger = p6.assign(study)
+    results = results_for(ledger, constant_outcome(0, 0, 0))
+    chosen = next(row for row in ledger["runs"] if row["arm"] == "A")
+    measured = next(row for row in results["dispositions"] if row["run_ref"] == chosen["run_ref"])
+    measured["costs"].update(started_subjects=1, started_analyses=0, started_checkers=None)
+    report = p6.pilot(study, ledger, results, synthetic=True)
+    assert report["study_issues"] == [f"{chosen['run_ref']}: 1 started_subjects exceed frozen cap 0"]
+    assert report["costs"]["started_subjects"] == {"known_total": 1, "known_rows": 1, "unknown_rows": 23}
+    assert report["costs"]["started_analyses"] == {"known_total": 0, "known_rows": 1, "unknown_rows": 23}
+    assert report["costs"]["started_checkers"] == {"known_total": None, "known_rows": 0, "unknown_rows": 24}
+    measured["costs"]["started_subjects"] = 0.5
+    with pytest.raises(ValueError, match="cost count must be integer"):
+        p6.pilot(study, ledger, results, synthetic=True)
 
 
 @pytest.mark.parametrize("private_field", ["reference_ref", "exposure_record_ref"])
@@ -254,6 +272,7 @@ def test_assignment_replays_fixed_disjoint_cycles():
         "campaigns": 24, "physical_calls": 2880, "outer_wall_seconds": 108000,
         "formal_evaluated_rounds": 96, "public_wall_seconds": 16800,
         "public_cpu_seconds": 11040, "public_storage_bytes": 20 * 1024**3,
+        "public_subject_runs": 960, "public_analysis_runs": 960, "public_checker_runs": 960,
         "external_confirmations": 0,
     }
     for field in ledger["runs"][0]["budget"]:
@@ -271,6 +290,9 @@ def test_assignment_replays_fixed_disjoint_cycles():
             assert row["run_intent"] == "formal_target"
             assert row["public_observation_enabled"] == (row["arm"] != "A")
             assert row["research_materials_enabled"] == (row["arm"] == "C")
+            public_run_cap = {"open": 96, "diagnostic": 24}[row["stratum"].split("/")[1]]
+            for budget_field in p6.PUBLIC_RUN_BUDGETS.values():
+                assert row["budget"][budget_field] == (0 if row["arm"] == "A" else public_run_cap)
     assert [row["arm"] for row in ledger["runs"][:3]] == ["B", "A", "C"]
     study["tasks"].reverse()
     assert p6.verify(study, ledger) == ledger
@@ -313,13 +335,13 @@ def test_pilot_precision_and_budget_bounds(outcome, repeats, expected_counts):
     results = results_for(ledger, constant_outcome(*outcome))
     cap = {"physical_calls": 30000, "outer_wall_seconds": 2_000_000,
            "public_storage_bytes": 400 * 1024**3}
-    report = p6.pilot(study, ledger, results, cap)
+    report = p6.pilot(study, ledger, results, cap, synthetic=True)
     assert report["repetitions_per_stratum"] == repeats
     assert report["formal_ceiling"]["campaigns"] == 12 * repeats
     assert report["formal_ceiling"]["physical_calls"] == 1440 * repeats
     assert report["formal_ceiling"]["outer_wall_seconds"] == 54000 * repeats
     assert report["formal_ceiling"]["formal_evaluated_rounds"] == 48 * repeats
-    assert report["planning_scope"] == "observed_pilot"
+    assert report["planning_scope"] == "synthetic_fixture"
     for values, count in zip(report["contrasts"].values(), expected_counts, strict=True):
         assert all(item["known_discordant"] == count and item["unknown"] == 0 for item in values.values())
     assert report["funding"]["status"] == ("within_cap" if repeats == 19 else "exceeds_cap")
@@ -346,12 +368,12 @@ def test_pilot_unknown_pair_contributes_upper_bound(problem):
         actual["evidence_status"] = "missing"
     else:
         results["dispositions"].remove(actual)
-    report = p6.pilot(study, ledger, results)
+    report = p6.pilot(study, ledger, results, synthetic=True)
     for counts in report["contrasts"].values():
         assert counts[target["stratum"]] == {
             "known_discordant": 0, "unknown": 1, "planning_discordance": 1, "planning_variance": 0.75,
         }
-    assert report["planning_scope"] == "upper_bound_only"
+    assert report["planning_scope"] == "synthetic_fixture"
     assert report["repetitions_per_stratum"] > 19
 
 
@@ -361,7 +383,7 @@ def test_hand_calculated_contrasts_and_missing_review_bounds():
     outcomes = {stratum: dict(zip(p6.ARMS, outcome, strict=True)) for stratum, outcome in zip(
         p6.STRATA, [(0, 1, 1), (0, 1, 0), (1, 1, 1), (0, 0, 1)], strict=True)}
     results = results_for(ledger, outcomes)
-    report = p6.analyze(study, ledger, results)
+    report = p6.analyze(study, ledger, results, synthetic=True)
     assert report["by_arm"] == {"A": 0.25, "B": 0.75, "C": 0.75}
     ba, cb = (report["contrasts"][name] for name in ("B-A", "C-B"))
     assert (ba["effect"], cb["effect"]) == (0.5, 0.0)
@@ -373,7 +395,7 @@ def test_hand_calculated_contrasts_and_missing_review_bounds():
     target = next(row for row in ledger["runs"] if row["stratum"] == p6.STRATA[1] and row["arm"] == "B")
     dissent = next(row for row in results["reviews"] if row["run_ref"] == target["run_ref"])
     dissent.update(judgment="not_supported", claim_ref=None)
-    updated = p6.analyze(study, ledger, results)
+    updated = p6.analyze(study, ledger, results, synthetic=True)
     assert updated["contrasts"]["B-A"]["sensitivity_bounds"] == pytest.approx([11/24, 1/2])
     assert updated["contrasts"]["C-B"]["sensitivity_bounds"] == pytest.approx([0, 1/24])
     assert updated["contrasts"]["B-A"]["effect"] == pytest.approx(11/24)
@@ -385,14 +407,14 @@ def test_boundaries_stop_one_arm_without_dropping_any_run():
     study = declaration(repetitions=20)
     ledger = p6.assign(study)
     results = results_for(ledger, constant_outcome(0, 1, 1))
-    reviewed = p6.analyze(study, ledger, results)
+    reviewed = p6.analyze(study, ledger, results, synthetic=True)
     assert reviewed["contrasts"]["B-A"]["classification"] == "supports_practical_gain"
     assert reviewed["contrasts"]["C-B"]["classification"] == "does_not_support_target_gain"
     actual = results["dispositions"][-1]
     actual.update(disposition="not_run", terminal_reason="shared fault", terminal_ref=None,
                   evidence_status="missing", costs={})
     results["reviews"] = [row for row in results["reviews"] if row["run_ref"] != actual["run_ref"]]
-    stopped = p6.analyze(study, ledger, results)
+    stopped = p6.analyze(study, ledger, results, synthetic=True)
     assert len(stopped["runs"]) == 240
     assert stopped["runs"][-1]["Y_reason"] == "not_run"
     assert stopped["runs"][-1]["missing_for_sensitivity"] is False
@@ -406,7 +428,7 @@ def test_resource_stop_preserves_reviewed_evidence_within_budget():
     target = next(row for row in ledger["runs"] if row["arm"] == "B")
     recorded = next(row for row in results["dispositions"] if row["run_ref"] == target["run_ref"])
     recorded.update(disposition="resource_stop", terminal_reason="after supported conclusion")
-    reported = p6.analyze(study, ledger, results)
+    reported = p6.analyze(study, ledger, results, synthetic=True)
     measured = next(row for row in reported["runs"] if row["run_ref"] == target["run_ref"])
     assert measured["Y"] == 1
     contrast = reported["contrasts"]["B-A"]
@@ -420,9 +442,9 @@ def test_independent_scores_for_different_claims_are_disagreement():
     ledger = p6.assign(study)
     results = results_for(ledger, constant_outcome(1, 1, 1))
     results["reviews"][0]["claim_ref"] = "a different claim"
-    report = p6.pilot(study, ledger, results)
+    report = p6.pilot(study, ledger, results, synthetic=True)
     assert report["repetitions_per_stratum"] > 19
-    assert report["planning_scope"] == "upper_bound_only"
+    assert report["planning_scope"] == "synthetic_fixture"
 
 
 @pytest.mark.parametrize("field", ["reviewer_ref", "assessment_ref"])
@@ -432,7 +454,7 @@ def test_duplicate_initial_review_rejected(field):
     results = results_for(ledger, constant_outcome(0, 0, 0))
     results["reviews"][1][field] = results["reviews"][0][field]
     with pytest.raises(ValueError, match="requires independent reviews"):
-        p6.pilot(study, ledger, results)
+        p6.pilot(study, ledger, results, synthetic=True)
 
 
 def test_review_validation_separates_invalid_bundle_from_unknown():
@@ -442,15 +464,15 @@ def test_review_validation_separates_invalid_bundle_from_unknown():
     invalid = deepcopy(results)
     invalid["dispositions"].append(invalid["dispositions"][0])
     with pytest.raises(ValueError, match="duplicate disposition"):
-        p6.pilot(study, ledger, invalid)
+        p6.pilot(study, ledger, invalid, synthetic=True)
     invalid = deepcopy(results)
     invalid["reviews"][0]["run_ref"] = "unassigned review"
     with pytest.raises(ValueError, match="unassigned run"):
-        p6.pilot(study, ledger, invalid)
+        p6.pilot(study, ledger, invalid, synthetic=True)
     invalid = deepcopy(results)
     invalid["dispositions"][0]["costs"]["physical_calls"] = 0.1
     with pytest.raises(ValueError, match="cost count must be integer"):
-        p6.pilot(study, ledger, invalid)
+        p6.pilot(study, ledger, invalid, synthetic=True)
 
 
 def test_randomization_exact_and_sampled_zero_handling():
@@ -477,8 +499,11 @@ def test_ordinary_json_cli_uses_existing_plan_and_exclusive_outputs(tmp_path):
     assert invoke("verify", inputs, assigned).returncode == 0
     ledger = json.loads(assigned.read_text())
     result.write_text(json.dumps(results_for(ledger, constant_outcome(0, 0, 0))))
-    assert invoke("pilot", inputs, assigned, result, report).returncode == 0
+    assert invoke("pilot", inputs, assigned, result, report, "--synthetic").returncode == 0
     before = report.read_bytes()
-    assert json.loads(before)["repetitions_per_stratum"] == 19
-    assert invoke("pilot", inputs, assigned, result, report).returncode == 2
+    synthetic = json.loads(before)
+    assert synthetic["repetitions_per_stratum"] == 19
+    assert synthetic["review_basis"] == "summary_only_calculation"
+    assert synthetic["planning_scope"] == "synthetic_fixture"
+    assert invoke("pilot", inputs, assigned, result, report, "--synthetic").returncode == 2
     assert report.read_bytes() == before

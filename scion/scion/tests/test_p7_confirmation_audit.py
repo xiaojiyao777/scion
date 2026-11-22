@@ -204,6 +204,122 @@ def test_early_gate_failure_leaves_all_later_phases_unexecuted(tmp_path, sheet):
     assert outcome["stages"][1]["reason_codes"] == ["SCREENING_FAIL_CASE_QUALITY"]
 
 
+@pytest.mark.parametrize(("scope", "claim"), [
+    ("candidate", "retained_not_executed"),
+    ("champion", "incomplete_comparator"),
+])
+def test_native_canary_failure_closes_the_funnel(tmp_path, sheet, scope, claim):
+    path = tmp_path / "fixed-funnel/terminal.json"
+    terminal = read(path)
+    del terminal["promotion"], terminal["retained"]
+    terminal["canary"]["passed"] = False
+    terminal["canary"]["details"]["pair_failure_scope"] = scope
+    terminal["canary"]["reason_codes"] = [
+        "CANARY_CHAMPION_FAILURE" if scope == "champion" else "CANARY_FAILED"]
+    terminal.update(stages=[], stop_stage="canary", terminal_type="NOT_CONFIRMED",
+                    counters={"solver_subprocesses": 2})
+    if scope == "champion":
+        terminal.update(status="completed_incomplete", terminal_type="INCOMPLETE_COMPARATOR_EVIDENCE")
+    write(path, terminal)
+    outcome = result(sheet, tmp_path)
+    assert outcome["claim_status"] == claim
+    assert [row["attempted_pairs"] for row in outcome["stages"]] == [1, 0, 0, 0, 0]
+
+
+def test_completed_funnel_missing_canary_retains_stage_evidence(tmp_path, sheet):
+    path = tmp_path / "fixed-funnel/terminal.json"
+    terminal = read(path)
+    del terminal["canary"]
+    write(path, terminal)
+    outcome = result(sheet, tmp_path)
+    assert outcome["terminal_type"] == "PROMOTED_RETAINED"
+    assert outcome["claim_status"] == "no_confirmation_evidence"
+    assert outcome["evidence_issues"] == ["canary_record_unavailable"]
+    assert [row["disposition"] for row in outcome["stages"]] == ["evidence_missing"] + ["recorded"] * 4
+
+
+@pytest.mark.parametrize("failure_record", [
+    {"pair_failure_scope": "candidate"},
+    {"pair_failure_scope": "champion"},
+    {"pair_failure_scope": "shared"},
+    {"pair_failure_scope": "bilateral"},
+    {"candidate_failed_pairs": 1},
+])
+def test_passing_canary_cannot_record_a_failure(tmp_path, sheet, failure_record):
+    path = tmp_path / "fixed-funnel/terminal.json"
+    terminal = read(path)
+    terminal["canary"]["details"].update(failure_record)
+    write(path, terminal)
+    with pytest.raises(ValueError, match="passing canary records a pair failure"):
+        audit(sheet, [tmp_path])
+
+
+@pytest.mark.parametrize(("contradiction", "error"), [
+    ("passed_screening_but_stopped", "contradicts the expanded_screening gate or Decision"),
+    ("failed_screening_but_advanced", "contradicts the expanded_screening gate or Decision"),
+    ("failed_canary_but_advanced", "contradicts its canary outcome"),
+    ("comparator_incomplete_without_failure", "terminal contradicts the comparator evidence"),
+])
+def test_completed_funnel_cannot_claim_a_contradictory_stop(tmp_path, sheet, contradiction, error):
+    path = tmp_path / "fixed-funnel/terminal.json"
+    terminal = read(path)
+    del terminal["promotion"], terminal["retained"]
+    if contradiction == "failed_canary_but_advanced":
+        terminal["canary"]["passed"] = False
+    if contradiction in {"failed_screening_but_advanced", "comparator_incomplete_without_failure"}:
+        first = terminal["stages"][0]
+        gate = {"gate_outcome": "fail", "reason_codes": ["SCREENING_FAIL_CASE_QUALITY"]}
+        first["protocol"].update(gate)
+        first["decision"] = "continue_explore"
+        metrics_path = Path(first["protocol"]["raw_metrics_ref"])
+        write(metrics_path, {**read(metrics_path), **gate})
+    del terminal["stages"][2 if contradiction == "failed_screening_but_advanced" else 1:]
+    terminal.update(terminal_type="NOT_CONFIRMED", stop_stage=terminal["stages"][-1]["name"])
+    if contradiction == "comparator_incomplete_without_failure":
+        terminal.update(status="completed_incomplete", terminal_type="INCOMPLETE_COMPARATOR_EVIDENCE")
+    write(path, terminal)
+    with pytest.raises(ValueError, match=error):
+        audit(sheet, [tmp_path])
+
+
+@pytest.mark.parametrize(("last_index", "gate_outcome", "decision", "candidate_failure"), [
+    (0, "fail", "abandon", True),
+    (1, "fail", "abandon", False),
+    (2, "unclear", "continue_explore", False),
+])
+def test_stopped_stage_keeps_its_native_rejection(tmp_path, sheet, last_index, gate_outcome,
+                                                  decision, candidate_failure):
+    path = tmp_path / "fixed-funnel/terminal.json"
+    terminal = read(path)
+    del terminal["promotion"], terminal["retained"], terminal["stages"][last_index + 1:]
+    stage = terminal["stages"][-1]
+    stage["decision"] = decision
+    summary = stage["protocol"]
+    metrics_path = Path(summary["raw_metrics_ref"])
+    raw = read(metrics_path)
+    gate = {"gate_outcome": gate_outcome, "reason_codes": ["ORIGINAL_REJECTION"]}
+    summary.update(gate)
+    raw.update(gate)
+    if candidate_failure:
+        pair = raw["pairs"][-1]
+        failure = {"case": pair["case"], "seed": pair["seed"], "side": "candidate", "error_category": "timeout"}
+        pair.update(comparison="invalid", delta=None, failure=failure)
+        raw["failures"].append(failure)
+        stats = {"valid_pairs": len(raw["pairs"]) - 1, "failed_pairs": 1, "candidate_failed_pairs": 1}
+        raw.update(stats)
+        summary["stats"].update(stats)
+    write(metrics_path, raw)
+    terminal.update(terminal_type="NOT_CONFIRMED", stop_stage=stage["name"])
+    write(path, terminal)
+    assert result(sheet, tmp_path)["claim_status"] == "retained_not_executed"
+
+    for impossible in ("garbage", "promote", "queue_validate"):
+        stage["decision"] = impossible
+        write(path, terminal)
+        with pytest.raises(ValueError, match="Decision differs from the native stage outcome"):
+            audit(sheet, [tmp_path])
+
+
 def test_retained_negative_uses_native_gate_and_ci(tmp_path, sheet):
     path = tmp_path / "fixed-funnel/terminal.json"
     terminal = read(path)

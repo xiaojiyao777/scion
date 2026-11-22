@@ -110,9 +110,14 @@ recompute the recorded case-level metric from the original pairs. Both problem
 fixtures passed the fixed-funnel CLI preflight. On the previous E2 archive it
 recovered CVRP `no_candidate` and Warehouse v2 as a verified nomination for
 the interface exercise. That archive check executed zero independent confirmations.
-The current lightweight regression group had 219 passes and two timed tests
-deselected during the live P5 run. Those timed tests passed on the preserved
-prior check. [Historical archive interface evidence](/home/clawd/research/scion-experiments/v05-p5d-e2-followup-20261121/review/p7-offline-archive-audit-20261122.json)
+After the P5 batch, both timed scripted CLI cases passed again, one per
+problem. P6 now reconciles subject, analysis and checker starts separately
+against each frozen row. Its analysis CLI checks both saved assessments and
+their original excerpts before crediting a finding. P7 now reconciles
+completed funnel stops with the original canary, gates and Decisions.
+The latest focused suite has 244 passes, plus the two separately executed
+timed cases. Actual P6 pilot records and P7 independent confirmations remain
+pending. [Historical archive interface evidence](/home/clawd/research/scion-experiments/v05-p5d-e2-followup-20261121/review/p7-offline-archive-audit-20261122.json)
 
 **v0.5 is now the active design/development stage on `codex/v0.5-dev`.** The
 `v0.4` stage tag and integration into the remote default `master` have been
