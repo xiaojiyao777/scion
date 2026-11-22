@@ -94,6 +94,18 @@ The latest offline regression group had 159 passes, plus both two-problem arm
 checks. The public pilot has a six-task proposal and replayed 24-row assignment.
 [Pilot preparation](../../design/v0.5/v0.5-p6-public-pilot-preparation.md)
 
+The subsequent offline pass added P6 blinded-slot and original byte checks,
+per-slot accounting, and two-adapter exclusion checks for formal instances.
+P7 now binds nominations to the frozen campaign directory and checks the
+native promotion chain, baseline labels and candidate tree bytes. It can
+recompute the recorded case-level metric from the original pairs. Both problem
+fixtures passed the fixed-funnel CLI preflight. On the previous E2 archive it
+recovered CVRP `no_candidate` and Warehouse v2 as a verified nomination for
+the interface exercise. That archive check executed zero independent confirmations.
+The current lightweight regression group had 219 passes and two timed tests
+deselected during the live P5 run. Those timed tests passed on the preserved
+prior check. [Historical archive interface evidence](/home/clawd/research/scion-experiments/v05-p5d-e2-followup-20261121/review/p7-offline-archive-audit-20261122.json)
+
 **v0.5 is now the active design/development stage on `codex/v0.5-dev`.** The
 `v0.4` stage tag and integration into the remote default `master` have been
 published as explicitly requested. The default remains the existing direct-v3 path. Explicit `public_research`

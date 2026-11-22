@@ -4,7 +4,6 @@ from pathlib import Path
 
 import pytest
 
-
 SCION_ROOT = Path(__file__).resolve().parents[2]
 TRACE = "runs/cvrp-01/llm_traces/turn-1.json"
 TEXT = "测量后修订"
@@ -38,7 +37,7 @@ def review_inputs(tmp_path, monkeypatch):
         "byte_offsets_preserved": False,
         "unmodified_segments": [{"start": 2, "end": 2 + len(QUOTED), "original_start": 7}],
     }]
-    citation = dict(path="trace.json", start=2, end=2 + len(QUOTED), quote=TEXT)
+    citation = {"path": "trace.json", "start": 2, "end": 2 + len(QUOTED), "quote": TEXT}
 
     def summarize():
         return compare(form, *reviews, mapping, evidence, original)
@@ -99,7 +98,7 @@ def test_supported_findings_with_different_events_in_the_same_trace(review_input
 
 @pytest.mark.parametrize("change,error", [
     ("unrun_rating", "not_run cannot"),
-    ("missing_slot", "all eight"),
+    ("missing_slot", "all 8"),
     ("duplicate_slot", "duplicate slot"),
     ("required_na", "required dimension"),
     ("same_reader", "different reviewers"),
@@ -128,3 +127,25 @@ def test_misleading_review_rejected(review_inputs, change, error):
         conclusion["citations"] = [dict(citation, quote="最后的输出")]
     with pytest.raises(ValueError, match=error):
         summarize()
+
+
+def test_open_diagnosis_has_four_declared_rows_and_requires_coverage(tmp_path):
+    from tools.p5_e2_review import DIMENSIONS, compare
+
+    slots = ("open-cvrp-0", "open-warehouse-4", "open-cvrp-4", "open-warehouse-0")
+    form = {
+        "study": "p5-e2-open-diagnosis",
+        "runs": [{"run_id": slot, "dimensions": {dim: {} for dim in DIMENSIONS}}
+                 for slot in slots],
+    }
+    reviews = [deepcopy(form), deepcopy(form)]
+    for index, review in enumerate(reviews):
+        review.update(reviewer=f"reader-{index}", independence_and_blinding="Independent fixture")
+        for row in review["runs"]:
+            row.update(terminal="not_run", disposition_reason="Fixture batch stop")
+    report = compare(form, *reviews, [], tmp_path, tmp_path)
+    assert [row["run_id"] for row in report["runs"]] == list(slots)
+    assert report["dimensions"]["revision"]["not_run"] == 4
+    reviews[1]["runs"].pop()
+    with pytest.raises(ValueError, match="all 4"):
+        compare(form, *reviews, [], tmp_path, tmp_path)

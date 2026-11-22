@@ -8,7 +8,10 @@ case_ref, origin, exposure_kind and evidence_ref entries. Case and evidence
 references use the same path rules. A clear comparison of recorded cases
 still needs a review of catalog completeness and visibility. The claim_status
 field describes the original Protocol evidence. An interrupted output may cite
-orphaned native metrics in observed_metrics_refs.
+orphaned native metrics in observed_metrics_refs. The optional campaign_allocations
+list binds campaign_ref to a campaign_dir_ref from the frozen operator allocation.
+A comparison may cite comparator_origin_ref, a JSON object with comparator_kind
+and source_tree_ref.
 """
 from __future__ import annotations
 
@@ -16,15 +19,22 @@ import argparse
 import json
 import sys
 from collections import Counter
+from dataclasses import asdict
 from pathlib import Path
+from types import SimpleNamespace
 
 SCION_ROOT = Path(__file__).resolve().parents[1]
 if str(SCION_ROOT) not in sys.path:
     sys.path.insert(0, str(SCION_ROOT))
 
 from run_fixed_candidate_funnel import sources_equal
+from scion.config.protocol_config import ProtocolConfig
 from scion.config.split_manifest import SplitManifest
+from scion.core.models import PairwiseCaseFeedback
+from scion.core.public_refs import public_case_ref
+from scion.protocol.experiment.feedback import _aggregate_pairs_to_case_level
 from scion.protocol.experiment.selection import resolve_case_path_details
+from scion.protocol.stats import compute_eval_stats
 
 STAGES = {
     "canary": "canary",
@@ -41,9 +51,17 @@ SEMANTIC_TERMINALS = {
 }
 NOT_LAUNCHED = {"not_run", "driver_unsupported", "population_insufficient", "boundary_invalid"}
 COUNT_FIELDS = ("attempted_pairs", "valid_pairs", "failed_pairs")
+EFFECT_FIELDS = ("n_cases", "wins", "losses", "ties", "win_rate", "median_delta", "ci_low", "ci_high")
 COST_FIELDS = ("solver_subprocesses", "nominal_subject_seconds", "guarded_subject_seconds")
 EXPOSURE_KINDS = {"available", "executed", "disclosed", "unknown"}
 HOLDOUT_STAGES = {"frozen", "retained"}
+PROMOTION_TRANSITIONS = {
+    "expand_screening": ("screening", "screening"),
+    "queue_validate": ("screening", "validation"),
+    "expand_validation": ("validation", "validation"),
+    "queue_frozen": ("validation", "frozen"),
+    "promote": ("frozen", None),
+}
 
 
 def require(condition, message):
@@ -109,22 +127,197 @@ def has_promotion_refs(row):
     return all(row.get(key) for key in ("promotion_step_ref", "verification_ref", "protocol_refs"))
 
 
-def nomination(row, roots):
+def check_tree(expected, actual, roots, label):
+    state = source_byte_check(expected, actual, roots)
+    if state == "unavailable":
+        raise FileNotFoundError(f"{label} source tree unavailable")
+    require(state == "matches", f"{label} source bytes differ")
+
+
+def native_terminal(row, campaign, roots):
+    if campaign is None:
+        raise FileNotFoundError("frozen campaign allocation path unavailable")
+    if not row.get("terminal_ref"):
+        raise FileNotFoundError("native campaign terminal reference unavailable")
+    terminal = bounded_path(row["terminal_ref"], roots)
+    require(terminal.parent == campaign and terminal.name in {"status.json", "campaign_summary.json"},
+            "terminal reference differs from the frozen campaign allocation")
+    summary = read_object("campaign_summary.json", (campaign,))
+    status = read_available("status.json", (campaign,))
+    if status is None:
+        if terminal.name == "status.json":
+            raise FileNotFoundError("referenced native status file unavailable")
+        status = summary
+    for name in ("campaign_id", "champion_version", "champion_source_tree", "run_result"):
+        require(status[name] == summary[name], f"campaign terminal and summary disagree on {name}")
+    run = status["run_result"]
+    require(run["status"] in {"completed", "stopped"}, "campaign has no original terminal disposition")
+    if row["terminal_class"] in {"completed", "interrupted"}:
+        expected = {"completed": "completed", "interrupted": "stopped"}[row["terminal_class"]]
+        require(run["status"] == expected, "handoff terminal class differs from native terminal")
+    for handoff, native in (("formal_stage_limit", "formal_stage_limit"), ("completed_stages", "evaluated_rounds")):
+        if row.get(handoff) is not None and run.get(native) is not None:
+            require(row[handoff] == run[native], f"handoff {handoff} differs from native terminal")
+    champion_version = count(status["champion_version"], "terminal champion version", 1)
+    champion = bounded_path(status["champion_source_tree"], (campaign,))
+    require(champion == campaign / "champions" / f"champion_v{champion_version}",
+            "native terminal source does not name its champion version")
+    initial = campaign / "champions/champion_v1"
+    check_tree(initial, row.get("initial_tree_ref"), roots, "original initial")
+    if row.get("frozen_initial_tree_ref") is not None:
+        check_tree(row["frozen_initial_tree_ref"], initial, roots, "frozen initial and original initial")
+    check_tree(champion, row.get("terminal_champion_tree_ref"), roots, "original champion")
+    return summary["steps"], champion_version, champion
+
+
+def summary_step(ref, steps, campaign, roots):
+    require(isinstance(ref, str), "step reference must be text")
+    path, _, fragment = ref.partition("#")
+    require(bounded_path(path, roots) == campaign / "campaign_summary.json",
+            "step reference points to a different campaign summary")
+    prefix = "/steps/"
+    position = fragment.removeprefix(prefix)
+    require(fragment.startswith(prefix) and position.isascii() and position.isdecimal(),
+            "step reference must select /steps/<index>")
+    index = int(position)
+    require(index < len(steps), "step reference is outside the campaign summary")
+    return index
+
+
+def native_stage(step, stage, campaign):
+    outcome = step["execution_outcome"]
+    require(outcome["outcome"] == "evaluated" and outcome["provenance"]["stage"] == stage,
+            "original promotion stage was not evaluated")
+    protocol = step["protocol_result"]
+    ref = bounded_path(protocol["raw_metrics_ref"], (campaign,))
+    raw = read_object(ref, (campaign,))
+    require(raw["stage"] == stage == protocol["stage"], "original promotion stage differs from raw metrics")
+    require([public_case_ref(case, base_dir=campaign) for case in raw["case_ids"]] == protocol["case_ids"],
+            "original promotion case grid differs from raw metrics")
+    for field in ("seed_set", "gate_outcome", "reason_codes", "total_pairs", *COUNT_FIELDS):
+        require(raw[field] == protocol[field], f"original promotion {field} differs from raw metrics")
+    label = "expanded_screening" if stage == "screening" else stage
+    grid = {"stage": label, "cases": raw["case_ids"], "seeds": raw["seed_set"]}
+    require(stage_audit(grid, ref, raw)["disposition"] == "recorded", "original promotion stage is incomplete")
+    if step["decision"] not in {"expand_screening", "expand_validation"}:
+        require(raw["gate_outcome"] == "pass", "original promotion stage did not pass Protocol")
+    workspaces = set()
+    resolutions = raw.get("case_path_resolution", {}).get("cases", {})
+    for case in raw["case_ids"]:
+        resolution = resolutions.get(case, {})
+        baseline = resolution.get("champion", {})
+        if baseline.get("source") == "workspace" and baseline.get("safe") is True:
+            original_version = step["base_champion_version"]
+            require(bounded_path(baseline["matched_root"], (campaign,))
+                    == campaign / "champions" / f"champion_v{original_version}",
+                    "Protocol baseline workspace differs from the original champion version")
+        candidate = resolution.get("candidate", {})
+        if candidate.get("source") == "workspace" and candidate.get("safe") is True:
+            workspace = bounded_path(candidate["matched_root"], (campaign,))
+            require(workspace.parent == campaign / "candidate_workspaces" and workspace.name.startswith("candidate-"),
+                    "Protocol candidate path is not an original candidate workspace")
+            workspaces.add(workspace)
+    return ref, workspaces
+
+
+def evaluated_source(workspaces, campaign, branch):
+    if not workspaces:
+        raise FileNotFoundError("original Protocol metrics do not identify the evaluated source workspace")
+    require(len(workspaces) == 1, "original promotion stages resolve to different candidate workspaces")
+    workspace, = workspaces
+    if workspace.is_dir():
+        return workspace
+    retained = []
+    for index_path in (campaign / "public_research/retained_sources").glob("*/source.json"):
+        source = read_object(index_path, (campaign,))
+        if (source.get("kind") == "accepted_head" and source.get("branch") == branch
+                and source.get("original_path") == str(workspace)):
+            retained.append(index_path.parent / "tree")
+    if not retained:
+        raise FileNotFoundError("evaluated source workspace and its retained copy unavailable")
+    require(len(retained) == 1, "multiple retained copies claim the evaluated source workspace")
+    return retained[0]
+
+
+def check_promotion(row, campaign, steps, version, champion, roots):
+    promotion_index = summary_step(row["promotion_step_ref"], steps, campaign, roots)
+    verification_index = summary_step(row["verification_ref"], steps, campaign, roots)
+    promotes = [index for index, step in enumerate(steps) if step["decision"] == "promote"]
+    require(bool(promotes) and promotion_index == promotes[-1] and verification_index <= promotion_index,
+            "promotion reference is not the last original promotion")
+    promotion = steps[promotion_index]
+    require(version > 1 and promotion["base_champion_version"] == version - 1,
+            "original promotion does not explain terminal champion version")
+    root = steps[verification_index]
+    require(root["contract_passed"] is True and root["verification_passed"] is True
+            and root["canary_result"]["passed"] is True, "original candidate lacks Contract, Verification or canary")
+    branch = promotion["branch_id"]
+    require(bool(branch) and root["branch_id"] == branch, "Verification and promotion refer to different branches")
+    chain = [step for step in steps[verification_index:promotion_index + 1] if step["branch_id"] == branch]
+    rounds = [count(step["round"], "original round", 1) for step in chain]
+    require(rounds == sorted(set(rounds)), "original candidate stages are not chronological")
+    initial_version = version - 1
+    require(all(count(step["base_champion_version"], "original baseline version", 1) == initial_version for step in chain),
+            "original promotion steps use different baseline champion versions")
+    head_prefix = f"branch:{branch}:accepted-head:"
+    original_base = root["base_source_ref"]
+    head_number = 0
+    if original_base != f"champion:v{initial_version}":
+        require(isinstance(original_base, str) and original_base.startswith(head_prefix),
+                "Verification does not name the original champion or a branch accepted head")
+        position = original_base.removeprefix(head_prefix)
+        require(position.isascii() and position.isdecimal(), "invalid original Verification accepted head")
+        head_number = int(position)
+    accepted_head = f"{head_prefix}{head_number + 1}"
+    require(len(chain) > 1, "original confirmation stages lack a verified accepted head")
+    expected_stage, raw_refs, workspaces = "screening", [], set()
+    for step in chain[1:]:
+        require(step.get("base_source_ref") == accepted_head
+                and step.get("contract_passed") is None and step.get("verification_passed") is None,
+                "original confirmation stages do not reuse the verified accepted head")
+    for step in chain:
+        stage, next_stage = PROMOTION_TRANSITIONS[step["decision"]]
+        require(stage == expected_stage, "original promotion Decision sequence is inconsistent")
+        ref, stage_workspaces = native_stage(step, stage, campaign)
+        raw_refs.append(ref)
+        workspaces.update(stage_workspaces)
+        expected_stage = next_stage
+    supplied = [bounded_path(ref, roots) for ref in row["protocol_refs"]]
+    require(len(set(raw_refs)) == len(raw_refs) and len(set(supplied)) == len(supplied)
+            and raw_refs[-1] in supplied and set(supplied) <= set(raw_refs),
+            "Protocol references do not match the original promotion chain")
+    check_tree(champion, evaluated_source(workspaces, campaign, branch), roots, "evaluated candidate and champion")
+
+
+def nomination(row, campaign, roots):
     terminal = row["terminal_class"]
     initial = row.get("initial_tree_ref")
     champion = row.get("terminal_champion_tree_ref")
     source_bytes = source_byte_check(initial, champion, roots)
-    promotion_refs = has_promotion_refs(row)
-    promoted = source_bytes == "differs" and promotion_refs
+    has_refs = any(row.get(key) for key in ("promotion_step_ref", "verification_ref", "protocol_refs"))
+    evidence = {"status": "not_applicable", "issues": []}
     if terminal == "not_run":
-        require(not promotion_refs, "unstarted campaign cannot have a nomination")
+        require(not has_refs, "unstarted campaign cannot have a nomination")
         status = "not_run"
-    elif promoted:
-        status = "nominated"
-    elif terminal == "completed" and source_bytes == "matches" and not row.get("promotion_step_ref"):
-        status = "no_candidate"
     else:
         status = "nomination_incomplete"
+        try:
+            steps, version, native_champion = native_terminal(row, campaign, roots)
+            if terminal == "completed" and source_bytes == "matches" and not has_refs:
+                require(version == 1 and all(step["decision"] != "promote" for step in steps),
+                        "native terminal records a promotion despite the unchanged handoff")
+                status = "no_candidate"
+            else:
+                if not has_promotion_refs(row):
+                    raise FileNotFoundError("promotion, Verification or Protocol references unavailable")
+                require(source_bytes == "differs", "nominated tree does not differ from the original initial tree")
+                check_promotion(row, campaign, steps, version, native_champion, roots)
+                status = "nominated"
+            evidence["status"] = "checked"
+        except (FileNotFoundError, ValueError, KeyError, TypeError) as error:
+            evidence = {"status": "unavailable" if isinstance(error, FileNotFoundError) else "conflict",
+                        "issues": [str(error)]}
+    promoted = status == "nominated"
 
     cap = row.get("formal_stage_limit")
     completed = row.get("completed_stages")
@@ -145,6 +338,7 @@ def nomination(row, roots):
         "nomination_status": status,
         "candidate_source": champion if promoted else None,
         "initial_champion_bytes": source_bytes,
+        "nomination_evidence": evidence,
         "promotion_opportunity": {
             "formal_stage_limit": cap,
             "min_stages_from_start": minimum,
@@ -177,6 +371,22 @@ def planned_budget(plan):
     return grids, budget
 
 
+def comparator_origin(plan, roots):
+    ref = plan.get("comparator_origin_ref")
+    original = read_available(ref, roots)
+    if original is None:
+        return {"status": "unavailable", "origin_ref": ref, "issues": ["comparator_origin_unavailable"]}
+    issues = []
+    kind_differs = original["comparator_kind"] != plan["comparator_kind"]
+    if kind_differs:
+        issues.append("comparator_kind_differs_from_origin")
+    source_bytes = source_byte_check(original["source_tree_ref"], plan["comparator_source"], roots)
+    if source_bytes != "matches":
+        issues.append(f"comparator_origin_bytes_{source_bytes}")
+    status = "conflict" if kind_differs or source_bytes == "differs" else source_bytes
+    return {"status": status, "origin_ref": ref, "issues": issues}
+
+
 def stage_row(grid, state):
     return {"stage": grid["stage"], "planned_pairs": len(grid["cases"]) * len(grid["seeds"]),
             "disposition": state, **dict.fromkeys(COUNT_FIELDS, 0 if state == "not_executed" else None)}
@@ -187,6 +397,9 @@ def stage_audit(grid, ref, raw, summary=None):
     require(raw["stage"] == STAGES[name], f"mismatched {name} stage")
     for key, field in (("case_ids", "cases"), ("seed_set", "seeds")):
         require(raw[key] == grid[field], f"{name} {key} differs from frozen plan")
+        require(bool(raw[key]) and len(set(raw[key])) == len(raw[key]), f"{name} has an empty or duplicate {key}")
+    require(len({Path(case).name for case in raw["case_ids"]}) == len(raw["case_ids"]),
+            f"{name} records different cases with the same basename")
     expected = {(case, seed) for case in grid["cases"] for seed in grid["seeds"]}
     actual = [(pair["case"], pair["seed"]) for pair in raw["pairs"]]
     require(set(actual) <= expected and len(actual) == len(set(actual)),
@@ -222,7 +435,50 @@ def stage_audit(grid, ref, raw, summary=None):
         "decision": summary["decision"] if summary else None,
         "decision_reason_codes": summary.get("decision_reason_codes", []) if summary else [],
         "case_effect": summary["protocol"]["stats"] if summary else None,
+        "pair_outcomes": dict(Counter(pair["comparison"] for pair in raw["pairs"])),
     }
+
+
+def case_effect_audit(raw, original, config):
+    if config is None or "case_aggregation" not in raw or original is None:
+        return {"status": "unavailable", "issues": ["frozen_protocol_or_case_effect_unavailable"]}
+    if raw["complete"] is not True or raw["failed_pairs"]:
+        return {"status": "unavailable", "issues": ["incomplete_or_failed_pairs"]}
+    aggregation = raw["case_aggregation"]
+    effect_metric = config.effect_metric or None
+    if raw.get("objective_semantics") == "declared_objectives_weighted_sum":
+        effect_metric = "weighted_sum"
+    if (aggregation["method"] != config.case_aggregation
+            or aggregation["equivalence_band"] != config.case_equivalence_band
+            or (raw.get("effect_metric") or "") != config.effect_metric
+            or (aggregation["effect_metric"] or None) != effect_metric):
+        return {"status": "conflict", "issues": ["raw_case_aggregation_differs_from_frozen_protocol"]}
+    feedback = []
+    for pair in raw["pairs"]:
+        metrics = tuple(SimpleNamespace(name=name, signed_delta=value)
+                        for name, value in pair.get("metric_deltas", {}).items())
+        feedback.append(PairwiseCaseFeedback(case_id=Path(pair["case"]).name, seed=pair["seed"],
+                                            comparison=pair["comparison"], delta=pair["delta"],
+                                            objective_comparison=SimpleNamespace(metrics=metrics)))
+    try:
+        case_rows = _aggregate_pairs_to_case_level(
+            feedback, aggregation=aggregation["method"], effect_metric=aggregation["effect_metric"] or "",
+            equivalence_band=aggregation["equivalence_band"])
+        n_boot = 1000 if raw["stage"] == "screening" else config.gates.validation.bootstrap_n
+        stats = compute_eval_stats(
+            [row.comparison for row in case_rows], [row.delta for row in case_rows], n_boot=n_boot,
+            metric_deltas=[row.metric_deltas for row in case_rows],
+            metric_order=[effect_metric] if effect_metric else None, effect_metric=effect_metric)
+        raw_cases = index(raw["case_level_results"], "case_id")
+    except (ValueError, KeyError, TypeError) as error:
+        return {"status": "conflict", "issues": [str(error)]}
+    fields = {name: getattr(stats, name) for name in EFFECT_FIELDS}
+    issues = []
+    if {row.case_id: asdict(row) for row in case_rows} != raw_cases:
+        issues.append("raw_case_rows_differ_from_paired_cells")
+    if any(value != original.get(name) for name, value in fields.items()):
+        issues.append("native_effect_or_interval_differs_from_paired_cells")
+    return {"status": "conflict" if issues else "checked", "issues": issues, "recomputed": fields}
 
 
 def audit_input(plan, input_record, budget, output, roots):
@@ -411,6 +667,8 @@ def read_confirmation(plan, record, grids, budget, roots):
     require(set(observed) <= set(grids) - {"canary"}, "observed metrics contain an unknown stage")
     require(not observed or not completed, "completed funnel must use original terminal's stage references")
     seen_metrics = set()
+    config_path = bounded_path(plan["protocol"], roots)
+    config = ProtocolConfig.from_yaml(config_path) if config_path.is_file() else None
     for i, (name, grid) in enumerate(grids.items()):
         summary = stages.get(name)
         if summary is None and name not in observed:
@@ -427,21 +685,29 @@ def read_confirmation(plan, record, grids, budget, roots):
             result["evidence_issues"].append(f"{name}_raw_metrics_unavailable")
             continue
         stage_rows[i] = stage_audit(grid, ref, raw, summary)
+        stage_rows[i]["case_effect_audit"] = case_effect_audit(raw, stage_rows[i]["case_effect"], config)
         if not raw["complete"]:
             result["evidence_issues"].append(f"{name}_raw_metrics_partial")
     result["stages"] = stage_rows
     if not completed or result["evidence_issues"]:
         return result
-    if original_type == "PROMOTED_RETAINED":
-        require(bool(original.get("canary", {}).get("passed")) and cost == budget,
-                "retained pass lacks a complete canary or solver budget")
-        require(tuple(stages) == tuple(grids)[1:] and
-                all(row["gate_outcome"] == "pass" and row["failed_pairs"] == 0 for row in stage_rows[1:]),
-                "retained pass lacks complete successful stage evidence")
+    if "retained" in stages:
+        require(original.get("canary", {}).get("passed") is True, "retained stage lacks a passing canary")
+        require(original.get("promotion", {}).get("decision") == "promote",
+                "retained stage lacks a promoted candidate snapshot")
         require([stages[stage]["decision"] for stage in ("expanded_screening", "validation", "frozen")]
-                == ["queue_validate", "queue_frozen", "promote"], "retained pass lacks original Decision chain")
+                == ["queue_validate", "queue_frozen", "promote"], "retained stage lacks original Decision chain")
+        require(all(row["gate_outcome"] == "pass" and row["failed_pairs"] == 0 for row in stage_rows[1:-1]),
+                "retained stage followed an unsuccessful original Protocol stage")
+    if original_type == "PROMOTED_RETAINED":
+        require("retained" in stages and cost == budget, "retained pass lacks a retained stage or full solver budget")
+        require(stage_rows[-1]["gate_outcome"] == "pass" and
+                all(row["failed_pairs"] == 0 for row in stage_rows[1:]),
+                "retained pass lacks complete successful stage evidence")
     if original_type == "PROMOTED_NOT_RETAINED":
         require("retained" in stages, "retained negative terminal without a retained stage")
+        require(stage_rows[-1]["gate_outcome"] != "pass" or stage_rows[-1]["failed_pairs"] > 0,
+                "retained negative terminal contradicts successful final Protocol evidence")
     if original_type == "NOT_CONFIRMED":
         require("retained" not in stages, "unconfirmed funnel cannot include a retained stage")
     result["claim_status"] = SEMANTIC_TERMINALS[original_type]
@@ -464,11 +730,16 @@ def audit(sheet, evidence_roots):
     roots = tuple(Path(root).resolve(strict=True) for root in evidence_roots)
     require(bool(roots) and all(root.is_dir() for root in roots), "evidence roots must be directories")
     research = index(sheet["research_rows"], "campaign_ref")
+    allocations = index(sheet.get("campaign_allocations", []), "campaign_ref")
+    require(set(allocations) <= set(research), "frozen campaign allocation refers to an unassigned row")
+    campaign_paths = {ref: bounded_path(entry["campaign_dir_ref"], roots) for ref, entry in allocations.items()}
+    require(len(set(campaign_paths.values())) == len(campaign_paths), "reused frozen campaign allocation path")
     plans = index(sheet["comparison_plans"], "comparison_ref")
     outputs = index(sheet["confirmation_outputs"], "comparison_ref")
     require(set(outputs) == set(plans), "every planned comparison needs exactly one disposition")
     require(len(plans) <= count(sheet["max_confirmations"], "max confirmations"), "too many comparisons")
-    results = {ref: {**nomination(row, roots), "confirmations": []} for ref, row in research.items()}
+    results = {ref: {**nomination(row, campaign_paths.get(ref), roots), "confirmations": []}
+               for ref, row in research.items()}
     exposures = read_exposures(research, roots)
     seen_comparisons = set()
     output_roots = set()
@@ -482,32 +753,33 @@ def audit(sheet, evidence_roots):
         seen_comparisons.add(key)
         if outputs[ref]["launch_disposition"] == "executed":
             original = research[campaign]
-            # Older native output can survive the loss of retained source trees.
-            # Keep that terminal readable without counting a nomination.
-            source_unavailable = (
-                row["initial_champion_bytes"] == "unavailable"
+            # Preserve a past native run with incomplete nominal evidence.
+            unverified_nomination = (
+                row["initial_champion_bytes"] != "matches"
                 and original["terminal_class"] != "not_run"
                 and original.get("initial_tree_ref")
                 and original["initial_tree_ref"] != original.get("terminal_champion_tree_ref")
-                and has_promotion_refs(original)
             )
-            require((row["nomination_status"] == "nominated" or source_unavailable)
-                    and original.get("terminal_champion_tree_ref") == plan["candidate_source"],
+            require((row["nomination_status"] == "nominated" or unverified_nomination)
+                    and bounded_path(original["terminal_champion_tree_ref"], roots)
+                    == bounded_path(plan["candidate_source"], roots),
                     f"comparison lacks a matching nomination: {ref}")
             reserve_execution_paths(plan, outputs[ref], roots, output_roots, execution_artifacts)
         grids, budget = planned_budget(plan)
         confirmation = read_confirmation(plan, outputs[ref], grids, budget, roots)
         confirmation["nomination_status"] = row["nomination_status"]
+        confirmation["comparator_origin"] = comparator_origin(plan, roots)
         confirmation["population_audit"] = population_audit(plan, grids, exposures, roots)
         row["confirmations"].append(confirmation)
     for row in results.values():
         if not row["confirmations"]:
             row["confirmation_status"] = "not_allocated"
     opportunities = [row["promotion_opportunity"] for row in results.values()]
+    confirmations = [item for row in results.values() for item in row["confirmations"]]
     return {
         "scope": (
             "Mechanical nominations, native funnel outcomes, and byte/overlap checks on declared artifacts. "
-            "Review promotion origins, comparator labels, population coverage, equivalent instances "
+            "Review comparator origin records, population coverage, equivalent instances "
             "and exposure timing independently before making a retained claim."
         ),
         "counts": {
@@ -518,6 +790,10 @@ def audit(sheet, evidence_roots):
             "promoted": sum(item["promoted"] for item in opportunities),
             "nominations": dict(Counter(row["nomination_status"] for row in results.values())),
             "executed_comparisons": sum(row["launch_disposition"] == "executed" for row in outputs.values()),
+            "retained_stages_recorded": sum(item["stages"][-1]["disposition"] == "recorded"
+                                            for item in confirmations),
+            "native_retained_protocol_passes": sum(item["claim_status"] == "retained_protocol_pass"
+                                                    for item in confirmations),
         },
         "research_rows": list(results.values()),
     }

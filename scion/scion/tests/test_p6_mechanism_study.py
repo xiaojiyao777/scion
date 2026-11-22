@@ -118,7 +118,7 @@ def test_handoff_preserves_every_assignment_and_promotion_before_interruption(tm
     audited = p7.audit({**report, "comparison_plans": [], "confirmation_outputs": [],
                         "max_confirmations": 0}, [tmp_path])
     assert [row["nomination_status"] for row in audited["research_rows"][:4]] == [
-        "nominated", "no_candidate", "not_run", "nomination_incomplete",
+        "nomination_incomplete", "nomination_incomplete", "not_run", "nomination_incomplete",
     ]
     assert results == before
     results["reviews"].clear()
@@ -175,6 +175,74 @@ def test_analysis_preserves_actual_call_overrun_without_changing_other_rows():
     assert report["study_issues"] == [f"{first['run_ref']}: {cap + 1} calls exceed frozen cap {cap}"]
     assert all(row["classification"] == "incomplete" for row in report["contrasts"].values())
     assert len(report["runs"]) == len(ledger["runs"])
+
+
+@pytest.mark.parametrize("stop", ["local_failure", "provider_failure", "resource_stop",
+                                "infra_failure", "interrupted"])
+def test_partial_run_keeps_trace_cost_and_evidence_separate_from_unstarted(stop):
+    study = declaration()
+    ledger = p6.assign(study)
+    results = results_for(ledger, constant_outcome(1, 1, 1))
+    first, second = results["dispositions"][:2]
+    first.update(disposition=stop, terminal_reason="fixture stop after partial evidence",
+                 trace_refs=["partial/h-turn.json", "partial/c-turn.json"],
+                 costs={"physical_calls": 2, "outer_wall_seconds": 6.5, "research_wall_seconds": 0,
+                        "total_wall_seconds": 10, "output_tokens": None, "formal_evaluated_rounds": 0})
+    first["missing_costs"] = {field: "not recorded in fixture"
+                              for field in p6.AUDIT_COSTS if first["costs"].get(field) is None}
+    second.update(disposition="not_run", terminal_reason="batch stop", terminal_ref=None,
+                  evidence_status="missing", trace_refs=[], costs={})
+    results["reviews"] = [r for r in results["reviews"] if r["run_ref"] != second["run_ref"]]
+
+    report = p6.analyze(study, ledger, results)
+    measured, unstarted = report["runs"][:2]
+    assert measured["actual"] == first and measured["Y"] == 1
+    assert unstarted["actual"] == second and unstarted["Y_reason"] == "not_run"
+    assert report["costs"]["total_wall_seconds"]["known_total"] == 10
+    assert report["costs"]["outer_wall_seconds"]["known_total"] == 6.5
+    assert report["costs"]["output_tokens"] == {
+        "known_total": 0, "known_rows": 1, "unknown_rows": len(ledger["runs"]) - 1,
+    }
+    assert report["costs"]["formal_evaluated_rounds"] == {
+        "known_total": 0, "known_rows": 2, "unknown_rows": len(ledger["runs"]) - 2,
+    }
+
+
+def test_unstarted_cannot_claim_execution_trace_even_with_zero_cost():
+    study = declaration("pilot")
+    ledger = p6.assign(study)
+    results = {"dispositions": [{
+        "run_ref": ledger["runs"][0]["run_ref"], "disposition": "not_run",
+        "terminal_reason": "batch stop", "terminal_ref": None, "evidence_status": "missing",
+        "trace_refs": ["copied/turn.json"], "costs": {"physical_calls": 0},
+    }], "reviews": [], "study_issues": []}
+    with pytest.raises(ValueError, match="not_run cannot contain execution evidence"):
+        p6.pilot(study, ledger, results)
+
+
+@pytest.mark.parametrize("usage", ["research_wall_seconds", "research_cpu_seconds",
+                                 "public_storage_bytes", "formal_evaluated_rounds", "outer_wall_seconds"])
+def test_recorded_budget_overrun_preserves_actual_usage_and_flags_comparability(usage):
+    study = declaration("pilot")
+    ledger = p6.assign(study)
+    results = results_for(ledger, constant_outcome(0, 0, 0))
+    chosen = next(row for row in ledger["runs"] if row["arm"] == "B")
+    measured = next(row for row in results["dispositions"] if row["run_ref"] == chosen["run_ref"])
+    limit = chosen["budget"][p6.BUDGET_USAGE[usage]]
+    measured["costs"][usage] = limit + 1
+    report = p6.pilot(study, ledger, results)
+    assert report["study_issues"] == [f"{chosen['run_ref']}: {limit + 1} {usage} exceed frozen cap {limit}"]
+    assert report["costs"][usage]["known_total"] == limit + 1
+    assert report["planning_scope"] == "upper_bound_only"
+
+
+@pytest.mark.parametrize("private_field", ["reference_ref", "exposure_record_ref"])
+def test_public_question_cannot_point_to_another_tasks_operator_file(private_field):
+    study = declaration("pilot")
+    shared = study["tasks"][0]["question_ref"]
+    study["tasks"][1][private_field] = f"{shared}#operator-evidence"
+    with pytest.raises(ValueError, match="public question path"):
+        p6.assign(study)
 
 
 def test_assignment_replays_fixed_disjoint_cycles():

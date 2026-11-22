@@ -10,10 +10,29 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 import re
+from pathlib import Path
 
-from p5_assessment import DIMENSIONS, RATINGS, check_citation, fields, load, nonempty, require
+if __package__:
+    from .p5_assessment import (
+        DIMENSIONS,
+        RATINGS,
+        check_citation,
+        fields,
+        load,
+        nonempty,
+        require,
+    )
+else:
+    from p5_assessment import (
+        DIMENSIONS,
+        RATINGS,
+        check_citation,
+        fields,
+        load,
+        nonempty,
+        require,
+    )
 
 
 CITATION_KEYS = {"path", "start", "end", "quote"}
@@ -76,10 +95,10 @@ def check_original(citation, mapping, evidence_root, original_root):
     return entry["origin"], start, end
 
 
-def run_rows(form):
+def run_rows(form, slot_count):
     require(isinstance(form, dict), "invalid form")
     rows = form.get("runs")
-    require(type(rows) is list and len(rows) == 8, "expected all eight slots")
+    require(type(rows) is list and len(rows) == slot_count, f"expected all {slot_count} slots")
     by_id = {}
     for row in rows:
         require(isinstance(row, dict), "invalid slot")
@@ -91,7 +110,7 @@ def run_rows(form):
 
 
 def read_review(review, study, declared, validate_citation):
-    rows = run_rows(review)
+    rows = run_rows(review, len(declared))
     require(review.get("study") == study and rows.keys() == declared.keys(),
             "review must cover the frozen study and slots")
     nonempty(review.get("reviewer"))
@@ -151,8 +170,11 @@ def read_review(review, study, declared, validate_citation):
 
 
 def compare(form, first, second, mapping, evidence_root, original_root):
-    declared = run_rows(form)
-    nonempty(form.get("study"))
+    require(isinstance(form, dict), "invalid form")
+    study = form.get("study")
+    nonempty(study)
+    slot_count = 4 if study == "p5-e2-open-diagnosis" else 8
+    declared = run_rows(form, slot_count)
     for row in declared.values():
         fields(row.get("dimensions"), DIMENSIONS)
     paths = mapping_by_path(mapping)
@@ -160,7 +182,7 @@ def compare(form, first, second, mapping, evidence_root, original_root):
     def validate_citation(citation):
         return check_original(citation, paths, evidence_root, original_root)
 
-    studies = [read_review(review, form["study"], declared, validate_citation)
+    studies = [read_review(review, study, declared, validate_citation)
                for review in (first, second)]
     reviewer_names = [review["reviewer"] for review in (first, second)]
     require(reviewer_names[0].strip().casefold() != reviewer_names[1].strip().casefold(),
@@ -205,7 +227,7 @@ def compare(form, first, second, mapping, evidence_root, original_root):
         totals["one_no_opportunity"] = sum(r["opportunities"].count("none") == 1 for r in ratings)
         totals["common_witness_anchors"] = sum(r["common_witness_anchor"] is not None for r in ratings)
     return {"scope": "Offline coverage, byte citations and paired ratings only",
-            "study": form["study"], "reviewers": reviewer_names, "dimensions": counts, "runs": rows}
+            "study": study, "reviewers": reviewer_names, "dimensions": counts, "runs": rows}
 
 
 def main():

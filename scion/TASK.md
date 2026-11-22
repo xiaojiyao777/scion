@@ -248,6 +248,13 @@ the sole execution checklist):
   difference in closed-session material access. Draft the six-task public pilot
   pool and replay the 24-row assignment offline.
   [Arm checks](scion/tests/test_p6_research_arms.py) · [Pilot draft](design/v0.5/v0.5-p6-public-pilot-preparation.md)
+- [x] Extend P6 offline acceptance with independent-review byte checks, shared
+  public-question and per-slot evidence boundaries, and per-slot resource
+  reconciliation. Retain unknown costs, failed and unstarted assignments.
+- [x] Extend P7 offline acceptance with frozen campaign binding, native
+  promotion-chain and baseline checks, metric recomputation, and cross-problem
+  fixed-funnel preflight. Actual confirmation retains its separate inputs and
+  evidence requirements.
 - [ ] E2 empirical capability acceptance. Both open investigations lack a
   jointly supported complete answer and no O-based revision chain was witnessed.
   [P5 completion design](design/v0.5/v0.5-p5-e2-completion.md)

@@ -21,6 +21,74 @@ def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def allocation(ref):
+    return {"campaign_ref": ref, "campaign_dir_ref": ref}
+
+
+def native_promotion(root, row, funnel_stages):
+    campaign = root / row["campaign_ref"]
+    summary_ref = campaign / "campaign_summary.json"
+    initial, champion = (campaign / "champions" / name for name in ("champion_v1", "champion_v2"))
+    workspace = campaign / "candidate_workspaces/candidate-scored"
+    shutil.copytree(row["initial_tree_ref"], initial)
+    shutil.copytree(row["terminal_champion_tree_ref"], champion)
+    shutil.copytree(champion, workspace)
+    steps, raw_refs = [], []
+    for i, funnel_stage in enumerate(funnel_stages):
+        protocol = dict(funnel_stage["protocol"])
+        raw = read(Path(protocol["raw_metrics_ref"]))
+        raw["case_path_resolution"] = {"cases": {
+            case: {
+                "candidate": {"source": "workspace", "safe": True, "matched_root": str(workspace)},
+                "champion": {"source": "workspace", "safe": True, "matched_root": str(initial)},
+            }
+            for case in raw["case_ids"]
+        }}
+        local_metrics = f"metrics/{protocol['stage']}.json"
+        write(campaign / local_metrics, raw)
+        protocol.update(raw_metrics_ref=local_metrics, total_pairs=raw["total_pairs"],
+                        **{key: raw[key] for key in ("attempted_pairs", "valid_pairs", "failed_pairs")})
+        steps.append({
+            "round": i + 1,
+            "branch_id": "branch-a",
+            "base_champion_version": 1,
+            "base_source_ref": "branch:branch-a:accepted-head:1" if i else "champion:v1",
+            "contract_passed": None if i else True,
+            "verification_passed": None if i else True,
+            "canary_result": {"passed": True},
+            "decision": funnel_stage["decision"],
+            "execution_outcome": {"outcome": "evaluated", "provenance": {"stage": protocol["stage"]}},
+            "protocol_result": protocol,
+        })
+        raw_refs.append(str((campaign / local_metrics).relative_to(root)))
+    # The final recorded interruption follows the committed promotion.
+    steps.append({"round": len(steps) + 1, "branch_id": "branch-b", "decision": None})
+    terminal = {
+        "campaign_id": "native-campaign-uuid", "champion_version": 2, "champion_source_tree": "champions/champion_v2",
+        "run_result": {"status": "stopped", "formal_stage_limit": 4, "evaluated_rounds": len(funnel_stages)},
+    }
+    write(summary_ref, {**terminal, "steps": steps})
+    write(campaign / "status.json", terminal)
+    row.update(terminal_ref=str((campaign / "status.json").relative_to(root)),
+               promotion_step_ref=f"{summary_ref.relative_to(root)}#/steps/{len(funnel_stages) - 1}",
+               verification_ref=f"{summary_ref.relative_to(root)}#/steps/0",
+               protocol_refs=[raw_refs[-1]], completed_stages=len(funnel_stages))
+
+
+def native_no_candidate(root, campaign_ref, initial):
+    campaign = root / campaign_ref
+    champion = campaign / "champions/champion_v1"
+    shutil.copytree(initial, champion)
+    terminal = {
+        "campaign_id": campaign_ref, "champion_version": 1, "champion_source_tree": "champions/champion_v1",
+        "run_result": {"status": "completed", "evaluated_rounds": 4},
+    }
+    write(campaign / "status.json", terminal)
+    write(campaign / "campaign_summary.json", {**terminal, "steps": []})
+    return {"campaign_ref": campaign_ref, "terminal_class": "completed", "initial_tree_ref": str(initial),
+            "terminal_champion_tree_ref": str(champion), "terminal_ref": str(campaign / "status.json")}
+
+
 @pytest.fixture
 def sheet(tmp_path):
     row = {
@@ -28,12 +96,8 @@ def sheet(tmp_path):
         "terminal_class": "interrupted",
         "initial_tree_ref": str(tmp_path / "initial"),
         "terminal_champion_tree_ref": str(tmp_path / "nomination"),
-        "promotion_step_ref": "promotion.json",
-        "verification_ref": "verification.json",
-        "protocol_refs": ["protocol-result.json"],
         "formal_stage_limit": 4,
         "min_stages_from_start": 4,
-        "completed_stages": 4,
         "formal_candidate_paths": [{"remaining_stages": 4, "min_stages": 4, "result": "promote"}],
         "furthest_stage": "frozen",
     }
@@ -93,14 +157,15 @@ def sheet(tmp_path):
         stages.append({"name": name, "protocol": {**summary, "raw_metrics_ref": str(metrics), "stats": stats}})
     for stage, decision in zip(stages, ("queue_validate", "queue_frozen", "promote")):
         stage.update(decision=decision, decision_reason_codes=["ORIGINAL_DECISION"])
+    native_promotion(tmp_path, row, stages[:-1])
     write(output / "terminal.json", {
         "status": "completed", "terminal_type": "PROMOTED_RETAINED", "stop_stage": "retained",
         "canary": canary, "stages": stages[:-1], "retained": stages[-1]["protocol"],
         "promotion": {"decision": "promote", "source": str(output / "promoted_candidate")},
         "counters": {"solver_subprocesses": 22, "nominal_subject_seconds": 220, "guarded_subject_seconds": 286},
     })
-    return {"research_rows": [row], "comparison_plans": [plan], "confirmation_outputs": [record],
-            "max_confirmations": 1}
+    return {"research_rows": [row], "campaign_allocations": [allocation("run-1")],
+            "comparison_plans": [plan], "confirmation_outputs": [record], "max_confirmations": 1}
 
 
 def result(sheet, root):
@@ -109,6 +174,7 @@ def result(sheet, root):
 
 def test_audits_complete_native_retained_evidence_and_solver_budget(tmp_path, sheet):
     outcome = result(sheet, tmp_path)
+    assert outcome["nomination_status"] == "nominated"
     assert outcome["claim_status"] == "retained_protocol_pass"
     assert outcome["terminal_type"] == "PROMOTED_RETAINED"
     assert outcome["cost"] == outcome["planned_budget"] == {
@@ -154,6 +220,15 @@ def test_retained_negative_uses_native_gate_and_ci(tmp_path, sheet):
     assert outcome["stages"][-1]["case_effect"]["ci_low"] == -2.0
 
 
+def test_retained_disposition_cannot_contradict_the_actual_final_stage(tmp_path, sheet):
+    path = tmp_path / "fixed-funnel/terminal.json"
+    terminal = read(path)
+    terminal["terminal_type"] = "PROMOTED_NOT_RETAINED"
+    write(path, terminal)
+    with pytest.raises(ValueError, match="contradicts successful final Protocol evidence"):
+        audit(sheet, [tmp_path])
+
+
 def test_missing_raw_artifact_keeps_remaining_records_without_a_claim(tmp_path, sheet):
     path = tmp_path / "fixed-funnel/metrics/retained.json"
     path.unlink()
@@ -168,13 +243,14 @@ def test_missing_raw_artifact_keeps_remaining_records_without_a_claim(tmp_path, 
 def test_nonstarted_and_faulted_rows_stay_in_denominators(tmp_path, sheet):
     row = sheet["research_rows"][0]
     sheet["research_rows"].extend([
-        {"campaign_ref": "run-2", "terminal_class": "completed", "initial_tree_ref": "initial",
-         "terminal_champion_tree_ref": "initial", "formal_stage_limit": 4, "completed_stages": 4,
+        {**native_no_candidate(tmp_path, "run-2", tmp_path / "initial"),
+         "formal_stage_limit": 4, "completed_stages": 4,
          "min_stages_from_start": 4,
          "formal_candidate_paths": [{"remaining_stages": 3, "min_stages": 4}]},
         {"campaign_ref": "run-3", "terminal_class": "infra_failure"},
         {"campaign_ref": "run-4", "terminal_class": "not_run"},
     ])
+    sheet["campaign_allocations"].append(allocation("run-2"))
     sheet["confirmation_outputs"][0] = {
         "comparison_ref": "compare-1", "launch_disposition": "driver_unsupported",
         "reason_codes": ["added_file"]}
@@ -190,7 +266,8 @@ def test_nonstarted_and_faulted_rows_stay_in_denominators(tmp_path, sheet):
     assert disposition["cost"]["solver_subprocesses"] == 0
 
 
-@pytest.mark.parametrize("mutation", ["missing_disposition", "duplicate_pair", "wrong_baseline", "escaped_path", "extra_budget"])
+@pytest.mark.parametrize("mutation", ["missing_disposition", "duplicate_pair", "wrong_baseline",
+                                     "wrong_protocol", "escaped_path", "extra_budget"])
 def test_rejects_invalid_coverage_and_artifact_bindings(tmp_path, sheet, mutation):
     output = tmp_path / "fixed-funnel"
     if mutation == "missing_disposition":
@@ -204,6 +281,11 @@ def test_rejects_invalid_coverage_and_artifact_bindings(tmp_path, sheet, mutatio
         path = output / "input.json"
         payload = read(path)
         payload["declared_source_paths"]["baseline"] = str(tmp_path / "different-baseline")
+        write(path, payload)
+    elif mutation == "wrong_protocol":
+        path = output / "input.json"
+        payload = read(path)
+        payload["protocol"] = str(tmp_path / "different-protocol.yaml")
         write(path, payload)
     elif mutation == "escaped_path":
         sheet["confirmation_outputs"][0]["terminal_ref"] = str(tmp_path / "../foreign.json")
@@ -277,7 +359,17 @@ def add_second_campaign(sheet, new_root):
     sheet["max_confirmations"] = 2
     original = sheet["comparison_plans"][0]
     old = Path(original["output_root"])
-    sheet["research_rows"].append({**sheet["research_rows"][0], "campaign_ref": "run-2"})
+    old_campaign = old.parent / "run-1"
+    new_campaign = old.parent / "run-2"
+    shutil.copytree(old_campaign, new_campaign)
+    for artifact in [*new_campaign.glob("*.json"), *(new_campaign / "metrics").glob("*.json")]:
+        write(artifact, json.loads(artifact.read_text(encoding="utf-8").replace(str(old_campaign), str(new_campaign))))
+    second = {**sheet["research_rows"][0], "campaign_ref": "run-2"}
+    for field in ("terminal_ref", "promotion_step_ref", "verification_ref"):
+        second[field] = second[field].replace("run-1/", "run-2/")
+    second["protocol_refs"] = [ref.replace("run-1/", "run-2/") for ref in second["protocol_refs"]]
+    sheet["research_rows"].append(second)
+    sheet["campaign_allocations"].append(allocation("run-2"))
     sheet["comparison_plans"].append({
         **original, "campaign_ref": "run-2", "comparison_ref": "compare-2", "output_root": str(new_root)
     })
@@ -317,6 +409,9 @@ def test_distinct_executions_can_share_frozen_case_panel(tmp_path, sheet):
     add_second_campaign(sheet, tmp_path / "other-funnel")
     report = audit(sheet, [tmp_path])
     assert report["counts"]["executed_comparisons"] == 2
+    assert report["counts"]["promoted"] == 2
+    assert report["counts"]["retained_stages_recorded"] == 2
+    assert report["counts"]["native_retained_protocol_passes"] == 2
     assert [row["confirmations"][0]["claim_status"] for row in report["research_rows"]] == [
         "retained_protocol_pass", "retained_protocol_pass"]
 
@@ -336,16 +431,16 @@ def test_retained_pass_cannot_hide_native_pair_failure(tmp_path, sheet, comparis
 
 
 def test_saved_initial_and_terminal_trees_with_equal_bytes_are_no_candidate(tmp_path):
-    initial, terminal = (tmp_path / name for name in ("initial", "champion_v1"))
+    initial = tmp_path / "initial"
     initial.mkdir()
     (initial / "solver.py").write_text("VALUE = 0\n", encoding="utf-8")
-    shutil.copytree(initial, terminal)
-    sheet = {"research_rows": [{"campaign_ref": "run", "terminal_class": "completed",
-                                "initial_tree_ref": str(initial), "terminal_champion_tree_ref": str(terminal)}],
+    sheet = {"research_rows": [native_no_candidate(tmp_path, "run", initial)],
+             "campaign_allocations": [allocation("run")],
              "comparison_plans": [], "confirmation_outputs": [], "max_confirmations": 0}
     row, = audit(sheet, [tmp_path])["research_rows"]
     assert row["nomination_status"] == "no_candidate"
     assert row["initial_champion_bytes"] == "matches"
+    assert row["nomination_evidence"] == {"status": "checked", "issues": []}
 
 
 def test_missing_nomination_sources_preserve_terminal_without_counting_a_nomination(tmp_path, sheet):
@@ -365,6 +460,195 @@ def test_same_bytes_cannot_form_a_promotion_even_with_named_refs(tmp_path, sheet
     shutil.copyfile(Path(row["initial_tree_ref"]) / "solver.py", Path(row["terminal_champion_tree_ref"]) / "solver.py")
     with pytest.raises(ValueError, match="comparison lacks a matching nomination"):
         audit(sheet, [tmp_path])
+
+
+@pytest.mark.parametrize(("mutation", "state", "issue"), [
+    ("missing_terminal", "unavailable", "status file unavailable"),
+    ("missing_raw", "unavailable", "metrics/frozen.json"),
+    ("foreign_protocol", "conflict", "references do not match"),
+    ("verification_failed", "conflict", "lacks Contract, Verification or canary"),
+    ("wrong_baseline_version", "conflict", "different baseline champion versions"),
+    ("wrong_base_source", "conflict", "does not name the original champion"),
+    ("wrong_frozen_initial", "conflict", "frozen initial and original initial source bytes differ"),
+    ("wrong_execution_kind", "conflict", "was not evaluated"),
+    ("wrong_terminal", "conflict", "terminal and summary disagree"),
+    ("later_promotion", "conflict", "not the last original promotion"),
+    ("wrong_evaluated_tree", "conflict", "evaluated candidate and champion source bytes differ"),
+    ("missing_evaluated_tree", "unavailable", "workspace and its retained copy unavailable"),
+    ("dataset_only_path", "unavailable", "do not identify the evaluated source workspace"),
+])
+def test_native_promotion_gaps_keep_the_original_funnel_record(tmp_path, sheet, mutation, state, issue):
+    row = sheet["research_rows"][0]
+    campaign = tmp_path / "run-1"
+    summary_path = campaign / "campaign_summary.json"
+    summary = read(summary_path)
+    candidate = campaign / "candidate_workspaces/candidate-scored"
+    if mutation == "missing_terminal":
+        (campaign / "status.json").unlink()
+    elif mutation == "missing_raw":
+        (campaign / "metrics/frozen.json").unlink()
+    elif mutation == "foreign_protocol":
+        row["protocol_refs"] = ["fixed-funnel/metrics/frozen.json"]
+    elif mutation == "verification_failed":
+        summary["steps"][0]["verification_passed"] = False
+    elif mutation == "wrong_baseline_version":
+        summary["steps"][0].update(base_champion_version=99, base_source_ref="champion:v99")
+    elif mutation == "wrong_base_source":
+        summary["steps"][0]["base_source_ref"] = "champion:v99"
+    elif mutation == "wrong_frozen_initial":
+        row["frozen_initial_tree_ref"] = row["terminal_champion_tree_ref"]
+    elif mutation == "wrong_execution_kind":
+        summary["steps"][2]["execution_outcome"]["outcome"] = "interrupted"
+    elif mutation == "wrong_terminal":
+        row["terminal_ref"] = str(summary_path)
+        summary["champion_version"] = 3
+    elif mutation == "later_promotion":
+        summary["steps"][-1]["decision"] = "promote"
+    elif mutation == "wrong_evaluated_tree":
+        (candidate / "dependency.py").write_text("DEFAULT = 0\n", encoding="utf-8")
+    elif mutation == "missing_evaluated_tree":
+        shutil.rmtree(candidate)
+    elif mutation == "dataset_only_path":
+        retain_evaluated_source(campaign, candidate)
+        for source in (campaign / "metrics").glob("*.json"):
+            raw = read(source)
+            for sides in raw["case_path_resolution"]["cases"].values():
+                sides["candidate"]["source"] = "safe_data_root"
+            write(source, raw)
+    write(summary_path, summary)
+    checked, = audit(sheet, [tmp_path])["research_rows"]
+    assert checked["nomination_status"] == "nomination_incomplete"
+    assert checked["nomination_evidence"]["status"] == state
+    assert issue in checked["nomination_evidence"]["issues"][0]
+    assert checked["confirmations"][0]["claim_status"] == "retained_protocol_pass"
+
+
+def retain_evaluated_source(campaign, candidate):
+    retained = campaign / "public_research/retained_sources/retained-000002"
+    write(retained / "source.json", {
+        "original_path": str(candidate), "kind": "accepted_head", "branch": "branch-a"})
+    shutil.move(candidate, retained / "tree")
+
+
+def test_private_accepted_head_copy_can_replace_a_missing_exact_evaluated_path(tmp_path, sheet):
+    campaign = tmp_path / "run-1"
+    retain_evaluated_source(campaign, campaign / "candidate_workspaces/candidate-scored")
+    checked, = audit(sheet, [tmp_path])["research_rows"]
+    assert checked["nomination_status"] == "nominated"
+
+
+def test_expanded_screening_counts_as_an_original_promotion_stage(tmp_path, sheet):
+    row = sheet["research_rows"][0]
+    campaign = tmp_path / "run-1"
+    summary_path = campaign / "campaign_summary.json"
+    summary, status = read(summary_path), read(campaign / "status.json")
+    first = summary["steps"][0]
+    expand_raw = "metrics/expanded-screening.json"
+    shutil.copyfile(campaign / first["protocol_result"]["raw_metrics_ref"], campaign / expand_raw)
+    expanded = {**first, "base_source_ref": "branch:branch-a:accepted-head:1", "contract_passed": None,
+                "verification_passed": None, "protocol_result": {**first["protocol_result"], "raw_metrics_ref": expand_raw}}
+    first["decision"] = "expand_screening"
+    summary["steps"].insert(1, expanded)
+    for ordinal, step in enumerate(summary["steps"], 1):
+        step["round"] = ordinal
+    summary["run_result"]["evaluated_rounds"] = status["run_result"]["evaluated_rounds"] = 4
+    write(summary_path, summary)
+    write(campaign / "status.json", status)
+    row.update(promotion_step_ref="run-1/campaign_summary.json#/steps/3", completed_stages=4)
+    report = audit(sheet, [tmp_path])
+    assert report["counts"]["promoted"] == 1
+    assert report["research_rows"][0]["promotion_opportunity"]["completed_stages"] == 4
+
+
+@pytest.mark.parametrize("move_to_another_allocation", [True, False])
+def test_campaign_references_cannot_be_reassigned(tmp_path, sheet, move_to_another_allocation):
+    row = sheet["research_rows"][0]
+    plan = sheet["comparison_plans"][0]
+    row["campaign_ref"] = plan["campaign_ref"] = "different-allocation"
+    sheet["campaign_allocations"] = [allocation("different-allocation")] if move_to_another_allocation else []
+    checked, = audit(sheet, [tmp_path])["research_rows"]
+    assert checked["nomination_status"] == "nomination_incomplete"
+    assert checked["nomination_evidence"]["status"] == ("conflict" if move_to_another_allocation else "unavailable")
+
+
+@pytest.mark.parametrize(("name", "different_bytes", "expected"), [
+    ("original_b0", False, "matches"),
+    ("b0_fixed", False, "conflict"),
+    ("original_b0", True, "conflict"),
+])
+def test_comparator_origin_checks_the_frozen_label_and_complete_tree(tmp_path, sheet, name, different_bytes, expected):
+    plan = sheet["comparison_plans"][0]
+    baseline = Path(plan["comparator_source"])
+    baseline.mkdir()
+    (baseline / "solver.py").write_text("VALUE = 0\n", encoding="utf-8")
+    archive = tmp_path / "frozen-reference"
+    shutil.copytree(baseline, archive)
+    if different_bytes:
+        (archive / "dependency.py").write_text("DEFAULT = 0\n", encoding="utf-8")
+    plan["comparator_origin_ref"] = "historical-baseline.json"
+    write(tmp_path / plan["comparator_origin_ref"], {"comparator_kind": name, "source_tree_ref": "frozen-reference"})
+    outcome = result(sheet, tmp_path)
+    assert outcome["comparator_origin"]["status"] == expected
+    assert outcome["claim_status"] == "retained_protocol_pass"
+
+
+@pytest.mark.parametrize(("deltas", "expected_interval", "original_gate"), [
+    ([(6, 10), (0, 0), (-1, -3)], (-2, 8), "fail"),
+    ([(4, 4)] * 3, (4, 4), "pass"),
+    ([(1, 1)] * 3, (1, 1), "fail"),
+])
+def test_retained_case_effect_is_recomputed_from_the_original_pairs(
+        tmp_path, sheet, deltas, expected_interval, original_gate):
+    plan = sheet["comparison_plans"][0]
+    grid = plan["stages"][-1]
+    grid.update(cases=["a", "b", "c"], time_limit_sec={case: 10 for case in ("a", "b", "c")})
+    config = {"case_aggregation": "paired_effect_median", "effect_metric": "distance"}
+    write(Path(plan["protocol"]), config)
+    output = Path(plan["output_root"])
+    input_record = read(output / "input.json")
+    input_record["resources"].update(max_solver_subprocesses=30, nominal_subject_seconds=300,
+                                     guarded_subject_seconds=390, outer_hardwall_sec=450)
+    plan["outer_hardwall_sec"] = 450
+    write(output / "input.json", input_record)
+    original = read(output / "terminal.json")
+    protocol = original["retained"]
+    protocol.update(case_ids=grid["cases"], gate_outcome=original_gate,
+                    reason_codes=["FROZEN_PASS" if original_gate == "pass" else "FROZEN_FAIL_EFFECT"])
+    raw = read(Path(protocol["raw_metrics_ref"]))
+    pairs, cases = [], []
+    for case, (left, right) in zip(grid["cases"], deltas, strict=True):
+        effect = (left + right) / 2
+        direction = "win" if effect > 0 else "loss" if effect < 0 else "tie"
+        cases.append({"case_id": case, "comparison": direction, "delta": effect,
+                      "metric_deltas": {"distance": effect}})
+        pairs.extend({"case": case, "seed": seed, "comparison": direction, "delta": delta,
+                      "metric_deltas": {"distance": delta}}
+                     for seed, delta in zip(grid["seeds"], (left, right), strict=True))
+    directions = [case["comparison"] for case in cases]
+    counters = {"attempted_pairs": 6, "valid_pairs": 6, "failed_pairs": 0}
+    protocol["stats"].update(counters, n_cases=3, wins=directions.count("win"), losses=directions.count("loss"),
+                              ties=directions.count("tie"), win_rate=directions.count("win") / 3,
+                              median_delta=cases[1]["delta"], ci_low=expected_interval[0], ci_high=expected_interval[1])
+    raw.update(counters, case_ids=grid["cases"], gate_outcome=original_gate, reason_codes=protocol["reason_codes"],
+               effect_metric="distance", case_aggregation={"method": "paired_effect_median",
+                                                           "effect_metric": "distance", "equivalence_band": 0.0},
+               pairs=pairs, total_pairs=6, case_level_results=cases)
+    original["terminal_type"] = "PROMOTED_RETAINED" if original_gate == "pass" else "PROMOTED_NOT_RETAINED"
+    original["counters"].update(solver_subprocesses=30, nominal_subject_seconds=300, guarded_subject_seconds=390)
+    write(output / "terminal.json", original)
+    write(Path(protocol["raw_metrics_ref"]), raw)
+    stage = result(sheet, tmp_path)["stages"][-1]
+    checks = stage["case_effect_audit"]
+    assert checks["status"] == "checked"
+    assert (checks["recomputed"]["ci_low"], checks["recomputed"]["ci_high"]) == expected_interval
+    assert stage["gate_outcome"] == original_gate
+
+    # A contradictory report cannot rewrite the original Protocol decision.
+    original["retained"]["stats"]["ci_low"] += 1
+    write(output / "terminal.json", original)
+    altered = result(sheet, tmp_path)["stages"][-1]
+    assert altered["case_effect_audit"]["issues"] == ["native_effect_or_interval_differs_from_paired_cells"]
+    assert altered["gate_outcome"] == original_gate
 
 
 @pytest.mark.parametrize("changed_copy", [None, "baseline", "candidate", "promoted"])

@@ -4,13 +4,18 @@ import json
 from base64 import b64decode
 from copy import deepcopy
 from dataclasses import asdict, replace
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import yaml
 from scion.cli.main import app
 from scion.core.code_research_limits import CodeResearchLimits
-from scion.observation.config import PublicResearchConfig
+from scion.observation.config import PublicResearchConfig, PublicResearchStop
+from scion.observation.controller import compose_public_research
 from scion.observation.session import ACTIONS
+from scion.problem.loader import load_problem_adapter
+from scion.problem.public_observation import resolve_public_observation_provider
 from scion.proposal.engine import CreativeLayer
 from scion.proposal.llm.errors import LLMAuthError
 from scion.tests import test_cvrp_direct_outer_smoke as cv
@@ -32,6 +37,25 @@ def read_research(ref):
 
 def write_note(body):
     return {"action": "write_research", "kind": "note", "content": body}
+
+
+@pytest.mark.parametrize("problem", [cv, wh], ids=["cvrp", "warehouse"])
+@pytest.mark.parametrize("arm,stage", [("B", "validation"), ("C", "frozen")])
+def test_p6_public_context_rejects_heldout_fixture_alias_before_any_dispatch(tmp_path, problem, arm, stage):
+    spec = problem._problem_v1()
+    adapter = load_problem_adapter(spec)
+    workspace = Path(spec.root_dir)
+    public_provider = resolve_public_observation_provider(adapter, enabled=True)
+    fixture, *_ = public_provider.describe().fixture_paths
+    assert (workspace / fixture).is_file()
+    settings = config(research_materials_enabled=arm == "C")
+    with pytest.raises(PublicResearchStop, match="PUBLIC_CLOSURE_INVALID"):
+        compose_public_research(
+            configuration=settings, adapter=adapter, problem_spec=adapter.spec,
+            split_manifest=SimpleNamespace(**{stage: [fixture]}),
+            source_root=workspace, initial_source_root=workspace, output_root=tmp_path / arm,
+            code_research_limits=CodeResearchLimits(),
+        )
 
 
 def formal_fixtures(directory, problem):

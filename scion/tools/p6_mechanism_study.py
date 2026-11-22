@@ -4,7 +4,10 @@ assign accepts a study declaration with tasks and seeds. verify replays the exac
 assignment. pilot and analyze accept the same declaration and assignment, plus
 a result bundle with dispositions, reviews and operator-recorded study issues.
 Review inputs carry already assessed binary judgments and pointers to independent
-originals. The three rubric dimensions and evidence bytes are checked by reviewers.
+originals. audit-reviews joins the archived initial assessments to those summaries
+and verifies cited bytes in a common blinded packet and its original evidence.
+Findings can cite their own run or their frozen public question; qualifying
+claims must come from their own run.
 Disposition records may include actual costs or null for unknown measurements.
 handoff joins frozen allocation, dispositions and operator-checked artifact
 locations into the research_rows input for P7.
@@ -18,14 +21,17 @@ import math
 import platform
 import random
 from collections import Counter, defaultdict
+from pathlib import Path, PurePosixPath
 from statistics import mean, variance
 
 from scipy.stats import t
 
 if __package__:
     from .p5_assessment import COSTS, fields, load, nonempty, require, write_new
+    from .p5_e2_review import check_original, mapping_by_path
 else:
     from p5_assessment import COSTS, fields, load, nonempty, require, write_new
+    from p5_e2_review import check_original, mapping_by_path
 
 
 STRATA = tuple(
@@ -44,6 +50,16 @@ DISPOSITIONS = {
     "infra_failure", "boundary_failure", "persistence_failure", "interrupted", "not_run",
 }
 REVIEW_FIELDS = ("run_ref", "reviewer_ref", "assessment_ref", "judgment", "claim_ref", "reason")
+REVIEW_DIMENSIONS = ("task_relevance", "evidence_scope", "next_action")
+AUDIT_COSTS = COSTS + ("public_storage_bytes", "formal_evaluated_rounds", "outer_wall_seconds")
+BUDGET_USAGE = {
+    "physical_calls": "physical_calls",
+    "research_wall_seconds": "public_wall_seconds",
+    "research_cpu_seconds": "public_cpu_seconds",
+    "public_storage_bytes": "public_storage_bytes",
+    "formal_evaluated_rounds": "formal_evaluated_rounds",
+    "outer_wall_seconds": "outer_wall_seconds",
+}
 DISPOSITION_FIELDS = (
     "run_ref", "disposition", "terminal_reason", "terminal_ref", "evidence_status", "costs",
 )
@@ -85,6 +101,10 @@ def _study(declaration):
         require(task["stratum"] in pools, "unknown task stratum")
         pools[task["stratum"]].append(task)
     require(all(pools.values()), "all four strata need tasks")
+    public = {task["question_ref"].partition("#")[0] for task in declaration["tasks"]}
+    private = {task[field].partition("#")[0] for task in declaration["tasks"]
+               for field in ("reference_ref", "exposure_record_ref")}
+    require(public.isdisjoint(private), "a public question path also references operator-only evidence")
     return {key: sorted(value, key=lambda task: task["task_ref"]) for key, value in pools.items()}
 
 
@@ -211,7 +231,7 @@ def _rows(assignment, results):
         key = row["run_ref"]
         require(key in run_refs, "review for unassigned run")
         require(len(reviews[key]) < 2 and
-                all(row["reviewer_ref"] != prior["reviewer_ref"] and
+                all(row["reviewer_ref"].strip().casefold() != prior["reviewer_ref"].strip().casefold() and
                     row["assessment_ref"] != prior["assessment_ref"] for prior in reviews[key]),
                 "requires independent reviews with separate originals")
         require(row["judgment"] in ("supported", "not_supported", "insufficient"), "unknown review judgment")
@@ -238,7 +258,10 @@ def _dispositions(run_refs, records):
     require(type(records) is list, "dispositions must be a list")
     dispositions = {}
     for row in records:
-        fields(row, DISPOSITION_FIELDS)
+        # Trace/cost provenance is optional in existing analysis bundles.
+        require(type(row) is dict, "invalid disposition record")
+        optional = {"trace_refs", "missing_costs"} & row.keys()
+        fields(row, (*DISPOSITION_FIELDS, *optional))
         key = row["run_ref"]
         nonempty(key)
         require(key in run_refs and key not in dispositions, "unknown or duplicate disposition")
@@ -249,22 +272,175 @@ def _dispositions(run_refs, records):
             nonempty(row["terminal_ref"])
         require(row["evidence_status"] in ("usable", "missing", "excluded"), "unknown evidence status")
         if row["disposition"] == "not_run":
-            require(row["terminal_ref"] is None and row["evidence_status"] == "missing",
+            require(row["terminal_ref"] is None and row["evidence_status"] == "missing"
+                    and not row.get("trace_refs"),
                     "not_run cannot contain execution evidence")
         if row["disposition"] == "boundary_failure":
             require(row["evidence_status"] != "usable", "boundary failure requires an evidence disposition")
-        require(type(row["costs"]) is dict and set(row["costs"]) <= set(COSTS), "unknown cost field")
+        traces = row.get("trace_refs", [])
+        require(type(traces) is list, "trace references must be a list")
+        for trace in traces:
+            nonempty(trace)
+        require(len(traces) == len(set(traces)), "duplicate trace reference")
+        require(type(row["costs"]) is dict and set(row["costs"]) <= set(AUDIT_COSTS), "unknown cost field")
         for name, value in row["costs"].items():
             if value is None:
                 continue
             require(type(value) in (float, int) and math.isfinite(value) and value >= 0,
                     "cost must be null or finite and nonnegative")
-            if name.endswith("tokens") or name in ("physical_calls", "storage_bytes"):
+            if name.endswith(("tokens", "_bytes")) or name in ("physical_calls", "formal_evaluated_rounds"):
                 require(type(value) is int, "cost count must be integer")
             if row["disposition"] == "not_run":
                 require(value == 0, "not_run cannot contain nonzero costs")
+        if "missing_costs" in row:
+            missing = row["missing_costs"]
+            fields(missing, [name for name in AUDIT_COSTS if row["costs"].get(name) is None])
+            for reason in missing.values():
+                nonempty(reason)
         dispositions[key] = row
     return dispositions
+
+
+def _relative_ref(ref):
+    nonempty(ref)
+    path = PurePosixPath(ref)
+    require(bool(path.parts) and not path.is_absolute() and str(path) == ref
+            and ".." not in path.parts and "\\" not in ref and "\x00" not in ref,
+            "expected an ordinary relative archive path")
+    return path
+
+
+def _assessment_file(root, ref):
+    path = Path(root)
+    require(path.is_dir() and not path.is_symlink(), "invalid assessment root")
+    for part in _relative_ref(ref).parts:
+        path /= part
+        require(not path.is_symlink(), "symlink assessment reference")
+    return load(path) if path.is_file() else None
+
+
+def _blind_slots(records, assigned_refs):
+    require(type(records) is list, "blind run map must be a list")
+    slots, labels, paths = {}, set(), set()
+    for record in records:
+        fields(record, ("run_ref", "blind_ref", "original_run_path"))
+        run_ref, blind_ref = record["run_ref"], record["blind_ref"]
+        nonempty(run_ref)
+        nonempty(blind_ref)
+        path = _relative_ref(record["original_run_path"])
+        require(run_ref in assigned_refs and run_ref not in slots, "unknown or duplicate blind run")
+        require(blind_ref not in labels, "duplicate blinded label")
+        require(path not in paths, "duplicate original run path")
+        slots[run_ref] = blind_ref, path
+        labels.add(blind_ref)
+        paths.add(path)
+    require(not any(paths.intersection(path.parents) for path in paths), "overlapping original run paths")
+    return slots
+
+
+def _audit_assessment(summary, assessment, blind_slot, public_question, check):
+    fields(assessment, ("blind_ref", "reviewer_ref", "reviewer_kind", "blinding",
+                        "inferred_arm", "inference_reason", "judgment", "reason", "claim", "findings"))
+    blind_ref, run_path = blind_slot
+    require(assessment["blind_ref"] == blind_ref, "assessment belongs to another blinded slot")
+    require(all(summary[key] == assessment[key] for key in ("reviewer_ref", "judgment", "reason")),
+            "assessment differs from the analysis review row")
+    require(assessment["reviewer_kind"] in ("human", "ai"), "unknown reviewer kind")
+    nonempty(assessment["blinding"])
+    inferred = assessment["inferred_arm"]
+    require(inferred is None or inferred in ARMS, "invalid inferred arm")
+    nonempty(assessment["inference_reason"])
+    if assessment["judgment"] == "supported":
+        original, start, end = check(assessment["claim"], run_path)
+        require(summary["claim_ref"] == f"{original}#{start}:{end}", "claim reference differs from original bytes")
+    else:
+        require(assessment["claim"] is None, "only a supported assessment selects a qualifying claim")
+    fields(assessment["findings"], REVIEW_DIMENSIONS)
+    citation_count = int(assessment["claim"] is not None)
+    for finding in assessment["findings"].values():
+        fields(finding, ("judgment", "reason", "citations"))
+        nonempty(finding["reason"])
+        confidence = finding["judgment"]
+        require(confidence in ("supported", "contradicted", "insufficient"), "invalid rubric judgment")
+        if assessment["judgment"] == "supported":
+            require(confidence == "supported", "supported assessment requires all rubric dimensions")
+        citations = finding["citations"]
+        require(type(citations) is list, "finding citations must be a list")
+        require(citations or confidence == "insufficient", "supported or contradicted dimension requires evidence")
+        for citation in citations:
+            check(citation, run_path, public_question)
+        citation_count += len(citations)
+    return {
+        "assessment_ref": summary["assessment_ref"], "reviewer_kind": assessment["reviewer_kind"],
+        "blinding": assessment["blinding"], "inferred_arm": inferred,
+        "inference_reason": assessment["inference_reason"], "checked_citations": citation_count,
+        "status": "checked",
+    }
+
+
+def audit_reviews(declaration, assignment, results, manifest, assessment_root, evidence_root, original_root):
+    """Verify archived judgments and byte references, leaving semantics and blinding to reviewers."""
+    ledger = verify(declaration, assignment)
+    rows = _rows(ledger, results)
+    fields(manifest, ("slots", "mapping"))
+    slots = _blind_slots(manifest["slots"], {row["run_ref"] for row in rows})
+    paths = mapping_by_path(manifest["mapping"])
+    run_paths = {path for _, path in slots.values()}
+    root = Path(original_root).absolute()
+
+    def archive_ref(ref):
+        path = Path(ref.partition("#")[0])
+        if path.is_absolute():
+            if not path.is_relative_to(root):
+                return None
+            path = path.relative_to(root)
+        return path.as_posix()
+
+    public_questions = {block["block_ref"]: archive_ref(block["question_ref"]) for block in ledger["blocks"]}
+    private = {archive_ref(task[field]) for task in declaration["tasks"]
+               for field in ("reference_ref", "exposure_record_ref")}
+    private.discard(None)
+    require(private.isdisjoint(public_questions.values()),
+            "a public question path also references operator-only evidence")
+    seen = set()
+
+    def check(citation, run_path, public_question=None):
+        fields(citation, ("path", "start", "end", "quote"))
+        nonempty(citation["path"])
+        entry = paths.get(citation["path"])
+        require(entry is not None, "unmapped citation")
+        origin = _relative_ref(entry["origin"])
+        require(entry["origin"] not in private, "citation references operator-only evidence")
+        allowed_question = entry["origin"] == public_question and run_paths.isdisjoint(origin.parents)
+        require(run_path in origin.parents or allowed_question,
+                "citation is outside its run and allowed frozen public question")
+        return check_original(citation, paths, evidence_root, original_root)
+
+    reviewed = []
+    for row in rows:
+        ref = row["run_ref"]
+        assessments = []
+        for summary in row["reviews"]:
+            path = summary["assessment_ref"]
+            require(path not in seen, "assessment file reused across rows")
+            seen.add(path)
+            raw = _assessment_file(assessment_root, path)
+            if raw is None or ref not in slots:
+                assessments.append({"assessment_ref": path, "status": "missing_assessment"
+                                    if raw is None else "missing_blind_slot"})
+            else:
+                assessments.append(_audit_assessment(
+                    summary, raw, slots[ref], public_questions.get(row["block_ref"]), check,
+                ))
+        reviewed.append({
+            "run_ref": ref, "disposition": row["actual"]["disposition"] if row["actual"] else "unreported",
+            "summaries": len(row["reviews"]), "assessments": assessments,
+            "both_archives_checked": len(assessments) == 2 and all(a["status"] == "checked" for a in assessments),
+        })
+    return {
+        "study_ref": ledger["study_ref"], "runs": reviewed,
+        "scope": "Archive and excerpt checks only; independence, blinding and scientific judgments require review",
+    }
 
 
 def handoff(declaration, assignment, results, evidence_rows):
@@ -353,10 +529,13 @@ def _reported_issues(rows, study_issues):
             issues.append(f"{row['run_ref']}: no disposition")
         elif actual["disposition"] in ("not_run", "boundary_failure"):
             issues.append(f"{row['run_ref']}: {actual['terminal_reason']}")
-        if actual and (count := actual["costs"].get("physical_calls")) is not None:
-            limit = row["budget"]["physical_calls"]
-            if count > limit:
-                issues.append(f"{row['run_ref']}: {count} calls exceed frozen cap {limit}")
+        if actual:
+            for usage, budget in BUDGET_USAGE.items():
+                count = actual["costs"].get(usage)
+                limit = row["budget"][budget]
+                if count is not None and count > limit:
+                    resource = "calls" if usage == "physical_calls" else usage
+                    issues.append(f"{row['run_ref']}: {count} {resource} exceed frozen cap {limit}")
     return issues
 
 
@@ -506,7 +685,7 @@ def _contrast(blocks, left, right, seed):
 
 def _costs(rows):
     result = {}
-    for name in COSTS:
+    for name in AUDIT_COSTS:
         observed, unknown = [], 0
         for row in rows:
             actual = row["actual"]
@@ -577,6 +756,11 @@ def main():
     transfer = commands.add_parser("handoff")
     for field in ("declaration", "assignment", "results", "evidence", "output"):
         transfer.add_argument(field)
+    review = commands.add_parser("audit-reviews")
+    for field in ("declaration", "assignment", "results", "manifest", "output"):
+        review.add_argument(field)
+    for root in ("assessment-root", "evidence-root", "original-root"):
+        review.add_argument(f"--{root}", required=True)
     args = parser.parse_args()
     try:
         if args.command == "check-tasks":
@@ -593,6 +777,10 @@ def main():
             result = pilot(declaration, load(args.assignment), load(args.results), cap)
         elif args.command == "handoff":
             result = handoff(declaration, load(args.assignment), load(args.results), load(args.evidence))
+        elif args.command == "audit-reviews":
+            result = audit_reviews(declaration, load(args.assignment), load(args.results),
+                                   load(args.manifest), args.assessment_root, args.evidence_root,
+                                   args.original_root)
         else:
             result = analyze(declaration, load(args.assignment), load(args.results))
         write_new(args.output, result)
