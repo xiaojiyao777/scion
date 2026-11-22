@@ -1,0 +1,604 @@
+"""Offline P6 study assignment and analysis of independently reviewed conclusions.
+
+assign accepts a study declaration with tasks and seeds. verify replays the exact
+assignment. pilot and analyze accept the same declaration and assignment, plus
+a result bundle with dispositions, reviews and operator-recorded study issues.
+Review inputs carry already assessed binary judgments and pointers to independent
+originals. The three rubric dimensions and evidence bytes are checked by reviewers.
+Disposition records may include actual costs or null for unknown measurements.
+handoff joins frozen allocation, dispositions and operator-checked artifact
+locations into the research_rows input for P7.
+All commands are offline and operate on ordinary JSON files.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import platform
+import random
+from collections import Counter, defaultdict
+from statistics import mean, variance
+
+from scipy.stats import t
+
+if __package__:
+    from .p5_assessment import COSTS, fields, load, nonempty, require, write_new
+else:
+    from p5_assessment import COSTS, fields, load, nonempty, require, write_new
+
+
+STRATA = tuple(
+    f"{problem}/{kind}"
+    for problem in ("cvrp", "warehouse")
+    for kind in ("diagnostic", "open")
+)
+ARMS = ("A", "B", "C")
+CONTRASTS = (("B", "A"), ("C", "B"))
+TASK_FIELDS = (
+    "task_ref", "family_ref", "stratum", "question_ref", "initial_tree_ref",
+    "configuration_ref", "reference_ref", "exposure_record_ref",
+)
+DISPOSITIONS = {
+    "completed", "no_candidate", "local_failure", "provider_failure", "resource_stop",
+    "infra_failure", "boundary_failure", "persistence_failure", "interrupted", "not_run",
+}
+REVIEW_FIELDS = ("run_ref", "reviewer_ref", "assessment_ref", "judgment", "claim_ref", "reason")
+DISPOSITION_FIELDS = (
+    "run_ref", "disposition", "terminal_reason", "terminal_ref", "evidence_status", "costs",
+)
+HANDOFF_REFS = (
+    "initial_tree_ref", "terminal_champion_tree_ref", "promotion_step_ref",
+    "verification_ref", "cost_ref", "exposure_record_ref", "configuration_ref",
+)
+HANDOFF_CONTEXT = (
+    "initial_tree_ref", "terminal_champion_tree_ref", "configuration_ref",
+    "exposure_record_ref", "cost_ref", "completed_stages",
+)
+FAMILY_ALPHA = 0.05
+PRACTICAL_DIFFERENCE = TARGET_HALFWIDTH = 0.20
+RANDOMIZATION_DRAWS = 100_000
+
+
+def _study(declaration):
+    fields(declaration, ("study_ref", "phase", "repetitions", "task_seed",
+                         "assignment_seed", "analysis_seed", "tasks"))
+    nonempty(declaration["study_ref"])
+    phase, repetitions = declaration["phase"], declaration["repetitions"]
+    require(phase in ("pilot", "formal"), "unknown study phase")
+    require(type(repetitions) is int and
+            (repetitions == 2 if phase == "pilot" else repetitions >= 6),
+            "pilot requires two repetitions per stratum; formal requires at least six")
+    for name in ("task_seed", "assignment_seed", "analysis_seed"):
+        value = declaration[name]
+        require(type(value) is int and value >= 0, f"{name} must be a nonnegative integer")
+    pools = {stratum: [] for stratum in STRATA}
+    require(type(declaration["tasks"]) is list, "tasks must be a list")
+    seen_tasks = set()
+    for task in declaration["tasks"]:
+        fields(task, TASK_FIELDS)
+        for value in task.values():
+            nonempty(value)
+        task_ref = task["task_ref"]
+        require(task_ref not in seen_tasks, f"duplicate task {task_ref}")
+        seen_tasks.add(task_ref)
+        require(task["stratum"] in pools, "unknown task stratum")
+        pools[task["stratum"]].append(task)
+    require(all(pools.values()), "all four strata need tasks")
+    return {key: sorted(value, key=lambda task: task["task_ref"]) for key, value in pools.items()}
+
+
+def check_disjoint_tasks(pilot, formal):
+    """Check task/family overlap without opening any question or reference path."""
+    pilot_tasks = [task for pool in _study(pilot).values() for task in pool]
+    formal_tasks = [task for pool in _study(formal).values() for task in pool]
+    require(pilot["phase"] == "pilot" and formal["phase"] == "formal", "expected pilot and formal")
+    for field in ("task_ref", "family_ref", "question_ref"):
+        require({task[field] for task in pilot_tasks}.isdisjoint(
+            task[field] for task in formal_tasks), f"pilot and formal overlap by {field}")
+
+
+def _ceiling(repetitions):
+    return {
+        "campaigns": 12 * repetitions,
+        "physical_calls": 1440 * repetitions,
+        "outer_wall_seconds": 54_000 * repetitions,
+        "formal_evaluated_rounds": 48 * repetitions,
+        "public_wall_seconds": 8400 * repetitions,
+        "public_cpu_seconds": 5520 * repetitions,
+        "public_storage_bytes": 10 * 1024**3 * repetitions,
+        "external_confirmations": 0,
+    }
+
+
+def assign(declaration):
+    pools = _study(declaration)
+    task_rng = random.Random(declaration["task_seed"])
+    arm_rng = random.Random(declaration["assignment_seed"])
+    blocks, runs = [], []
+    for _ in range(declaration["repetitions"]):
+        cycle = [task_rng.choice(pools[stratum]) for stratum in STRATA]
+        task_rng.shuffle(cycle)
+        for task in cycle:
+            block_ref = f"{declaration['study_ref']}/block-{len(blocks) + 1:04d}"
+            blocks.append({"block_ref": block_ref, **task})
+            order = list(ARMS)
+            arm_rng.shuffle(order)
+            is_open = task["stratum"].endswith("/open")
+            for position, arm in enumerate(order, 1):
+                runs.append({
+                    "run_ref": f"{block_ref}/{arm}",
+                    "block_ref": block_ref,
+                    "slot_index": position,
+                    "arm": arm,
+                    "stratum": task["stratum"],
+                    "task_ref": task["task_ref"],
+                    "initial_tree_ref": task["initial_tree_ref"],
+                    "configuration_ref": task["configuration_ref"],
+                    "run_intent": "formal_target",
+                    "public_observation_enabled": arm != "A",
+                    "research_materials_enabled": arm == "C",
+                    "budget": {
+                        "physical_calls": 192 if is_open else 48,
+                        "outer_wall_seconds": 7200 if is_open else 1800,
+                        "formal_evaluated_rounds": 4,
+                        "per_solve_seconds": 5 if is_open else 1,
+                        "public_wall_seconds": (1800 if is_open else 300) if arm != "A" else 0,
+                        "public_cpu_seconds": (1200 if is_open else 180) if arm != "A" else 0,
+                        "public_storage_bytes": (2 * 1024**3 if is_open else 512 * 1024**2)
+                        if arm != "A" else 0,
+                    },
+                })
+    return {
+        "study_ref": declaration["study_ref"],
+        "phase": declaration["phase"],
+        "repetitions": declaration["repetitions"],
+        "task_seed": declaration["task_seed"],
+        "assignment_seed": declaration["assignment_seed"],
+        "analysis_seed": declaration["analysis_seed"],
+        "prng": "random.Random",
+        "python_version": platform.python_version(),
+        "ceiling": _ceiling(declaration["repetitions"]),
+        "blocks": blocks,
+        "runs": runs,
+    }
+
+
+def verify(declaration, assignment):
+    expected = assign(declaration)
+    require(json.dumps(expected, sort_keys=True) == json.dumps(assignment, sort_keys=True),
+            "assignment differs from frozen tasks, seeds, scope or environment")
+    return expected
+
+
+def _score(disposition, reviews):
+    if disposition is None:
+        return 0, "missing_disposition", True
+    if disposition["disposition"] == "not_run":
+        return 0, "not_run", False
+    if disposition["evidence_status"] == "excluded":
+        return 0, "evidence_excluded", False
+    if disposition["evidence_status"] == "missing":
+        return 0, "evidence_missing", True
+    if len(reviews) != 2:
+        return 0, "missing_independent_review", True
+    first, second = reviews
+    if first["judgment"] != second["judgment"]:
+        return 0, "reviews_disagree", True
+    if first["judgment"] == "insufficient":
+        return 0, "insufficient_evidence", True
+    if first["judgment"] == "not_supported":
+        return 0, "reviewed_no_qualifying_conclusion", False
+    if first["claim_ref"] != second["claim_ref"]:
+        return 0, "different_supported_claims", True
+    return 1, "jointly_supported", False
+
+
+def _rows(assignment, results):
+    fields(results, ("dispositions", "reviews", "study_issues"))
+    for data in results.values():
+        require(type(data) is list, "result bundle values must be lists")
+    for issue in results["study_issues"]:
+        nonempty(issue)
+    run_refs = {row["run_ref"] for row in assignment["runs"]}
+    dispositions = _dispositions(run_refs, results["dispositions"])
+
+    reviews = defaultdict(list)
+    for row in results["reviews"]:
+        fields(row, REVIEW_FIELDS)
+        for name in ("run_ref", "reviewer_ref", "assessment_ref", "reason"):
+            nonempty(row[name])
+        key = row["run_ref"]
+        require(key in run_refs, "review for unassigned run")
+        require(len(reviews[key]) < 2 and
+                all(row["reviewer_ref"] != prior["reviewer_ref"] and
+                    row["assessment_ref"] != prior["assessment_ref"] for prior in reviews[key]),
+                "requires independent reviews with separate originals")
+        require(row["judgment"] in ("supported", "not_supported", "insufficient"), "unknown review judgment")
+        if row["judgment"] == "supported":
+            nonempty(row["claim_ref"])
+        else:
+            require(row["claim_ref"] is None, "only supported judgments name a qualifying claim")
+        require(dispositions.get(key, {}).get("disposition") != "not_run", "not_run cannot contain reviews")
+        reviews[key].append(row)
+
+    rows = []
+    for planned in assignment["runs"]:
+        key = planned["run_ref"]
+        actual = dispositions.get(key)
+        score, reason, missing = _score(actual, reviews[key])
+        rows.append({
+            **planned, "actual": actual, "reviews": reviews[key],
+            "Y": score, "Y_reason": reason, "missing_for_sensitivity": missing,
+        })
+    return rows
+
+
+def _dispositions(run_refs, records):
+    require(type(records) is list, "dispositions must be a list")
+    dispositions = {}
+    for row in records:
+        fields(row, DISPOSITION_FIELDS)
+        key = row["run_ref"]
+        nonempty(key)
+        require(key in run_refs and key not in dispositions, "unknown or duplicate disposition")
+        nonempty(row["disposition"])
+        require(row["disposition"] in DISPOSITIONS, "unknown run disposition")
+        nonempty(row["terminal_reason"])
+        if row["terminal_ref"] is not None:
+            nonempty(row["terminal_ref"])
+        require(row["evidence_status"] in ("usable", "missing", "excluded"), "unknown evidence status")
+        if row["disposition"] == "not_run":
+            require(row["terminal_ref"] is None and row["evidence_status"] == "missing",
+                    "not_run cannot contain execution evidence")
+        if row["disposition"] == "boundary_failure":
+            require(row["evidence_status"] != "usable", "boundary failure requires an evidence disposition")
+        require(type(row["costs"]) is dict and set(row["costs"]) <= set(COSTS), "unknown cost field")
+        for name, value in row["costs"].items():
+            if value is None:
+                continue
+            require(type(value) in (float, int) and math.isfinite(value) and value >= 0,
+                    "cost must be null or finite and nonnegative")
+            if name.endswith("tokens") or name in ("physical_calls", "storage_bytes"):
+                require(type(value) is int, "cost count must be integer")
+            if row["disposition"] == "not_run":
+                require(value == 0, "not_run cannot contain nonzero costs")
+        dispositions[key] = row
+    return dispositions
+
+
+def handoff(declaration, assignment, results, evidence_rows):
+    """Carry source and terminal references without consuming review outcomes."""
+    ledger = verify(declaration, assignment)
+    require(ledger["phase"] == "formal", "confirmation handoff needs a formal assignment")
+    by_run = {row["run_ref"]: row for row in ledger["runs"]}
+    by_block = {row["block_ref"]: row for row in ledger["blocks"]}
+    dispositions = _dispositions(by_run, results["dispositions"])
+    require(type(evidence_rows) is list, "handoff evidence must be a list")
+    originals = {}
+    for source in evidence_rows:
+        fields(source, ("run_ref", *HANDOFF_REFS, "protocol_refs", "completed_stages"))
+        ref = source["run_ref"]
+        nonempty(ref)
+        require(ref in by_run and ref not in originals, "unknown or duplicate handoff evidence")
+        disposition = dispositions.get(ref)
+        require(disposition is not None and disposition["disposition"] != "not_run",
+                "handoff evidence requires a started run disposition")
+        for field in HANDOFF_REFS:
+            if source[field] is not None:
+                nonempty(source[field])
+        refs = source["protocol_refs"]
+        require(type(refs) is list, "Protocol references must be a list")
+        for value in refs:
+            nonempty(value)
+        require(len(set(refs)) == len(refs), "duplicate Protocol reference")
+        completed = source["completed_stages"]
+        limit = by_run[ref]["budget"]["formal_evaluated_rounds"]
+        require(completed is None or (type(completed) is int and 0 <= completed <= limit),
+                "completed formal stages exceed the frozen allocation or are invalid")
+        if source["promotion_step_ref"] is not None:
+            require(disposition["terminal_ref"] is not None and disposition["disposition"] != "no_candidate",
+                    "promotion reference conflicts with the run disposition")
+        originals[ref] = source
+
+    output = []
+    for planned in ledger["runs"]:
+        ref = planned["run_ref"]
+        disposition = dispositions.get(ref, {})
+        original = originals.get(ref, {})
+        status = disposition.get("disposition", "unreported")
+        supplied_refs = any(original.get(field) is not None for field in HANDOFF_REFS)
+        reference_state = "references_missing"
+        if status == "not_run":
+            reference_state = "not_applicable"
+        elif supplied_refs or original.get("protocol_refs") or original.get("completed_stages") is not None:
+            reference_state = "references_partial"
+            if (disposition.get("terminal_ref") and
+                    all(original.get(field) is not None for field in HANDOFF_CONTEXT)):
+                reference_state = "context_references_recorded"
+        output.append({
+            **{field: original.get(field) for field in HANDOFF_REFS},
+            "campaign_ref": ref,
+            "problem": planned["stratum"].split("/")[0],
+            "arm": planned["arm"],
+            "block_ref": planned["block_ref"],
+            "terminal_class": "completed" if status == "no_candidate" else status,
+            "p6_disposition": status,
+            "p6_evidence_status": disposition.get("evidence_status"),
+            "terminal_ref": disposition.get("terminal_ref"),
+            "terminal_reason": disposition.get("terminal_reason", "missing disposition"),
+            "handoff_evidence_status": reference_state,
+            "formal_stage_limit": planned["budget"]["formal_evaluated_rounds"],
+            "completed_stages": original.get("completed_stages"),
+            "frozen_initial_tree_ref": planned["initial_tree_ref"],
+            "frozen_configuration_ref": planned["configuration_ref"],
+            "planned_exposure_record_ref": by_block[planned["block_ref"]]["exposure_record_ref"],
+            "protocol_refs": original.get("protocol_refs", []),
+        })
+    return {"study_ref": ledger["study_ref"], "research_rows": output}
+
+
+def _blocks(rows):
+    blocks = {stratum: {} for stratum in STRATA}
+    for row in rows:
+        blocks[row["stratum"]].setdefault(row["block_ref"], {})[row["arm"]] = row
+    return blocks
+
+
+def _reported_issues(rows, study_issues):
+    issues = list(study_issues)
+    for row in rows:
+        actual = row["actual"]
+        if actual is None:
+            issues.append(f"{row['run_ref']}: no disposition")
+        elif actual["disposition"] in ("not_run", "boundary_failure"):
+            issues.append(f"{row['run_ref']}: {actual['terminal_reason']}")
+        if actual and (count := actual["costs"].get("physical_calls")) is not None:
+            limit = row["budget"]["physical_calls"]
+            if count > limit:
+                issues.append(f"{row['run_ref']}: {count} calls exceed frozen cap {limit}")
+    return issues
+
+
+def _halfwidth(stratum_mean_variances, df):
+    quantile = t.ppf(1 - FAMILY_ALPHA / (2 * len(CONTRASTS)), df)
+    return float(quantile * math.sqrt(sum(stratum_mean_variances)) / len(STRATA))
+
+
+def _funding(cap, ceiling):
+    funding_fields = ("physical_calls", "outer_wall_seconds", "public_storage_bytes")
+    if cap is None:
+        return {"status": "unassessed", "exceeded": []}
+    fields(cap, funding_fields)
+    for value in cap.values():
+        require(type(value) is int and value >= 0, "funding ceilings must be nonnegative integers")
+    exceeded = [key for key in funding_fields if ceiling[key] > cap[key]]
+    return {"status": "exceeds_cap" if exceeded else "within_cap", "exceeded": exceeded}
+
+
+def _planning_value(row):
+    """Keep unavailable or unreviewed pilot results separate from observed zeros."""
+    actual = row["actual"]
+    if (actual is None or actual["terminal_ref"] is None or
+            actual["evidence_status"] != "usable" or row["missing_for_sensitivity"] or len(row["reviews"]) != 2):
+        return None
+    return row["Y"]
+
+
+def pilot(declaration, assignment, results, funding_cap=None):
+    ledger = verify(declaration, assignment)
+    require(ledger["phase"] == "pilot", "pilot needs a pilot assignment")
+    rows = _rows(ledger, results)
+    blocks = _blocks(rows)
+    contrasts = {}
+    issues = _reported_issues(rows, results["study_issues"])
+    for left, right in CONTRASTS:
+        counts = {}
+        for stratum, stratum_blocks in blocks.items():
+            pairs = [(_planning_value(block[left]), _planning_value(block[right]))
+                     for block in stratum_blocks.values()]
+            unknown = sum(a is None or b is None for a, b in pairs)
+            discordant = sum(a != b for a, b in pairs if a is not None and b is not None)
+            planned = unknown + discordant
+            counts[stratum] = {
+                "known_discordant": discordant, "unknown": unknown, "planning_discordance": planned,
+                "planning_variance": (planned + 2) / (len(pairs) + 2),
+            }
+        contrasts[f"{left}-{right}"] = counts
+
+    repeats = 6
+    while True:
+        halfwidths = {
+            name: _halfwidth([max(cell["planning_variance"], 1 / repeats) / repeats
+                              for cell in counts.values()], repeats - 1)
+            for name, counts in contrasts.items()
+        }
+        if all(width <= TARGET_HALFWIDTH for width in halfwidths.values()):
+            break
+        repeats += 1
+    unknown = any(cell["unknown"] for counts in contrasts.values() for cell in counts.values())
+    ceiling = _ceiling(repeats)
+    return {
+        "study_ref": ledger["study_ref"], "pilot_ceiling": ledger["ceiling"],
+        "contrasts": contrasts, "repetitions_per_stratum": repeats,
+        "planned_halfwidths": halfwidths, "formal_ceiling": ceiling,
+        "funding": _funding(funding_cap, ceiling), "study_issues": issues,
+        "planning_scope": "upper_bound_only" if unknown or issues else "observed_pilot",
+        "costs": _costs(rows),
+    }
+
+
+def _sign_test(values, seed):
+    """Signs on zero differences can be marginalized in the exact and sampled tests."""
+    nonzero = sum(value != 0 for value in values)
+    threshold = abs(sum(values))
+    if len(values) <= 16:
+        numerator = sum(math.comb(nonzero, n) for n in range(nonzero + 1)
+                        if abs(2 * n - nonzero) >= threshold)
+        return {"method": "exact", "p": numerator / 2**nonzero, "assignments": 2**len(values)}
+    rng = random.Random(seed)
+    extreme = sum(abs(2 * rng.getrandbits(nonzero).bit_count() - nonzero) >= threshold
+                  for _ in range(RANDOMIZATION_DRAWS))
+    return {"method": "sampled", "p": (extreme + 1) / (RANDOMIZATION_DRAWS + 1),
+            "draws": RANDOMIZATION_DRAWS}
+
+
+def _interval(effect, halfwidth):
+    return [max(-1.0, effect - halfwidth), min(1.0, effect + halfwidth)]
+
+
+def _classification(effect, interval, halfwidth, bounds):
+    if (effect >= PRACTICAL_DIFFERENCE and interval[0] > 0
+            and halfwidth <= TARGET_HALFWIDTH and bounds[0] >= 0):
+        return "supports_practical_gain"
+    if interval[1] < PRACTICAL_DIFFERENCE and bounds[1] < PRACTICAL_DIFFERENCE:
+        return "does_not_support_target_gain"
+    return "insufficient"
+
+
+def _contrast(blocks, left, right, seed):
+    m = len(next(iter(blocks.values())))
+    by_stratum, group_variances = {}, []
+    differences, cluster_sizes = [], []
+    for stratum, stratum_blocks in blocks.items():
+        pairs = [(block[left], block[right]) for block in stratum_blocks.values()]
+        values = [a["Y"] - b["Y"] for a, b in pairs]
+        differences.extend(values)
+        estimate = mean(values)
+        cluster_residuals = defaultdict(float)
+        for (a, _), value in zip(pairs, values, strict=True):
+            cluster_residuals[a["task_ref"]] += value - estimate
+        group_count = len(cluster_residuals)
+        cluster_sizes.append(group_count)
+        if group_count > 1:
+            var = (group_count / (group_count - 1)
+                   * sum(value**2 for value in cluster_residuals.values()) / m**2)
+            group_variances.append(max(var, 1 / m**2))
+        lower = mean(a["Y"] - (1 if b["missing_for_sensitivity"] else b["Y"]) for a, b in pairs)
+        upper = mean((1 if a["missing_for_sensitivity"] else a["Y"]) - b["Y"] for a, b in pairs)
+        by_stratum[stratum] = {
+            "block_count": m, "unique_task_count": group_count, "effect": estimate,
+            "sampling_variance": max(variance(values), 1 / m) / m,
+            "sensitivity_bounds": [lower, upper],
+        }
+    effect = mean(row["effect"] for row in by_stratum.values())
+    bounds = [mean(row["sensitivity_bounds"][i] for row in by_stratum.values()) for i in (0, 1)]
+    halfwidth = _halfwidth([row["sampling_variance"] for row in by_stratum.values()], m - 1)
+    interval = _interval(effect, halfwidth)
+    main = _classification(effect, interval, halfwidth, bounds)
+    cluster = None
+    category = "insufficient"
+    if min(cluster_sizes) > 1:
+        cluster_halfwidth = _halfwidth(group_variances, min(cluster_sizes) - 1)
+        cluster_interval = _interval(effect, cluster_halfwidth)
+        cluster_category = _classification(effect, cluster_interval, cluster_halfwidth, bounds)
+        cluster = {"interval": cluster_interval, "halfwidth": cluster_halfwidth,
+                   "classification": cluster_category}
+        if cluster_category == main:
+            category = main
+    return {
+        "effect": effect, "interval": interval, "halfwidth": halfwidth, "sensitivity_bounds": bounds,
+        "main_classification": main, "classification": category, "by_stratum": by_stratum,
+        "task_cluster": cluster, "task_cluster_unavailable": None if cluster else "one task in at least one stratum",
+        "randomization": _sign_test(differences, seed),
+    }
+
+
+def _costs(rows):
+    result = {}
+    for name in COSTS:
+        observed, unknown = [], 0
+        for row in rows:
+            actual = row["actual"]
+            value = None if actual is None else actual["costs"].get(name)
+            if actual and actual["disposition"] == "not_run":
+                value = 0
+            if value is None:
+                unknown += 1
+            else:
+                observed.append(value)
+        result[name] = {"known_total": sum(observed) if observed else None,
+                        "known_rows": len(observed), "unknown_rows": unknown}
+    return result
+
+
+def analyze(declaration, assignment, results):
+    ledger = verify(declaration, assignment)
+    require(ledger["phase"] == "formal", "analyze needs a formal assignment")
+    rows = _rows(ledger, results)
+    blocks = _blocks(rows)
+    issues = _reported_issues(rows, results["study_issues"])
+    contrasts = {
+        f"{left}-{right}": _contrast(blocks, left, right, ledger["analysis_seed"] + i)
+        for i, (left, right) in enumerate(CONTRASTS)
+    }
+    if issues:
+        for contrast in contrasts.values():
+            contrast["classification"] = "incomplete"
+    by_stratum = {}
+    for stratum, stratum_blocks in blocks.items():
+        by_stratum[stratum] = {}
+        for arm in ARMS:
+            group = [block[arm] for block in stratum_blocks.values()]
+            by_stratum[stratum][arm] = {
+                "assigned": len(group), "reviewed_conclusion_rate": mean(row["Y"] for row in group),
+                "dispositions": dict(Counter(row["actual"]["disposition"] if row["actual"] else "unreported"
+                                             for row in group)),
+            }
+    return {
+        "study_ref": ledger["study_ref"], "family_alpha": FAMILY_ALPHA,
+        "contrast_alpha": FAMILY_ALPHA / len(CONTRASTS),
+        "contrasts": contrasts, "by_stratum": by_stratum,
+        "by_arm": {arm: mean(cell[arm]["reviewed_conclusion_rate"] for cell in by_stratum.values())
+                   for arm in ARMS},
+        "runs": rows, "costs": _costs(rows),
+        "costs_by_arm": {arm: _costs([row for row in rows if row["arm"] == arm]) for arm in ARMS},
+        "study_issues": issues,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    for name in ("assign", "verify", "pilot", "analyze"):
+        command = commands.add_parser(name)
+        command.add_argument("declaration")
+        if name != "assign":
+            command.add_argument("assignment")
+        if name in {"pilot", "analyze"}:
+            command.add_argument("results")
+        if name != "verify":
+            command.add_argument("output")
+        if name == "pilot":
+            command.add_argument("--funding-cap")
+    disjoint = commands.add_parser("check-tasks")
+    disjoint.add_argument("pilot_declaration")
+    disjoint.add_argument("formal_declaration")
+    transfer = commands.add_parser("handoff")
+    for field in ("declaration", "assignment", "results", "evidence", "output"):
+        transfer.add_argument(field)
+    args = parser.parse_args()
+    try:
+        if args.command == "check-tasks":
+            check_disjoint_tasks(load(args.pilot_declaration), load(args.formal_declaration))
+            return
+        declaration = load(args.declaration)
+        if args.command == "assign":
+            result = assign(declaration)
+        elif args.command == "verify":
+            verify(declaration, load(args.assignment))
+            return
+        elif args.command == "pilot":
+            cap = load(args.funding_cap) if args.funding_cap else None
+            result = pilot(declaration, load(args.assignment), load(args.results), cap)
+        elif args.command == "handoff":
+            result = handoff(declaration, load(args.assignment), load(args.results), load(args.evidence))
+        else:
+            result = analyze(declaration, load(args.assignment), load(args.results))
+        write_new(args.output, result)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        parser.exit(2, f"{error}\n")
+
+
+if __name__ == "__main__":
+    main()

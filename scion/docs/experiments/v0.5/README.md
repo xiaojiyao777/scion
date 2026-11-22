@@ -1,6 +1,8 @@
 # v0.5 研究实验
 
+- [P5 开放题诊断](../../../design/v0.5/v0.5-p5-e2-open-diagnosis.md) 已准备双问题四槽计划并完成无 provider 预检。真实批次尚未启动。
+- [P5d 后续批次结果与双评](v05-p5d-e2-followup-postrun-20261121.md)记录八槽全部处置、310 次真实调用、两次条件化材料复用、Warehouse 正式晋升及 E2 尚缺证据的范围。[预注册](v05-p5d-e2-followup-20261121.md)
 - [P5d 运行结果与独立评审](v05-p5d-e2-postrun-20261121.md)记录首个真实 H 请求认证失败、其余七槽按规则停跑的证据与成本。本批没有可用于验收 E2 的研究轨迹。[预注册](v05-p5d-e2-preregistration-20261121.md) · [冻结包](../../../experiments/v0.5/p5d/README.md)
 - [P5b 固定矩阵启动记录](v05-p5b-process-study-preregistration-20261115.md)：实际源码、provider、正式数据、八个槽位、预算和停止规则；运行状态与结论分开记录。
-- [P5b 过程与结果](v05-p5b-process-study-postrun-20261115.md)：八槽位均已处置，七项完成、一项调用耗尽；本批未满足 E2，完整保留失败/无收益和独立第二评审待办。
+- [P5b 过程与结果](v05-p5b-process-study-postrun-20261115.md)：八槽位均已处置，七项完成、一项调用耗尽；本批未满足 E2，完整保留失败、无收益和两份独立评审的分歧。
 - [P5 设计](../../../design/v0.5/v0.5-p5-process-assessment.md)与[题库](../../../experiments/v0.5/p5/README.md)。

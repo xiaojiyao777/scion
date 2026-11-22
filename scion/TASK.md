@@ -1,6 +1,6 @@
 # Scion v0.5 Continuous Algorithm Research Design
 
-*Working branch: `codex/v0.5-dev` · Current as of: 2026-11-21*
+*Working branch: `codex/v0.5-dev` · Current as of: 2026-11-22*
 
 Follow [`../AGENTS.md`](../AGENTS.md) and
 [`current-state.md`](docs/status/current-state.md) before acting.
@@ -183,9 +183,8 @@ the sole execution checklist):
   retains failures, costs, original byte citations and one non-blinded review per slot.
 - [ ] P5b/E2 capability acceptance: this batch does not satisfy E2. No observe
   calls and no cross-attempt material reads occurred. Legacy formal-history use
-  supports one bounded revision trajectory; it is not a new O/M witness. Independent
-  second reviews are pending. P5c specifies the observed material/session gaps;
-  it does not supply a second independent review or new E2 evidence.
+  supports a bounded revision trajectory in the original assessment. Both initial
+  reviews are preserved with two disagreements. New O/M witnesses remain open.
 - [x] P5c design: specify automatic C test-material readback, exact safe feedback,
   draft versus actual test-source capture, phase/import permissions, persistence
   failures, resource accounting and Q01–Q15. Keep the current falsifier veto;
@@ -218,9 +217,44 @@ the sole execution checklist):
 - [x] P5d batch closed under the frozen authentication stop. One real H request reached the proxy. All eight slots have dispositions.
 - [x] Two independent AI reviews cover all eight P5d slots. The five ratings on the
   started slot agree, and all 91 cited byte ranges match their originals.
-- [ ] E2 empirical research capability remains unestablished. Neither open investigation started.
-- [ ] P6: use public pilots to freeze and run the repeated mechanism comparison.
-- [ ] P7: independently assess full-solver outcomes and report stage conclusions.
+- [x] Publish completed v0.5 mechanisms, tests and the first P5d experiment
+  archive in `e7eb50c5` on `codex/v0.5-dev`.
+- [x] Freeze and start the separately authorized eight-slot E2 follow-up under
+  the original budget and rubric after checking the generation route.
+  [Follow-up plan and live record](docs/experiments/v0.5/v05-p5d-e2-followup-20261121.md)
+- [x] Complete the P5b independent second review and retain two disagreements.
+  [Review supplement](docs/experiments/v0.5/v05-p5b-process-study-postrun-20261115.md#2026-11-21-补充独立第二评审)
+- [x] Specify remaining P5, P6 and P7 with independent Astra design review before
+  implementation. P6 uses a common four-round formal target. P7 freezes its
+  confirmation Protocol and case exposure separately.
+- [x] Implement the first offline review, comparison-planning and confirmation
+  audit tools. Validate with 134 focused tests, two-problem scripted CLI H
+  checks across the P6 arms, and two-problem fixed-funnel `--check` on previously
+  exposed fixtures.
+- [x] Close the E2 follow-up and complete independent double review. All eight
+  slots are terminal. The two imported-material trajectories are supported.
+  [Follow-up results](docs/experiments/v0.5/v05-p5d-e2-followup-postrun-20261121.md)
+- [x] Review both open-question traces and prepare a four-slot zero/four formal
+  capacity diagnosis. Astra checked the comparison, stage exposure, resource
+  envelope and review unit. All four exact configurations passed the provider-free
+  CLI subject/checker preflight. [P5 diagnosis design and plan](design/v0.5/v0.5-p5-e2-open-diagnosis.md)
+- [x] Connect P6 to P7 through an offline all-assignment handoff. Preserve
+  missing references and pre-interruption promotion evidence separately from
+  P6 reviews. Audit P7 source bytes, known case exposure and missing evidence
+  using native stage records and ordinary file paths.
+- [x] Exercise P6's A/B/C settings through the real CLI on both problem
+  fixtures with scripted H/C. Check the common first formal stage, exact-draft
+  veto and ready behavior, real public runner/checker output, and the expected
+  difference in closed-session material access. Draft the six-task public pilot
+  pool and replay the 24-row assignment offline.
+  [Arm checks](scion/tests/test_p6_research_arms.py) · [Pilot draft](design/v0.5/v0.5-p6-public-pilot-preparation.md)
+- [ ] E2 empirical capability acceptance. Both open investigations lack a
+  jointly supported complete answer and no O-based revision chain was witnessed.
+  [P5 completion design](design/v0.5/v0.5-p5-e2-completion.md)
+- [ ] P6: finish the remaining offline acceptance cases, freeze the actual
+  public pilot and use its results to size the repeated mechanism comparison. [P6 design](design/v0.5/v0.5-p6-mechanism-effect-design.md)
+- [ ] P7: independently assess eligible full-solver outcomes and report stage
+  conclusions. [P7 design](design/v0.5/v0.5-p7-independent-confirmation-design.md)
 
 P5 task/rubric design and offline tooling are now concrete. The
 [task/config package](experiments/v0.5/p5/README.md) freezes a bounded feasibility
@@ -229,9 +263,9 @@ The first authorized P5d invocation used the frozen source, model policy and inp
 Its first H request received HTTP 401 before any agent action. The batch stopped
 with one provider failure and seven unstarted slots, including both 01→03 imports
 and both open questions. There is no autonomous O, M, revision or conclusion
-trajectory to score positively. A fresh study would need a working credential
-for the generation endpoint and a separate prospective batch decision. The next
-scientific rung remains E2. [P5d postrun](docs/experiments/v0.5/v05-p5d-e2-postrun-20261121.md)
+trajectory to score positively. The separately commissioned follow-up used the verified local proxy credential
+and settled all eight slots. Its independent reviews support conditional material
+reuse and two bounded investigations. The full E2 capability criterion stays open. [P5d postrun](docs/experiments/v0.5/v05-p5d-e2-postrun-20261121.md)
 
 Scientific CVRP retained superiority remains open, and the P5 external confirmation
 allowance is zero.

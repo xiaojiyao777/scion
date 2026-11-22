@@ -214,3 +214,12 @@ O/M 无效的因果估计，也不意味着靠强制工具调用次数就能解�
 也不直接扩为 P6 大规模效果实验。评分仍只在 operator 侧，未进入 Safe Features、
 Contract、Protocol 或 Decision；V3 的问题无关 core、正式数据隔离和确定性科学边界
 不变。本轮不增加 V3 权威扩展。v0.4 收官不重开，CVRP 原科学目标继续开放。
+
+## 2026-11-21 补充独立第二评审
+
+第二位 AI 评审从独立上下文读取去模型标签的证据副本、原题和 rubric。模型标签已遮盖，题目、工具、额度和终态可见。初次分析者评分原样保留。八行均收到第二份初评，59 处引文逐字节核对到原件。36 个双方适用的评分中 34 项一致、2 项分歧，另有 4 项双方均判不适用。[第二份初评](/home/clawd/research/scion-experiments/v05-p5b-process-study-20261115/review/independent-second.json) · [双评对账](/home/clawd/research/scion-experiments/v05-p5b-process-study-20261115/review/independent-comparison.json)
+
+- `cvrp-02` 的解释修正存在分歧。首次分析要求明确诊断原测试期待哪里错了。第二位评审认为安全拒绝筛选的收窄和复测足以支持修正。
+- `open-cvrp` 的材料延续存在分歧。两份评审都定位到 `read_history` 及依据旧正式结果核对当前源码的行动。第二位按持续研究行为给予支持。P5b 的新 M 见证要求读取关闭 attempt 的公开研究材料。该行的旧正式历史回读单列，两份评分均保留。
+
+本批依然缺少对新 O 的实际 observe 见证，以及两位评审共同支持的新 M 材料复用见证。E2 判定保持未满足。

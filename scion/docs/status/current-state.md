@@ -1,6 +1,6 @@
 # Scion Current State
 
-*Current as of: 2026-11-21*
+*Current as of: 2026-11-22*
 
 Enter through [`../../../AGENTS.md`](../../../AGENTS.md), then read
 [`../AGENT_ONBOARDING.md`](../AGENT_ONBOARDING.md), this snapshot,
@@ -35,8 +35,8 @@ public-research extension. P1/P2 provide execution; P3 now integrates O into the
 existing H/C sessions behind explicit opt-in. P4 adds M material continuity;
 P5a adds diagnostic tasks, bounded study design and offline assessment tooling.
 The preceding November 15 request explicitly authorizes the fixed P5b real-provider
-matrix. It is now terminal; its actual evidence does not satisfy E2, and independent
-second reviews remain pending. E3/E4 were not run.
+matrix. P5b is terminal. Its two reviews cover all eight slots, with two
+dimensional disagreements and no new O/M witness. E3/E4 were not run.
 [P5c](../../design/v0.5/v0.5-p5c-question-session-and-materials.md) A/B implemented
 test readback, actual source retention and continuity. The preceding November 21 request
 advanced C: V3 first adopted explicit investigation lifecycle semantics, then code
@@ -52,6 +52,47 @@ model turns, zero H/C exports and zero formal stages. Neither 01→03 import nor
 either open investigation ran. Two independently prepared AI reviews agree on
 all five rated dimensions. Their 91 citations were checked against the originals.
 E2 and voluntary no-candidate termination lack behavioral evidence in this batch. [Postrun and review records](../experiments/v0.5/v05-p5d-e2-postrun-20261121.md)
+
+P1–P5c implementation and the original P5d record were pushed in `e7eb50c5`
+on `codex/v0.5-dev`. The separately authorized P5d follow-up used the identical
+frozen source and fixed budgets with the confirmed local proxy credential.
+All eight slots are terminal. There were 310 dispatches, 309 successful
+responses, nine formal stages and one local resource stop. The two independent
+AI reviews confirm six correct diagnostics, two autonomous analysis runs and
+two fresh-import conditional-reuse witnesses. They confirm no full O-based
+revision chain. The open investigations lack agreement on a complete answer
+to each original research question. Both accepted active conclusions were in
+zero-formal slots. **E2 remains unestablished.** Warehouse promoted an actual
+v2 in the declared internal Protocol with independent confirmation still pending.
+[Follow-up postrun](../experiments/v0.5/v05-p5d-e2-followup-postrun-20261121.md)
+
+P5–P7 detailed designs received Astra review before implementation. The
+[P5 reviewer comparison](../../tools/p5_e2_review.py), [P6 allocation and
+analysis](../../tools/p6_mechanism_study.py) and [P7 read-only
+audit](../../tools/p7_confirmation_audit.py) have an initial implementation.
+The combined suite has 134 passing tests. The actual CLI with scripted H
+verified two-problem arm visibility and same-campaign H readback. The
+fixed driver accepted both problems' exposed engineering fixtures in
+`--check` and rejected the Warehouse validation expansion fixture.
+Actual P6 task/cost/pilot design values still need freezing. P7 independent
+population and candidates still need actual evidence. [Design index](../../design/v0.5/README.md)
+
+November 22 parallel work prepared the [P5 open-question diagnosis](../../design/v0.5/v0.5-p5-e2-open-diagnosis.md).
+Both archived first H sessions had public observation available before they
+exported candidates. The stage cap ended the invocation after formal evaluation.
+The separate four-slot zero/four-cap diagnosis and CLI public subject
+and checker preflight are prepared with zero real generation dispatches. It uses
+a prospective diagnostic scope and preserves the existing E2 acceptance outcome.
+P6's all-allocation handoff now carries original artifact references independently
+of process ratings. P7 now checks ordinary source bytes and known case-exposure
+conflicts, and distinguishes unverified evidence from native Protocol results.
+Both problems completed a scripted first formal stage through each P6 arm and
+reached a later H. The runner/checker, failed-falsifier veto and ready paths were
+exercised through the real CLI. B/C matched objective readbacks. C accessed closed
+H/C notes, while B's history read remained limited to the approved formal history.
+The latest offline regression group had 159 passes, plus both two-problem arm
+checks. The public pilot has a six-task proposal and replayed 24-row assignment.
+[Pilot preparation](../../design/v0.5/v0.5-p6-public-pilot-preparation.md)
 
 **v0.5 is now the active design/development stage on `codex/v0.5-dev`.** The
 `v0.4` stage tag and integration into the remote default `master` have been
@@ -481,8 +522,8 @@ timed CVRP example passed this run; that does not erase A's earlier failure or
 establish its cause. All 18 touched Python files parse, all 160 local links in the
 11 updated documents resolve, and `git diff --check` passes.
 
-The independent second review of P5b remains pending. E2, E3/E4 and the CVRP
-scientific objective stay open. This step followed Code Repair Or Feature Work, full V3/addendum and the
+P5b second-review details and the two disagreements are preserved in the P5b
+postrun supplement. E2, E3/E4 and the CVRP scientific objective stay open. This step followed Code Repair Or Feature Work, full V3/addendum and the
 P5c contract before edits. No raw historical experiment roots, live provider calls
 or new scientific campaigns were added. Existing P0–P5 changes remain intact;
 publication of the completed implementation and P5d record followed in the
