@@ -91,6 +91,27 @@ Two independent reviews checked the same four slots. The paired audit checked
 measurement, explanation revision and changed next action in any slot.
 **E2 remains unestablished.** [Plan](../../design/v0.5/v0.5-p5-e2-open-diagnosis.md) · [Four-slot postrun and reviews](../experiments/v0.5/v05-p5-e2-open-diagnosis-postrun-20261122.md)
 
+The preceding commits through `87414f0d` are on `origin/codex/v0.5-dev`.
+Astra reviewed the rejected request and runtime. The subsequent observation
+change at `dd347498` uses one mode-specific source for reservation bounds,
+admission and the isolated stage allowances. A local reservation rejection
+returns every violated bound. The real CLI replay received both violations,
+received the respective single-field violations, then launched one subject and
+checker on the scripted H's new admissible request and returned checker bytes.
+The initial fixture run had four failures from trying to add bounded actions
+to one-shot snapshots. Using projection-only snapshots for those assertions
+fixed the fixtures. The focused group passed 175 cases, with two final targeted
+passes covering the numerical overflow edge and Warehouse replay.
+Full non-slow regression at the same runtime passed 3,279 tests with one skip
+in 1,067.90 seconds, including both problems' scripted public research and
+formal-boundary cases.
+The one-slot Warehouse verification is frozen at 36 generation calls, 1,200
+seconds and zero formal stages. Provider-free checks confirm that valid complete
+solver results can distinguish public input conditions. The planned scientific
+witness requires both reviews to support the same premeasurement judgment,
+delivered result, revised explanation and actual changed next step.
+No live generation was dispatched. [Observation contract](../../design/v0.5/v0.5-p5-e2-observation-reservation.md) · [One-slot freeze and preflight](../../design/v0.5/v0.5-p5-e2-observation-recovery-verification.md)
+
 P6's all-allocation handoff now carries original artifact references independently
 of process ratings. P7 now checks ordinary source bytes and known case-exposure
 conflicts, and distinguishes unverified evidence from native Protocol results.
@@ -115,9 +136,18 @@ problem. P6 now reconciles subject, analysis and checker starts separately
 against each frozen row. Its analysis CLI checks both saved assessments and
 their original excerpts before crediting a finding. P7 now reconciles
 completed funnel stops with the original canary, gates and Decisions.
-The latest focused suite has 244 passes, plus the two separately executed
+That focused suite had 244 passes, plus the two separately executed
 timed cases. Actual P6 pilot records and P7 independent confirmations remain
 pending. [Historical archive interface evidence](/home/clawd/research/scion-experiments/v05-p5d-e2-followup-20261121/review/p7-offline-archive-audit-20261122.json)
+
+P6 public pilot revision 2 is conditionally frozen at `dd347498` for all three
+arms. Its 24 CLI configurations passed provider-free first-H preflight, including
+eight public subject/checker cases across both problems and both resource tiers.
+The plan caps 2,880 physical dispatches, 30 serial hours and 96 formal stages,
+with independent review and per-slot not_run dispositions. No real pilot
+dispatched. The prior frozen version remains archived. Formal P6 still requires
+the actual pilot and the original E2 capability acceptance. P7 final assessment
+and merge remain pending. [Pilot freeze](../experiments/v0.5/v05-p6-public-pilot-freeze-20261122.md)
 
 **v0.5 is now the active design/development stage on `codex/v0.5-dev`.** The
 `v0.4` stage tag and integration into the remote default `master` have been

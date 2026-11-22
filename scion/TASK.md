@@ -264,13 +264,28 @@ the sole execution checklist):
   all three P6 public execution caps and require matching archived reviews in
   the analysis CLI. Reconcile P7's completed funnel with the original canary,
   Protocol gates, Decisions and comparator failure evidence.
+- [x] Push the preceding diagnosis and offline acceptance commits through
+  `87414f0d` to `origin/codex/v0.5-dev`.
+- [x] Review the Warehouse observation rejection independently and implement
+  shared mode-specific reservation bounds and per-field preflight feedback.
+  Verify deliberate recovery through the real CLI with a scripted H and real
+  isolated subject/checker. [Observation contract](design/v0.5/v0.5-p5-e2-observation-reservation.md)
+- [x] Freeze the one-slot Warehouse verification at `dd347498` after focused
+  offline acceptance. Cap at 36 calls, 1,200 seconds and zero formal stages.
+  Preserve explicit pre-run judgment, delivered measurement, changed explanation
+  and observed follow-on action in both reviews.
+  [Verification and preflight](design/v0.5/v0.5-p5-e2-observation-recovery-verification.md)
+- [x] Freeze the P6 public pilot at the same runtime revision for all arms.
+  Validate the 24 actual CLI configurations, exposure, paired arm projection,
+  eight public subject/checker cases, aggregate limits and stop policy.
+  [Frozen public pilot](docs/experiments/v0.5/v05-p6-public-pilot-freeze-20261122.md)
 - [ ] E2 empirical capability acceptance. The eight-slot follow-up and four-slot
   diagnosis leave open research and O-based explanation revision unestablished.
   [P5 completion design](design/v0.5/v0.5-p5-e2-completion.md)
-- [ ] P6: freeze and preflight the actual public pilot, including run paths,
-  exposure and shared stop checks. The real pilot requires separate budget
-  authorization. Use its results and the original E2 acceptance to plan the
-  formal mechanism comparison. [P6 design](design/v0.5/v0.5-p6-mechanism-effect-design.md)
+- [ ] Run the frozen one-slot E2 verification and the frozen public P6 pilot
+  after their respective launch authorization. Review actual dispositions and
+  evidence. Use pilot results and the original E2 acceptance to plan formal P6.
+  [P6 design](design/v0.5/v0.5-p6-mechanism-effect-design.md)
 - [ ] P7: independently assess eligible full-solver outcomes and report stage
   conclusions. [P7 design](design/v0.5/v0.5-p7-independent-confirmation-design.md)
 
