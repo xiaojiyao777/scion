@@ -119,13 +119,13 @@ or a consequent changed action. The final conclusion note was saved and the
 typed stop was provider-call exhaustion. No formal stages ran.
 **E2 remains unestablished.** [Observation contract](../../design/v0.5/v0.5-p5-e2-observation-reservation.md) · [December 1 postrun and dual review](../experiments/v0.5/v05-p5-e2-observation-recovery-postrun-20261201.md)
 
-The December 1 continuation batch has started the eight-slot real-provider
-matrix after all eight native CLI preflights passed, including the two source
-material imports and an actual public solver/checker in each open slot. The open
-slots allow 64 turns per H/C session so the agent can act after readback. Their
-overall allowance remains 192 calls each. The shared ceilings are 672 physical
-calls, seven serial hours, and ten actual formal stages. Independent dual review
-after terminal is required to determine E2. [Continuation preregistration](../experiments/v0.5/v05-p5-e2-research-continuation-20261201.md)
+The December 1 continuation batch completed all eight real-provider slots with
+524 dispatches, seven formal stages, and no new champion. Both AI reviewers
+supported all six diagnostics and three conditional material reuses. Neither
+open slot invoked public observation; 236 of their 308 dispatches read or
+searched source. The reviewers found no measured explanation revision and
+changed next action. Both active conclusions occurred with a zero formal cap.
+The original E2 contract is still unmet. [Continuation preregistration](../experiments/v0.5/v05-p5-e2-research-continuation-20261201.md) · [Continuation postrun and reviews](../experiments/v0.5/v05-p5-e2-research-continuation-postrun-20261201.md)
 
 P6's all-allocation handoff now carries original artifact references independently
 of process ratings. P7 now checks ordinary source bytes and known case-exposure
@@ -162,11 +162,11 @@ The plan caps 2,880 physical dispatches, 30 serial hours and 96 formal stages,
 with independent review and per-slot not_run dispositions. Its December 1
 serial carrier passed seven offline fixtures covering caps, typed batch stops,
 retention and full allocation accounting. The user authorized the frozen real
-pilot on December 1. Its serial carrier is waiting for all eight P5 terminal
-dispositions and process exit. A shared or ambiguous operational stop blocks
-the handoff for diagnosis. No real pilot had dispatched at this snapshot.
-Formal P6 still requires actual pilot results and the original E2 capability
-acceptance. [Pilot freeze](../experiments/v0.5/v05-p6-public-pilot-freeze-20261122.md)
+pilot on December 1. After all eight P5 dispositions and process exit, the
+serial carrier started P6 and recorded a successful native generation in the
+first B slot. The terminal ledger and the dual-review packet have a persistent
+observer. Formal P6 still requires actual pilot results and the original E2
+capability acceptance. [Pilot freeze and handoff](../experiments/v0.5/v05-p6-public-pilot-freeze-20261122.md)
 
 The historical P7 inventory yielded zero verified eligible independent legacy
 cases. The evaluator has since frozen new synthetic panels for CVRP and

@@ -1,5 +1,6 @@
 # v0.5 研究实验
 
+- [P5 E2 持续研究八槽运行结果](v05-p5-e2-research-continuation-postrun-20261201.md)记录逐槽处置、真实资源、公开观察和 P6 接续运行。
 - [P7 私有合成人口与确认预算](v05-p7-private-confirmation-freeze-20261201.md)记录两个问题的前瞻面板、预分配规则、预算和固定漏斗预检。
 
 - [P5 E2 持续研究能力八槽验证](v05-p5-e2-research-continuation-20261201.md)记录新批配置、开放题回读窗口、预算、导入预检和双评规则。

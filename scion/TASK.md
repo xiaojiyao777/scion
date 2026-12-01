@@ -295,15 +295,21 @@ the sole execution checklist):
   import chains and extend the open-question session window for post-measurement
   research within the fixed 672-call, seven-hour batch.
   [Continuation preregistration](docs/experiments/v0.5/v05-p5-e2-research-continuation-20261201.md)
-- [ ] E2 empirical capability acceptance. The eight-slot follow-up and four-slot
-  diagnosis leave open research and O-based explanation revision unestablished.
-  The December 1 single slot demonstrates solver-result acquisition and readback.
-  Assess the current eight-slot batch from its native terminals and independent
-  initial reviews.
-  [P5 completion design](design/v0.5/v0.5-p5-e2-completion.md)
-- [ ] Run the authorized frozen public P6 pilot after the P5 solver processes
-  exit. Review all 24 dispositions and evidence. Use actual pilot results and
-  the original E2 acceptance to plan formal P6.
+- [x] Complete the December 1 eight-slot continuation batch and independently
+  reconcile both reviews with original evidence. All eight slots terminated.
+  Both open slots omitted public observation and no complete revision chain
+  was witnessed. [Continuation postrun](docs/experiments/v0.5/v05-p5-e2-research-continuation-postrun-20261201.md)
+- [ ] E2 empirical capability acceptance. Use the December 1 recorded action
+  choices to assess what makes the first informative full-solver experiment
+  available in open research, and retain the original empirical witness rules.
+  Review the prospective investigation-role contrast and pass its projection
+  and lifecycle checks before any new study starts.
+  [P5 completion design](design/v0.5/v0.5-p5-e2-completion.md) · [Investigation role draft](design/v0.5/v0.5-p5-investigation-role-design.md)
+- [x] Start the authorized frozen public P6 pilot after P5 process exit. Retain
+  native launch and first successful generation evidence.
+  [P6 handoff](docs/experiments/v0.5/v05-p6-public-pilot-freeze-20261122.md#12-月-1-日运行交接)
+- [ ] Review all 24 public pilot dispositions and evidence. Use actual pilot
+  results and the original E2 acceptance to plan formal P6.
   [P6 design](design/v0.5/v0.5-p6-mechanism-effect-design.md)
 - [x] Freeze P7's independent synthetic populations, disjoint panels and
   confirmation allocation rule. Check each problem's native fixed-funnel CLI.

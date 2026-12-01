@@ -39,6 +39,7 @@ Git 阶段交接已完成：`v0.4` tag 指向 `eb339d32`，已通过 `6befa390` 
 
 - [P5／E2 真实研究能力收官设计](v0.5-p5-e2-completion.md) 定义独立双评、同一证据链、复用机会分母和有正式选择的主动结束。
 - [P5 开放题正式额度诊断](v0.5-p5-e2-open-diagnosis.md) 以双问题四槽比较正式额度 0 与 4。已完成无 provider 预检，准备输入和运行命令随文链接。
+- [P5 调查会话职责草案](v0.5-p5-investigation-role-design.md) 依据八槽未发起开放实测的轨迹，设计只改变调查职责表述的配对验证。
 - [P6／E3 机制效果对照设计](v0.5-p6-mechanism-effect-design.md) 定义共同会话语义、同期三臂配组、主终点、公开试点与正式样本规划。
 - [P6 公开试点题池提名](v0.5-p6-public-pilot-preparation.md) 提供四层候选题、曝光范围以及可复算的 24 槽草案。
 - [P7／E4 独立确认设计](v0.5-p7-independent-confirmation-design.md) 定义完整正式 champion 的预先提名规则、明确基线、未暴露确认人口和阶段判断。
