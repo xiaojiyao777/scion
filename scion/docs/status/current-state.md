@@ -127,6 +127,17 @@ searched source. The reviewers found no measured explanation revision and
 changed next action. Both active conclusions occurred with a zero formal cap.
 The original E2 contract is still unmet. [Continuation preregistration](../experiments/v0.5/v05-p5-e2-research-continuation-20261201.md) · [Continuation postrun and reviews](../experiments/v0.5/v05-p5-e2-research-continuation-postrun-20261201.md)
 
+The investigation role wording is implemented at `b110b6b5`. Eight paired
+bound H fixtures match byte for byte after restoring the two prompt leads.
+Adjacent prompt and session tests passed 104 cases. The investigation suite
+passed 56 with five timed solver cases deferred for serial execution. The P6
+pilot retains its own frozen runtime. [Role design and checks](../../design/v0.5/v0.5-p5-investigation-role-design.md)
+The role comparison has four frozen slots and two real CLI projection pairs,
+with zero provider dispatches in those checks. Its serial handoff is live. It
+waits for a normal 24-slot P6 terminal, runs the deferred lifecycle tests and
+four native solver/checker readbacks, then starts the fixed paired comparison.
+The formal E2 criterion is separate. [Role preregistration](../experiments/v0.5/v05-p5-investigation-role-preregistration-20261201.md)
+
 P6's all-allocation handoff now carries original artifact references independently
 of process ratings. P7 now checks ordinary source bytes and known case-exposure
 conflicts, and distinguishes unverified evidence from native Protocol results.

@@ -299,12 +299,20 @@ the sole execution checklist):
   reconcile both reviews with original evidence. All eight slots terminated.
   Both open slots omitted public observation and no complete revision chain
   was witnessed. [Continuation postrun](docs/experiments/v0.5/v05-p5-e2-research-continuation-postrun-20261201.md)
+- [x] Implement the investigation H role wording at `b110b6b5`. Verify the
+  paired request projections and focused lifecycle tests across both candidate
+  modes, formal capacities and observation settings.
+  [Investigation role design](design/v0.5/v0.5-p5-investigation-role-design.md)
+- [x] Freeze both role conditions, four paired CLI slots, their budgets and
+  the shared public inputs. Verify the real CLI request projections with a
+  scripted provider and queue the serial handoff from the P6 pilot.
+  [Role preregistration](docs/experiments/v0.5/v05-p5-investigation-role-preregistration-20261201.md)
 - [ ] E2 empirical capability acceptance. Use the December 1 recorded action
   choices to assess what makes the first informative full-solver experiment
   available in open research, and retain the original empirical witness rules.
-  Review the prospective investigation-role contrast and pass its projection
-  and lifecycle checks before any new study starts.
-  [P5 completion design](design/v0.5/v0.5-p5-e2-completion.md) · [Investigation role draft](design/v0.5/v0.5-p5-investigation-role-design.md)
+  Complete the serial solver/checker checks, execute the paired role comparison
+  and reconcile its independent reviews against the originals.
+  [P5 completion design](design/v0.5/v0.5-p5-e2-completion.md) · [Investigation role design](design/v0.5/v0.5-p5-investigation-role-design.md)
 - [x] Start the authorized frozen public P6 pilot after P5 process exit. Retain
   native launch and first successful generation evidence.
   [P6 handoff](docs/experiments/v0.5/v05-p6-public-pilot-freeze-20261122.md#12-月-1-日运行交接)
