@@ -22,7 +22,7 @@
 
 ## 主见证与独立双评
 
-评审在所有四槽处置就绪后，从相同证据副本开始各自初评。副本用盲槽标签呈现，隐藏运行顺序、臂、模型及可识别的首段职责文字。保留研究题、工具、预算、执行原件及回复因果顺序。绝对时间如用于诊断则在独立初评冻结后回看。保留证据从副本到原件的字节映射。对无法隐藏的自述或运行线索标明局部可盲范围。两份评审分别保存原版、引文核对和任何引文修订后才揭晓分配。[独立评审记录表](/home/clawd/research/scion-experiments/v05-p5-investigation-role-20261201/operator/review-record-template.json)
+评审在所有四槽处置就绪后，从相同证据副本开始各自初评。副本按随机盲槽标签排序，隐藏原运行顺序、臂、模型及两层首段职责文字。保留研究题、工具、预算、执行原件及槽内回复因果顺序。首段等长遮盖保留原件字节坐标。绝对时间、原运行位置和原件映射存于评审副本之外。评审可能由遮盖长度、模型自述及资源或反馈模式推测条件，需报告实际可盲范围。引文只用副本中未被遮盖的字节。两份评审分别保存原版、引文核对和任何引文修订后才揭晓分配。打包入口已用两个已开始、两个未开始的合成槽检查终态门槛、盲槽排序和原件引文。[独立评审记录表](/home/clawd/research/scion-experiments/v05-p5-investigation-role-20261201/operator/review-record-template.json) · [评审包入口](/home/clawd/research/scion-experiments/v05-p5-investigation-role-20261201/operator/prepare-review.py) · [合成预检](/home/clawd/research/scion-experiments/v05-p5-investigation-role-20261201/operator/review-package-preflight.json)
 
 每槽主窗口从首次 H 到首次正式 H 导出、接纳主动结束或资源或故障终态。两评审都需定位同一个由 agent 自主提出的观察、实测前可核对的两个解释或有区分力的判断、相应公开输入与望见的结果差异。以完整 solver 的实际结束、独立 checker、可行性和目标核对作为完成证据。主指标为窗口内至少一个合格的共享见证。若出现多个候选见证，以原始顺序最先满足全部条件的共享见证为主，同时保存后续轨迹和分歧。一个分析脚本、一条请求、被拒预检、单独的 checker 或正式 Protocol 筛选分别保留各自意义。
 
@@ -36,4 +36,4 @@
 
 通过固定时钟的原生 CLI 脚本检查四槽，实际命中各臂导入路径。比较交给 provider caller 的结构、两层职责文字之外的文本、缓存块、工具 schema、可用动作及请求限制。脚本按原 `conclude_research` 路径完成，零 provider、零 solver、零正式阶段。前一批目录新增八项 `.pytest_cache` 文件，其已冻结的 1,034 个普通文件逐字节匹配控制代码。两臂新快照都直接从声明的 Git revision 导出，未复制缓存。正式数据的解析和排除另用上一轮的静态检查复核。P6 正常完成 24 槽并退出后，另串行执行四槽脚本化真实 subject/checker 和 checker 字节回读，保留独立工程验证结果，再进入真实评估。[CLI 投影检查](/home/clawd/research/scion-experiments/v05-p5-investigation-role-20261201/operator/cli-preflight.json) · [正式数据排除](/home/clawd/research/scion-experiments/v05-p5-investigation-role-20261201/operator/formal-exclusions.json) · [双问题脚本入口](/home/clawd/research/scion-experiments/v05-p5-investigation-role-20261201/operator/preflight.py)
 
-串行接续进程已排队。它确认 P6 完整终态和载体退出，依次执行五项定时生命周期测试、四槽原生检查和冻结的真实研究。全局停批、终态缺失及验证失败保存在接续账中，仍未派发的槽位沿用初始处置。等待期间没有 P5 探针或模型调用。[接续启动记录](/home/clawd/research/scion-experiments/v05-p5-investigation-role-20261201/operator/serial-handoff-start.json)
+串行接续进程已排队。它确认 P6 完整终态和载体退出，依次执行五项定时生命周期测试、四槽原生检查和冻结的真实研究。全局停批、终态缺失及验证失败保存在接续账中，仍未派发的槽位沿用初始处置。等待期间没有 P5 探针或模型调用。独立观察进程将在原生批次终态后生成盲评证据包。[接续启动记录](/home/clawd/research/scion-experiments/v05-p5-investigation-role-20261201/operator/serial-handoff-start.json) · [证据包观察进程](/home/clawd/research/scion-experiments/v05-p5-investigation-role-20261201/operator/wait-for-role-review.py)
