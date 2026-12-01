@@ -1,6 +1,6 @@
 # Scion Current State
 
-*Current as of: 2026-11-22*
+*Current as of: 2026-12-01*
 
 Enter through [`../../../AGENTS.md`](../../../AGENTS.md), then read
 [`../AGENT_ONBOARDING.md`](../AGENT_ONBOARDING.md), this snapshot,
@@ -110,7 +110,14 @@ seconds and zero formal stages. Provider-free checks confirm that valid complete
 solver results can distinguish public input conditions. The planned scientific
 witness requires both reviews to support the same premeasurement judgment,
 delivered result, revised explanation and actual changed next step.
-No live generation was dispatched. [Observation contract](../../design/v0.5/v0.5-p5-e2-observation-reservation.md) · [One-slot freeze and preflight](../../design/v0.5/v0.5-p5-e2-observation-recovery-verification.md)
+The November 22 freeze dispatched no live generation. The December 1 actual
+run used all 36 calls in 142.185 seconds. The agent produced its own input,
+executed one public subject and checker, and read the full subject result in
+its final successful turn. The two independent reviewers agree that the
+measured result supported the prior explanation. Neither found a revision
+or a consequent changed action. The final conclusion note was saved and the
+typed stop was provider-call exhaustion. No formal stages ran.
+**E2 remains unestablished.** [Observation contract](../../design/v0.5/v0.5-p5-e2-observation-reservation.md) · [December 1 postrun and dual review](../experiments/v0.5/v05-p5-e2-observation-recovery-postrun-20261201.md)
 
 P6's all-allocation handoff now carries original artifact references independently
 of process ratings. P7 now checks ordinary source bytes and known case-exposure
@@ -144,10 +151,20 @@ P6 public pilot revision 2 is conditionally frozen at `dd347498` for all three
 arms. Its 24 CLI configurations passed provider-free first-H preflight, including
 eight public subject/checker cases across both problems and both resource tiers.
 The plan caps 2,880 physical dispatches, 30 serial hours and 96 formal stages,
-with independent review and per-slot not_run dispositions. No real pilot
-dispatched. The prior frozen version remains archived. Formal P6 still requires
-the actual pilot and the original E2 capability acceptance. P7 final assessment
-and merge remain pending. [Pilot freeze](../experiments/v0.5/v05-p6-public-pilot-freeze-20261122.md)
+with independent review and per-slot not_run dispositions. Its December 1
+serial carrier passed seven offline fixtures covering caps, typed batch stops,
+retention and full allocation accounting. No real pilot has dispatched.
+The prior frozen version remains archived. Formal P6 still requires actual
+pilot results and the original E2 capability acceptance. [Pilot freeze](../experiments/v0.5/v05-p6-public-pilot-freeze-20261122.md)
+
+P7 now has per-case exclusion ledgers compatible with its native audit reader
+for both problems, including inputs exposed by the new Warehouse run.
+The reviewed inventories yield zero verified eligible independent cases.
+CVRP has 51 directory cases with exposure still unknown. Warehouse has three
+external legacy cases left with unknown exposure after excluding known and
+previously infeasible inputs. The independent target populations and disjoint
+frozen/retained blocks are pending, as are actual P7 final assessment and merge.
+[P7 population audit](../experiments/v0.5/v05-p7-population-audit-20261201.md)
 
 **v0.5 is now the active design/development stage on `codex/v0.5-dev`.** The
 `v0.4` stage tag and integration into the remote default `master` have been

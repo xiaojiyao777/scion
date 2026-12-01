@@ -1,7 +1,9 @@
 # v0.5 研究实验
 
+- [Warehouse 单槽观察验证结果](v05-p5-e2-observation-recovery-postrun-20261201.md)记录修复后的真实实测、回读、双评及额度终态。
+- [P7 独立确认人口预审](v05-p7-population-audit-20261201.md)记录两问题的排除清单、未知曝光和独立数据冻结的缺口。
 - [P6 公开 pilot 条件冻结](v05-p6-public-pilot-freeze-20261122.md)记录 24 槽的实际配置、预算、停止规则和离线预检。
-- [P5 E2 观察入口后的单槽验证](../../../design/v0.5/v0.5-p5-e2-observation-recovery-verification.md)记录 Warehouse 的最小验证、资源上限与同一轨迹的独立双评。真实运行未启动。
+- [P5 E2 观察入口后的单槽方案](../../../design/v0.5/v0.5-p5-e2-observation-recovery-verification.md)记录 Warehouse 的最小验证、资源上限与同一轨迹的独立双评。
 - [P5 开放题诊断结果与双评](v05-p5-e2-open-diagnosis-postrun-20261122.md)记录双问题四槽、173 次真实调用、一次公开实测请求失败及 E2 尚缺的完整轨迹。[预注册与预检](../../../design/v0.5/v0.5-p5-e2-open-diagnosis.md)
 - [P5d 后续批次结果与双评](v05-p5d-e2-followup-postrun-20261121.md)记录八槽全部处置、310 次真实调用、两次条件化材料复用、Warehouse 正式晋升及 E2 尚缺证据的范围。[预注册](v05-p5d-e2-followup-20261121.md)
 - [P5d 运行结果与独立评审](v05-p5d-e2-postrun-20261121.md)记录首个真实 H 请求认证失败、其余七槽按规则停跑的证据与成本。本批没有可用于验收 E2 的研究轨迹。[预注册](v05-p5d-e2-preregistration-20261121.md) · [冻结包](../../../experiments/v0.5/p5d/README.md)

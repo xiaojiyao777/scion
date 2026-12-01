@@ -32,8 +32,12 @@
 
 ## 离线检查与双评
 
+12 月 1 日补齐了 r2 的串行执行载体，按冻结顺序透传 24 条原生 CLI argv。七项离线测试核对共同时钟和调用计数、单槽资源停止后的续跑、共享故障停批及余槽处置，以及保留可核验的原始工件。冻结源码中的 1,044 个受版本管理文件与 `dd347498` 逐字节相同，冻结目录另外包含两个预检生成的工具字节码缓存。该次预检未调用真实 provider，未创建实际 campaign。 [串行载体](/home/clawd/research/scion-experiments/v05-p6-public-pilot-20261122-r2/operator/run-pilot.py) · [载体验收记录](/home/clawd/research/scion-experiments/v05-p6-public-pilot-20261122-r2/operator/carrier-preflight-20261201.json)
+
 24 槽逐一通过原 CLI 和问题适配器预检。每槽在临时输出根由脚本化 H 获取首个投影，再发出预定的工程停止。组内共同 H 字段、精确公开问题、A/B/C 可见差异及后续正式案例路径和私有参考的排除均已核对。两题各档的 B/C 完成八组公开 subject 与独立 checker，结果进入下一次脚本化 H 的输入。逐个正式案例用原分辨器核对路径及字节，且公开 fixture 无同路径或同字节冲突。CVRP 的最短晋升路径需初筛、扩样、验证、frozen 四段，配对数为 20、48、24、48。Warehouse 存在三段最短路径，若要求初筛或验证扩样，多用一段。筛选扩样会重复部分 case，按正式执行量计账。 [逐槽预检](/home/clawd/research/scion-experiments/v05-p6-public-pilot-20261122-r2/operator/preflight.json) · [资料投影与正式网格](/home/clawd/research/scion-experiments/v05-p6-public-pilot-20261122-r2/private/visibility-and-stage-plan.json)
 
 两位评审从彼此独立的会话接收同一脱标签原件包和冻结参考。私有映射已固定 24 个盲槽及展示顺序。允许依据原迹核验最早符合标准的判断，零收益、放弃或限定范围的结论都有同等证据要求。两份初评各自锁定，之后通过原件字节对照及同一判断核验。臂、运行顺序、模型与其他评审的标签遮蔽，工具与预算仍可能透露臂。缺初评、原件或实际后续 H 机会须保留，未运行没有实测评分。 [评审口径与盲表](/home/clawd/research/scion-experiments/v05-p6-public-pilot-20261122-r2/private/review-policy.json) · [数据曝光记录](/home/clawd/research/scion-experiments/v05-p6-public-pilot-20261122-r2/private/exposure.json)
+
+E2 逐槽交接已记录八槽后续批、四槽诊断和 Warehouse 单槽的原件、机会、计账及独立双评。首批认证失败与七条未运行另行保留。所有结论按各自预注册范围交接，E2 仍待验收。 [逐槽交接](/home/clawd/research/scion-experiments/v05-p6-public-pilot-20261122-r2/operator/e2-row-handoff-20261201.json)
 
 空运行台账通过原 `pilot` 分析入口，24 行均保留为未开始，规划数据全部保持未知。正式 P6 矩阵依赖真实 pilot 原件、无符号不一致数和原 E2 证据判据。P7 独立确认使用另外冻结的合格提名和未暴露人口。此次离线冻结派发真实生成 0 次、执行正式阶段 0 个、启动独立确认 0 次。 [空台账分析检查](/home/clawd/research/scion-experiments/v05-p6-public-pilot-20261122-r2/operator/no-start-planning-check.json)

@@ -1,6 +1,6 @@
 # Scion v0.5 Continuous Algorithm Research Design
 
-*Working branch: `codex/v0.5-dev` · Current as of: 2026-11-22*
+*Working branch: `codex/v0.5-dev` · Current as of: 2026-12-01*
 
 Follow [`../AGENTS.md`](../AGENTS.md) and
 [`current-state.md`](docs/status/current-state.md) before acting.
@@ -279,15 +279,29 @@ the sole execution checklist):
   Validate the 24 actual CLI configurations, exposure, paired arm projection,
   eight public subject/checker cases, aggregate limits and stop policy.
   [Frozen public pilot](docs/experiments/v0.5/v05-p6-public-pilot-freeze-20261122.md)
+- [x] Execute and independently review the frozen Warehouse single slot.
+  The agent completed one subject/checker pair and read its result. Both reviews
+  agree that the result confirmed the prior explanation, with no changed next
+  research action. All 36 calls returned and the native terminal was the call
+  cap. [Warehouse postrun](docs/experiments/v0.5/v05-p5-e2-observation-recovery-postrun-20261201.md)
+- [x] Verify the serial pilot carrier offline against frozen r2. Exercise shared
+  stop handling, row-level dispositions and original artifact preservation.
+  Collect the original per-row E2 handoff, with each preregistered batch and
+  its evidence gaps retained separately. [Pilot freeze and carrier](docs/experiments/v0.5/v05-p6-public-pilot-freeze-20261122.md)
+- [x] Audit known P7 case exposure and preserve per-case ledgers compatible
+  with the native P7 auditor. The triage enrolled zero independent cases.
+  [Population audit](docs/experiments/v0.5/v05-p7-population-audit-20261201.md)
 - [ ] E2 empirical capability acceptance. The eight-slot follow-up and four-slot
   diagnosis leave open research and O-based explanation revision unestablished.
+  The December 1 single slot demonstrates solver-result acquisition and readback.
   [P5 completion design](design/v0.5/v0.5-p5-e2-completion.md)
-- [ ] Run the frozen one-slot E2 verification and the frozen public P6 pilot
-  after their respective launch authorization. Review actual dispositions and
-  evidence. Use pilot results and the original E2 acceptance to plan formal P6.
+- [ ] Run the frozen public P6 pilot after its separate launch and resource
+  authorization. Review actual dispositions and evidence. Use pilot results and
+  the original E2 acceptance to plan formal P6.
   [P6 design](design/v0.5/v0.5-p6-mechanism-effect-design.md)
-- [ ] P7: independently assess eligible full-solver outcomes and report stage
-  conclusions. [P7 design](design/v0.5/v0.5-p7-independent-confirmation-design.md)
+- [ ] P7: freeze independent target populations and disjoint panels before the
+  formal P6 matrix. Independently assess eligible full-solver outcomes and report
+  stage conclusions. [P7 design](design/v0.5/v0.5-p7-independent-confirmation-design.md)
 
 P5 task/rubric design and offline tooling are now concrete. The
 [task/config package](experiments/v0.5/p5/README.md) freezes a bounded feasibility
