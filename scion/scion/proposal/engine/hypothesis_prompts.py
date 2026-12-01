@@ -36,7 +36,7 @@ _HOST_CONTROL_KEYS = frozenset(
 
 
 def _split_direct_v3_hypothesis_context(
-    context: Mapping[str, Any],
+    context: Mapping[str, Any], *, investigation: bool = False
 ) -> tuple[list[dict], str]:
     static_context = {
         key: _hypothesis_research_value(context[key], path=f"$.{key}")
@@ -49,14 +49,21 @@ def _split_direct_v3_hypothesis_context(
         if key not in _DIRECT_V3_STATIC_CONTEXT_KEYS and key not in _HOST_CONTROL_KEYS
     }
 
+    role = (
+        "You are a research agent investigating the continuing algorithm question "
+        "about a combinatorial optimisation solver. Assess what the evidence "
+        "supports about the current algorithm. You may continue investigating, "
+        "conclude with your current judgment, or choose a material hypothesis "
+        "for formal testing through the available actions.\n\n"
+        if investigation
+        else "You are a research agent optimising declared research surfaces "
+        "of a combinatorial optimisation solver. Propose one "
+        "algorithmically material hypothesis that can improve solver quality.\n\n"
+    )
     system_blocks = [
         {
             "type": "text",
-            "text": (
-                "You are a research agent optimising declared research surfaces "
-                "of a combinatorial optimisation solver. Propose one "
-                "algorithmically material hypothesis that can improve solver "
-                "quality.\n\n"
+            "text": role + (
                 "Current source and comparative evidence: the current branch "
                 "source is the next edit's starting point; branch_current_code "
                 "supplies its changes relative to the visible champion source. "

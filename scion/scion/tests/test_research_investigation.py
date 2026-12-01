@@ -4,6 +4,7 @@ from copy import deepcopy
 from dataclasses import asdict, replace
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from typer.testing import CliRunner
@@ -15,7 +16,9 @@ from scion.core.execution_outcome import ExecutionOutcome, ExecutionOutcomeRecor
 from scion.core.models import ChampionState
 from scion.core.resource_envelope import ResourceEnvelope
 from scion.core.research_lifecycle import ResearchConclusion, validate_investigation
+from scion.observation import service as observation_service
 from scion.observation.config import PublicResearchStop
+from scion.proposal import hypothesis_research_session as hypothesis_sessions
 from scion.proposal.hypothesis_research_session import HypothesisResearchSession, HypothesisResearchFinalized
 from scion.tests.test_public_research_sessions import config, opened, note, htests
 from scion.tests.test_research_continuity import make_controller, read
@@ -45,13 +48,67 @@ def context(*, intent="investigation", limit=0):
         "outer_wall_remaining_sec": 600.0}
 
 
-def hsession(tmp_path, actions, *, limit=0, intent="investigation", phase="hypothesis", materials=True):
-    ctrl = make_controller(tmp_path, materials=materials)
+def hsession(tmp_path, actions, *, limit=0, intent="investigation", phase="hypothesis", materials=True,
+             observation=True, max_hypothesis_candidates=1):
+    ctrl = make_controller(tmp_path, materials=materials, observation=observation)
     h = opened(ctrl, phase)
     h.research_context = lambda: context(intent=intent, limit=limit)
     script = HScript(actions)
-    runner = HypothesisResearchSession(script, CodeResearchLimits(max_turns=max(1, len(actions))), observation_session=h)
+    limits = CodeResearchLimits(max_turns=max(1, len(actions)), max_hypothesis_candidates=max_hypothesis_candidates)
+    runner = HypothesisResearchSession(script, limits, observation_session=h)
     return h, runner, script
+
+
+@pytest.mark.parametrize("max_candidates", [1, 2])
+@pytest.mark.parametrize("formal_limit", [0, 1])
+@pytest.mark.parametrize("observation", [False, True])
+def test_investigation_role_only_changes_prompt_leads(tmp_path, monkeypatch, max_candidates, formal_limit, observation):
+    monkeypatch.setattr(observation_service, "time", SimpleNamespace(monotonic=lambda: 0.0, process_time=lambda: 0.0))
+    name = "_research_snapshot" if max_candidates == 1 else "_candidate_research_snapshot"
+    build = getattr(hypothesis_sessions, name)
+
+    def baseline(context, *, tool, allowed_loci, investigation):
+        assert investigation
+        return build(context, tool=tool, allowed_loci=allowed_loci)
+
+    actions = [{"action": "read_source", "ref": "source-0001"}, CONCLUDE]
+
+    def capture(path):
+        _, runner, script = hsession(
+            path, actions, limit=formal_limit, observation=observation, max_hypothesis_candidates=max_candidates,
+        )
+        assert isinstance(runner.run(htests._snapshot()), ResearchConclusion)
+        return script.snapshots
+
+    run_root = tmp_path / "run"
+    with monkeypatch.context() as previous:
+        previous.setattr(hypothesis_sessions, name, baseline)
+        old_snapshots = capture(run_root)
+    # Use the same paths so the serialized material indexes consume the same bytes.
+    run_root.rename(tmp_path / "baseline-record")
+    new_snapshots = capture(run_root)
+
+    for old, new in zip(old_snapshots, new_snapshots, strict=True):
+        old_role, _, _ = old.system_blocks[0]["text"].partition("\n\n")
+        new_role, system_separator, system_suffix = new.system_blocks[0]["text"].partition("\n\n")
+        old_lead, _, _ = old.user_prompt.partition("Do not assume filesystem")
+        new_lead, user_separator, user_suffix = new.user_prompt.partition("Do not assume filesystem")
+        assert "Propose one algorithmically material hypothesis" in old_role
+        assert old_role != new_role and old_lead != new_lead
+        assert "continuing algorithm question" in new_role and "continuing algorithm question" in new_lead
+        assert system_separator and user_separator
+
+        restored_blocks = ({**new.system_blocks[0], "text": old_role + system_separator + system_suffix},
+                           *new.system_blocks[1:])
+        restored = replace(new, system_blocks=restored_blocks, user_prompt=old_lead + user_separator + user_suffix)
+        assert json.dumps(asdict(restored)) == json.dumps(asdict(old))
+
+    names = {branch["properties"]["action"]["enum"][0]
+             for branch in new_snapshots[-1].provider_tool["input_schema"]["oneOf"]}
+    export = "finalize_hypothesis" if max_candidates == 1 else "stage_hypothesis_candidate"
+    assert (export in names) == bool(formal_limit)
+    assert ("observe" in names) == observation
+    assert "conclude_research" in names
 
 
 def test_q11_question_and_direct_h_export_require_no_observation_or_note(tmp_path):

@@ -47,6 +47,11 @@ _MAX_REF_CHARS = MAX_HYPOTHESIS_RESEARCH_REF_CHARS
 _MAX_QUERY_CHARS = 256
 _MAX_REASON_CHARS = 2000
 _MAX_FRONTIER_REASON_CHARS = 1000
+_INVESTIGATION_TURN = (
+    "Choose an available action to investigate the continuing algorithm question. "
+    "Use evidence to decide whether to continue the investigation, conclude it, "
+    "or pursue a material hypothesis for formal testing when permitted. "
+)
 _FINALIZE_REJECTION_REASONS = frozenset(
     {
         "finalize_payload_invalid",
@@ -461,6 +466,7 @@ class HypothesisResearchSession:
                     ),
                 ),
                 allowed_loci=full_snapshot.allowed_change_loci,
+                investigation=investigation,
             )
             if self._observation is not None:
                 snapshot = self._observation.augment(snapshot)
@@ -873,7 +879,11 @@ def _action_schema(
 
 
 def _research_snapshot(
-    context: dict[str, Any], *, tool: dict[str, Any], allowed_loci: tuple[str, ...]
+    context: dict[str, Any],
+    *,
+    tool: dict[str, Any],
+    allowed_loci: tuple[str, ...],
+    investigation: bool = False,
 ) -> PromptTurnSnapshot:
     history_guidance = (
         "History reading remains agent-chosen. If failure_frontier is required, "
@@ -885,7 +895,7 @@ def _research_snapshot(
     base = {
         key: value for key, value in context.items() if key != "hypothesis_research"
     }
-    blocks, _prompt = _split_hypothesis_context(base)
+    blocks, _prompt = _split_hypothesis_context(base, investigation=investigation)
     blocks.append(
         {
             "type": "text",
@@ -897,8 +907,14 @@ def _research_snapshot(
         render_kind="hypothesis",
         system_blocks=tuple(blocks),
         user_prompt=(
-            "Choose one bounded read/search action, finalize_hypothesis after "
-            "comparing current source and prior evidence, or abstain. Do not assume "
+            (
+                _INVESTIGATION_TURN
+                + "Compare current source and prior evidence if you choose finalize_hypothesis. "
+                if investigation
+                else "Choose one bounded read/search action, finalize_hypothesis after "
+                "comparing current source and prior evidence, or abstain. "
+            )
+            + "Do not assume "
             "filesystem, Protocol, Decision, benchmark, or hidden holdout access. "
             "For research_basis, cite only refs actually read in this session; "
             "when source_index contains an available entry, read at least one source "
@@ -916,11 +932,17 @@ def _research_snapshot(
 
 
 def _candidate_research_snapshot(
-    context: dict[str, Any], *, tool: dict[str, Any], allowed_loci: tuple[str, ...]
+    context: dict[str, Any],
+    *,
+    tool: dict[str, Any],
+    allowed_loci: tuple[str, ...],
+    investigation: bool = False,
 ) -> PromptTurnSnapshot:
     """Render the K2-only ordinal staging and selection instructions."""
 
-    base = _research_snapshot(context, tool=tool, allowed_loci=allowed_loci)
+    base = _research_snapshot(
+        context, tool=tool, allowed_loci=allowed_loci, investigation=investigation
+    )
     history_guidance = (
         "History reading remains agent-chosen. If failure_frontier is required, "
         "review every exact frontier ref independently for each candidate before "
@@ -933,9 +955,15 @@ def _candidate_research_snapshot(
         render_kind=base.render_kind,
         system_blocks=base.system_blocks,
         user_prompt=(
-            "Read/search, stage the next ordinal candidate after comparing evidence, "
-            "select an existing slot only after both slots, or abstain. Do not "
-            "assume filesystem, Protocol, Decision, benchmark, or hidden holdout "
+            (
+                _INVESTIGATION_TURN
+                + "For formal submission, stage the next ordinal candidate after comparing "
+                "evidence and select an existing slot only after both slots. "
+                if investigation
+                else "Read/search, stage the next ordinal candidate after comparing evidence, "
+                "select an existing slot only after both slots, or abstain. "
+            )
+            + "Do not assume filesystem, Protocol, Decision, benchmark, or hidden holdout "
             "access; staging never resets a budget. Cite only session-read refs. "
             "An available source requires one read before staging; "
             "nearest_prior_refs must be read histories also in read_refs. "
