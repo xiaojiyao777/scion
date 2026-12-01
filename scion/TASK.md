@@ -291,17 +291,27 @@ the sole execution checklist):
 - [x] Audit known P7 case exposure and preserve per-case ledgers compatible
   with the native P7 auditor. The triage enrolled zero independent cases.
   [Population audit](docs/experiments/v0.5/v05-p7-population-audit-20261201.md)
+- [x] Freeze and launch the next eight-slot E2 matrix. Keep both material
+  import chains and extend the open-question session window for post-measurement
+  research within the fixed 672-call, seven-hour batch.
+  [Continuation preregistration](docs/experiments/v0.5/v05-p5-e2-research-continuation-20261201.md)
 - [ ] E2 empirical capability acceptance. The eight-slot follow-up and four-slot
   diagnosis leave open research and O-based explanation revision unestablished.
   The December 1 single slot demonstrates solver-result acquisition and readback.
+  Assess the current eight-slot batch from its native terminals and independent
+  initial reviews.
   [P5 completion design](design/v0.5/v0.5-p5-e2-completion.md)
-- [ ] Run the frozen public P6 pilot after its separate launch and resource
-  authorization. Review actual dispositions and evidence. Use pilot results and
+- [ ] Run the authorized frozen public P6 pilot after the P5 solver processes
+  exit. Review all 24 dispositions and evidence. Use actual pilot results and
   the original E2 acceptance to plan formal P6.
   [P6 design](design/v0.5/v0.5-p6-mechanism-effect-design.md)
-- [ ] P7: freeze independent target populations and disjoint panels before the
-  formal P6 matrix. Independently assess eligible full-solver outcomes and report
-  stage conclusions. [P7 design](design/v0.5/v0.5-p7-independent-confirmation-design.md)
+- [x] Freeze P7's independent synthetic populations, disjoint panels and
+  confirmation allocation rule. Check each problem's native fixed-funnel CLI.
+  [Private panel freeze](docs/experiments/v0.5/v05-p7-private-confirmation-freeze-20261201.md)
+- [ ] P7: bind the frozen confirmation allocation rule to actual formal P6 rows
+  and finish the staged exposure audit. Independently assess eligible complete
+  solvers and report stage conclusions.
+  [P7 design](design/v0.5/v0.5-p7-independent-confirmation-design.md)
 
 P5 task/rubric design and offline tooling are now concrete. The
 [task/config package](experiments/v0.5/p5/README.md) freezes a bounded feasibility

@@ -1,6 +1,6 @@
 # P6 公开 pilot 条件冻结
 
-2026-11-22。预先登记六道题、八个配组及 24 个 fresh campaign，固定源码、调用参数、预算、停机条件和独立双评。当前冻结版采用完成观察入口修复的 `dd347498`。实际 pilot 待独立的运行与资源授权。 [冻结计划](/home/clawd/research/scion-experiments/v05-p6-public-pilot-20261122-r2/run-plan.json) · [P6 对照设计](../../../design/v0.5/v0.5-p6-mechanism-effect-design.md)
+2026-11-22。预先登记六道题、八个配组及 24 个 fresh campaign，固定源码、调用参数、预算、停机条件和独立双评。当前冻结版采用完成观察入口修复的 `dd347498`。用户于 2026-12-01 授权执行真实 pilot。 [冻结计划](/home/clawd/research/scion-experiments/v05-p6-public-pilot-20261122-r2/run-plan.json) · [P6 对照设计](../../../design/v0.5/v0.5-p6-mechanism-effect-design.md)
 
 ## 版本与配置
 
@@ -41,3 +41,7 @@
 E2 逐槽交接已记录八槽后续批、四槽诊断和 Warehouse 单槽的原件、机会、计账及独立双评。首批认证失败与七条未运行另行保留。所有结论按各自预注册范围交接，E2 仍待验收。 [逐槽交接](/home/clawd/research/scion-experiments/v05-p6-public-pilot-20261122-r2/operator/e2-row-handoff-20261201.json)
 
 空运行台账通过原 `pilot` 分析入口，24 行均保留为未开始，规划数据全部保持未知。正式 P6 矩阵依赖真实 pilot 原件、无符号不一致数和原 E2 证据判据。P7 独立确认使用另外冻结的合格提名和未暴露人口。此次离线冻结派发真实生成 0 次、执行正式阶段 0 个、启动独立确认 0 次。 [空台账分析检查](/home/clawd/research/scion-experiments/v05-p6-public-pilot-20261122-r2/operator/no-start-planning-check.json)
+
+## 12 月 1 日运行交接
+
+P6 的持久进程已进入等待。P5 新八槽全部有原生处置、批次未因全局故障终止且 P5 本机进程退出后，载体执行冻结的 P6 命令。等待期间不发探针或真实调用。P5 的局部无候选和局部失败保留原处置。全局或无法判明的异常停止后由运行者核对，保留 P6 未运行记录。试点预算从其首个槽位启动计时。两份独立评分归档及原件映射已通过 24 行未运行及单行真实格式的合成演练，产生实测结果后按原双评标准处理。 [P5 前瞻预注册](v05-p5-e2-research-continuation-20261201.md) · [P6 启动等待记录](/home/clawd/research/scion-experiments/v05-p6-public-pilot-20261122-r2/operator/p5-handoff-wait-start-20261201.json)

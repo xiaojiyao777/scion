@@ -119,6 +119,14 @@ or a consequent changed action. The final conclusion note was saved and the
 typed stop was provider-call exhaustion. No formal stages ran.
 **E2 remains unestablished.** [Observation contract](../../design/v0.5/v0.5-p5-e2-observation-reservation.md) · [December 1 postrun and dual review](../experiments/v0.5/v05-p5-e2-observation-recovery-postrun-20261201.md)
 
+The December 1 continuation batch has started the eight-slot real-provider
+matrix after all eight native CLI preflights passed, including the two source
+material imports and an actual public solver/checker in each open slot. The open
+slots allow 64 turns per H/C session so the agent can act after readback. Their
+overall allowance remains 192 calls each. The shared ceilings are 672 physical
+calls, seven serial hours, and ten actual formal stages. Independent dual review
+after terminal is required to determine E2. [Continuation preregistration](../experiments/v0.5/v05-p5-e2-research-continuation-20261201.md)
+
 P6's all-allocation handoff now carries original artifact references independently
 of process ratings. P7 now checks ordinary source bytes and known case-exposure
 conflicts, and distinguishes unverified evidence from native Protocol results.
@@ -153,18 +161,21 @@ eight public subject/checker cases across both problems and both resource tiers.
 The plan caps 2,880 physical dispatches, 30 serial hours and 96 formal stages,
 with independent review and per-slot not_run dispositions. Its December 1
 serial carrier passed seven offline fixtures covering caps, typed batch stops,
-retention and full allocation accounting. No real pilot has dispatched.
-The prior frozen version remains archived. Formal P6 still requires actual
-pilot results and the original E2 capability acceptance. [Pilot freeze](../experiments/v0.5/v05-p6-public-pilot-freeze-20261122.md)
+retention and full allocation accounting. The user authorized the frozen real
+pilot on December 1. Its serial carrier is waiting for all eight P5 terminal
+dispositions and process exit. A shared or ambiguous operational stop blocks
+the handoff for diagnosis. No real pilot had dispatched at this snapshot.
+Formal P6 still requires actual pilot results and the original E2 capability
+acceptance. [Pilot freeze](../experiments/v0.5/v05-p6-public-pilot-freeze-20261122.md)
 
-P7 now has per-case exclusion ledgers compatible with its native audit reader
-for both problems, including inputs exposed by the new Warehouse run.
-The reviewed inventories yield zero verified eligible independent cases.
-CVRP has 51 directory cases with exposure still unknown. Warehouse has three
-external legacy cases left with unknown exposure after excluding known and
-previously infeasible inputs. The independent target populations and disjoint
-frozen/retained blocks are pending, as are actual P7 final assessment and merge.
-[P7 population audit](../experiments/v0.5/v05-p7-population-audit-20261201.md)
+The historical P7 inventory yielded zero verified eligible independent legacy
+cases. The evaluator has since frozen new synthetic panels for CVRP and
+Warehouse, each with 12 frozen and 12 disjoint retained cases. Both fixed-funnel
+preflights and ordinary case exposure audits passed. The prospective rule
+reserves up to six confirmations against their exact P6 initial solver trees.
+Actual P6 row binding, exposure re-audit, eligible candidate confirmation and
+final assessment remain open. The original CVRP B0 retained target is separate.
+[Historical exposure audit](../experiments/v0.5/v05-p7-population-audit-20261201.md) · [Private panel freeze](../experiments/v0.5/v05-p7-private-confirmation-freeze-20261201.md)
 
 **v0.5 is now the active design/development stage on `codex/v0.5-dev`.** The
 `v0.4` stage tag and integration into the remote default `master` have been
