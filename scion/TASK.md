@@ -1,6 +1,6 @@
 # Scion v0.5 Continuous Algorithm Research Design
 
-*Working branch: `codex/v0.5-dev` · Current as of: 2026-12-01*
+*Working branch: `codex/v0.5-dev` · Current as of: 2026-12-02*
 
 Follow [`../AGENTS.md`](../AGENTS.md) and
 [`current-state.md`](docs/status/current-state.md) before acting.
@@ -307,17 +307,24 @@ the sole execution checklist):
   the shared public inputs. Verify the real CLI request projections with a
   scripted provider and queue the serial handoff from the P6 pilot.
   [Role preregistration](docs/experiments/v0.5/v05-p5-investigation-role-preregistration-20261201.md)
+- [x] Recover the role comparison from generated pytest cache contamination.
+  Preserve the blocked attempt, repeat timed tests in a disposable copy,
+  confirm all four solver/checker readbacks and verify first real dispatch.
+  [Role recovery](docs/experiments/v0.5/v05-p5-investigation-role-preregistration-20261201.md#12-月-2-日首次接续阻塞与恢复)
 - [ ] E2 empirical capability acceptance. Use the December 1 recorded action
   choices to assess what makes the first informative full-solver experiment
   available in open research, and retain the original empirical witness rules.
-  Complete the serial solver/checker checks, execute the paired role comparison
-  and reconcile its independent reviews against the originals.
+  Settle the paired role comparison and reconcile its independent reviews
+  against the originals.
   [P5 completion design](design/v0.5/v0.5-p5-e2-completion.md) · [Investigation role design](design/v0.5/v0.5-p5-investigation-role-design.md)
 - [x] Start the authorized frozen public P6 pilot after P5 process exit. Retain
   native launch and first successful generation evidence.
   [P6 handoff](docs/experiments/v0.5/v05-p6-public-pilot-freeze-20261122.md#12-月-1-日运行交接)
-- [ ] Review all 24 public pilot dispositions and evidence. Use actual pilot
-  results and the original E2 acceptance to plan formal P6.
+- [x] Settle all 24 public pilot dispositions, reconcile both independent
+  reviews against original bytes and archive the conservative sample planning
+  result. [P6 pilot postrun](docs/experiments/v0.5/v05-p6-public-pilot-postrun-20261202.md)
+- [ ] Freeze formal P6 after original E2 acceptance. Use the pilot's recorded
+  uncertainty and resource feasibility when planning the formal matrix.
   [P6 design](design/v0.5/v0.5-p6-mechanism-effect-design.md)
 - [x] Freeze P7's independent synthetic populations, disjoint panels and
   confirmation allocation rule. Check each problem's native fixed-funnel CLI.

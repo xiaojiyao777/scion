@@ -1,6 +1,6 @@
 # Scion Current State
 
-*Current as of: 2026-12-01*
+*Current as of: 2026-12-02*
 
 Enter through [`../../../AGENTS.md`](../../../AGENTS.md), then read
 [`../AGENT_ONBOARDING.md`](../AGENT_ONBOARDING.md), this snapshot,
@@ -133,10 +133,15 @@ Adjacent prompt and session tests passed 104 cases. The investigation suite
 passed 56 with five timed solver cases deferred for serial execution. The P6
 pilot retains its own frozen runtime. [Role design and checks](../../design/v0.5/v0.5-p5-investigation-role-design.md)
 The role comparison has four frozen slots and two real CLI projection pairs,
-with zero provider dispatches in those checks. Its serial handoff is live. It
-waits for a normal 24-slot P6 terminal, runs the deferred lifecycle tests and
-four native solver/checker readbacks, then starts the fixed paired comparison.
-The formal E2 criterion is separate. [Role preregistration](../experiments/v0.5/v05-p5-investigation-role-preregistration-20261201.md)
+with zero provider dispatches in those checks. After P6 ended, all five timed
+tests passed and their nested pytest processes generated eight cache files in
+one frozen source tree. The source inventory audit held the launch. Both frozen
+file sets and contents matched after archiving only the caches. The four native
+solver/checker readbacks then passed with zero provider calls. The recovery
+passed the same five timed tests in a disposable source copy and rechecked
+both snapshots. The first native role-study slot launched at 07:59:27 Beijing
+on December 2 and returned its first real H response. Both independent reviewers
+wait for the blinded packet. [Role preregistration and recovery](../experiments/v0.5/v05-p5-investigation-role-preregistration-20261201.md)
 
 P6's all-allocation handoff now carries original artifact references independently
 of process ratings. P7 now checks ordinary source bytes and known case-exposure
@@ -163,8 +168,8 @@ against each frozen row. Its analysis CLI checks both saved assessments and
 their original excerpts before crediting a finding. P7 now reconciles
 completed funnel stops with the original canary, gates and Decisions.
 That focused suite had 244 passes, plus the two separately executed
-timed cases. Actual P6 pilot records and P7 independent confirmations remain
-pending. [Historical archive interface evidence](/home/clawd/research/scion-experiments/v05-p5d-e2-followup-20261121/review/p7-offline-archive-audit-20261122.json)
+timed cases. Actual P7 independent confirmations await the formal research
+matrix. [Historical archive interface evidence](/home/clawd/research/scion-experiments/v05-p5d-e2-followup-20261121/review/p7-offline-archive-audit-20261122.json)
 
 P6 public pilot revision 2 is conditionally frozen at `dd347498` for all three
 arms. Its 24 CLI configurations passed provider-free first-H preflight, including
@@ -173,11 +178,15 @@ The plan caps 2,880 physical dispatches, 30 serial hours and 96 formal stages,
 with independent review and per-slot not_run dispositions. Its December 1
 serial carrier passed seven offline fixtures covering caps, typed batch stops,
 retention and full allocation accounting. The user authorized the frozen real
-pilot on December 1. After all eight P5 dispositions and process exit, the
-serial carrier started P6 and recorded a successful native generation in the
-first B slot. The terminal ledger and the dual-review packet have a persistent
-observer. Formal P6 still requires actual pilot results and the original E2
-capability acceptance. [Pilot freeze and handoff](../experiments/v0.5/v05-p6-public-pilot-freeze-20261122.md)
+pilot on December 1. It completed all 24 slots on December 2 with 1,667
+dispatches and 62 formal stages. The batch recorded 11 resource stops, 11
+`no_candidate` dispositions and two `completed` dispositions. Three Warehouse
+slots recorded promotion. One public analysis ran, with zero subject and checker
+runs. Two independent reviews jointly supported eight slots. Six of eight
+blocks remain unknown for each contrast. The pilot's conservative planning
+upper bound is 31 repeats per layer. Formal P6 still requires original E2
+acceptance and its own confirmed design and budget.
+[Pilot freeze and handoff](../experiments/v0.5/v05-p6-public-pilot-freeze-20261122.md) · [Pilot postrun](../experiments/v0.5/v05-p6-public-pilot-postrun-20261202.md)
 
 The historical P7 inventory yielded zero verified eligible independent legacy
 cases. The evaluator has since frozen new synthetic panels for CVRP and

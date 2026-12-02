@@ -1,5 +1,6 @@
 # v0.5 研究实验
 
+- [P6 公开试点运行结果](v05-p6-public-pilot-postrun-20261202.md)记录 24 槽原生终态、物理用量、独立双评与正式预算规划上界。
 - [P5 调查职责配对试验预注册](v05-p5-investigation-role-preregistration-20261201.md)记录两种职责表述、四槽配对、首个自主实测见证和串行开跑条件。
 - [P5 E2 持续研究八槽运行结果](v05-p5-e2-research-continuation-postrun-20261201.md)记录逐槽处置、真实资源、公开观察和 P6 接续运行。
 - [P7 私有合成人口与确认预算](v05-p7-private-confirmation-freeze-20261201.md)记录两个问题的前瞻面板、预分配规则、预算和固定漏斗预检。
