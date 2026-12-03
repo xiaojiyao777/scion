@@ -15,6 +15,10 @@ def test_protocol_case_level_deltas_projects_public_metric_pairs(
     (metrics_dir / "screening.json").write_text(
         json.dumps(
             {
+                "solver_workdirs": {
+                    "candidate": "/private/candidate-workdir",
+                    "champion": "/private/champion-workdir",
+                },
                 "pairs": [
                     {
                         "case": "cvrplib/CMT/CMT2.vrp",
@@ -76,6 +80,8 @@ def test_protocol_case_level_deltas_projects_public_metric_pairs(
     assert projection["cvrplib/CMT/CMT4.vrp"]["metric_delta_medians"][
         "total_distance"
     ] == 0.0
+    assert "solver_workdirs" not in json.dumps(projection)
+    assert "/private/" not in json.dumps(projection)
 
 
 def test_protocol_case_level_deltas_ignores_private_or_unsafe_refs(

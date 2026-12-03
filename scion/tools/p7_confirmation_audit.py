@@ -190,6 +190,28 @@ def summary_step(ref, steps, campaign, roots):
     return index
 
 
+def original_candidate_workspace(ref, campaign):
+    workspace = bounded_path(ref, (campaign,))
+    require(workspace.parent == campaign / "candidate_workspaces" and workspace.name.startswith("candidate-"),
+            "Protocol candidate path is not an original candidate workspace")
+    return workspace
+
+
+def resolved_workspace(side):
+    source = side.get("source")
+    absolute_workspace_case = source == "absolute" and side.get("status") == "resolved_workspace"
+    if side.get("safe") is not True or (source != "workspace" and not absolute_workspace_case):
+        return None
+    root = side.get("matched_root")
+    require(isinstance(root, str) and bool(root), "workspace case resolution lacks its original workspace path")
+    if absolute_workspace_case:
+        case = side.get("resolved")
+        require(isinstance(case, str) and Path(case).is_absolute(),
+                "absolute workspace case resolution lacks its resolved path")
+        bounded_path(case, (Path(root),))
+    return root
+
+
 def native_stage(step, stage, campaign):
     outcome = step["execution_outcome"]
     require(outcome["outcome"] == "evaluated" and outcome["provenance"]["stage"] == stage,
@@ -207,23 +229,31 @@ def native_stage(step, stage, campaign):
     require(stage_audit(grid, ref, raw)["disposition"] == "recorded", "original promotion stage is incomplete")
     if step["decision"] not in {"expand_screening", "expand_validation"}:
         require(raw["gate_outcome"] == "pass", "original promotion stage did not pass Protocol")
+    baseline_workspace = campaign / "champions" / f"champion_v{step['base_champion_version']}"
     workspaces = set()
+    has_workdirs = "solver_workdirs" in raw
+    if has_workdirs:
+        workdirs = raw["solver_workdirs"]
+        require(isinstance(workdirs, dict) and set(workdirs) == {"candidate", "champion"}
+                and all(isinstance(ref, str) and Path(ref).is_absolute() for ref in workdirs.values()),
+                "invalid original Protocol solver workdir references")
+        require(bounded_path(workdirs["champion"], (campaign,)) == baseline_workspace,
+                "Protocol solver baseline workspace differs from the original champion version")
+        workspaces.add(original_candidate_workspace(workdirs["candidate"], campaign))
+
     resolutions = raw.get("case_path_resolution", {}).get("cases", {})
     for case in raw["case_ids"]:
         resolution = resolutions.get(case, {})
-        baseline = resolution.get("champion", {})
-        if baseline.get("source") == "workspace" and baseline.get("safe") is True:
-            original_version = step["base_champion_version"]
-            require(bounded_path(baseline["matched_root"], (campaign,))
-                    == campaign / "champions" / f"champion_v{original_version}",
+        baseline_ref = resolved_workspace(resolution.get("champion", {}))
+        if baseline_ref is not None:
+            require(bounded_path(baseline_ref, (campaign,)) == baseline_workspace,
                     "Protocol baseline workspace differs from the original champion version")
-        candidate = resolution.get("candidate", {})
-        if candidate.get("source") == "workspace" and candidate.get("safe") is True:
-            workspace = bounded_path(candidate["matched_root"], (campaign,))
-            require(workspace.parent == campaign / "candidate_workspaces" and workspace.name.startswith("candidate-"),
-                    "Protocol candidate path is not an original candidate workspace")
-            workspaces.add(workspace)
-    return ref, workspaces
+        candidate_ref = resolved_workspace(resolution.get("candidate", {}))
+        if candidate_ref is not None:
+            workspaces.add(original_candidate_workspace(candidate_ref, campaign))
+    require(not has_workdirs or len(workspaces) == 1,
+            "Protocol solver candidate workspace differs from case resolution")
+    return ref, workspaces, has_workdirs
 
 
 def evaluated_source(workspaces, campaign, branch):
@@ -276,7 +306,7 @@ def check_promotion(row, campaign, steps, version, champion, roots):
         head_number = int(position)
     accepted_head = f"{head_prefix}{head_number + 1}"
     require(len(chain) > 1, "original confirmation stages lack a verified accepted head")
-    expected_stage, raw_refs, workspaces = "screening", [], set()
+    expected_stage, raw_refs, workspaces, workdir_records = "screening", [], set(), set()
     for step in chain[1:]:
         require(step.get("base_source_ref") == accepted_head
                 and step.get("contract_passed") is None and step.get("verification_passed") is None,
@@ -284,10 +314,13 @@ def check_promotion(row, campaign, steps, version, champion, roots):
     for step in chain:
         stage, next_stage = PROMOTION_TRANSITIONS[step["decision"]]
         require(stage == expected_stage, "original promotion Decision sequence is inconsistent")
-        ref, stage_workspaces = native_stage(step, stage, campaign)
+        ref, stage_workspaces, has_workdirs = native_stage(step, stage, campaign)
         raw_refs.append(ref)
         workspaces.update(stage_workspaces)
+        workdir_records.add(has_workdirs)
         expected_stage = next_stage
+    if len(workdir_records) > 1:
+        raise FileNotFoundError("original Protocol solver workdir references are missing from part of the promotion chain")
     supplied = [bounded_path(ref, roots) for ref in row["protocol_refs"]]
     require(len(set(raw_refs)) == len(raw_refs) and len(set(supplied)) == len(supplied)
             and raw_refs[-1] in supplied and set(supplied) <= set(raw_refs),

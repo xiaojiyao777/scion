@@ -33,6 +33,7 @@ from scion.protocol.experiment.selection import validate_requested_screening_exp
 from scion.protocol.experiment.feedback import _protected_objective_regressions
 from scion.problem.loader import load_problem_adapter, load_problem_spec_v1_from_yaml
 from scion.problem.spec import ObjectiveMetricSpec
+from scion.proposal.context_manager.manager import _screening_projection
 from scion.tests.protocol_adapter_test_support import protocol_test_adapter
 
 
@@ -745,9 +746,11 @@ def test_screening_pair_ledger_persists_candidate_and_champion_runtime(
     minimal_config, minimal_manifest, minimal_ledger, tmp_path
 ):
     runner = MagicMock()
+    candidate = str(tmp_path / "private-candidate-workdir")
+    champion = str(tmp_path / "private-champion-workdir")
 
     def run_solver(**kwargs):
-        if kwargs["workdir"] == "/champ":
+        if kwargs["workdir"] == champion:
             return _solver_design_result(distance=1000.0, elapsed_ms=10)
         return _solver_design_result(distance=990.0, elapsed_ms=12)
 
@@ -771,12 +774,24 @@ def test_screening_pair_ledger_persists_candidate_and_champion_runtime(
 
     result = proto.run_experiment(
         ExperimentStage.SCREENING,
-        "/cand",
-        "/champ",
+        candidate,
+        champion,
         "modify",
         selected_surface="solver_design",
     )
     metrics = json.loads(Path(result.raw_metrics_ref).read_text(encoding="utf-8"))
+    assert metrics["solver_workdirs"] == {"candidate": candidate, "champion": champion}
+    assert {call.kwargs["workdir"] for call in runner.run_solver.call_args_list} == {candidate, champion}
+    assert all(resolution["source"] == "safe_data_root" for sides in metrics["case_path_resolution"]["cases"].values()
+               for resolution in sides.values())
+    assert result.stage == ExperimentStage.SCREENING
+    assert result.stats.valid_pairs == result.stats.attempted_pairs > 0
+    assert result.gate_outcome == metrics["gate_outcome"]
+    projected = json.dumps(_screening_projection(result))
+    assert not hasattr(result, "solver_workdirs")
+    assert "solver_workdirs" not in projected
+    assert candidate not in projected
+    assert champion not in projected
     pair = metrics["pairs"][0]
 
     assert pair["candidate_runtime"]["solver_algorithm_loaded"] is True

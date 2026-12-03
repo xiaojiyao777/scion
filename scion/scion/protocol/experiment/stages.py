@@ -274,6 +274,10 @@ def run_experiment(
                         stage=stage,
                         cases=tuple(cases),
                     ),
+                    "solver_workdirs": {
+                        "candidate": os.path.abspath(candidate_ws),
+                        "champion": os.path.abspath(champion_ws),
+                    },
                     "case_path_resolution": {
                         "strict": bool(getattr(protocol, "_strict_case_paths", False)),
                         "status_counts": _case_path_resolution_status_counts(),

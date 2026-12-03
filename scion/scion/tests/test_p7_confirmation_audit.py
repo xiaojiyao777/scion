@@ -646,6 +646,97 @@ def retain_evaluated_source(campaign, candidate):
     shutil.move(candidate, retained / "tree")
 
 
+def add_workdirs_with_external_cases(campaign):
+    for path in (campaign / "metrics").glob("*.json"):
+        raw = read(path)
+        raw["solver_workdirs"] = {
+            "candidate": str(campaign / "candidate_workspaces/candidate-scored"),
+            "champion": str(campaign / "champions/champion_v1"),
+        }
+        for sides in raw["case_path_resolution"]["cases"].values():
+            for side in sides.values():
+                side.update(source="safe_data_root", status="resolved_safe_data_root",
+                            matched_root=str(campaign.parent / "formal-data"))
+        write(path, raw)
+
+
+@pytest.mark.parametrize("retention", ["original", "accepted_head_copy", "missing"])
+def test_native_solver_workdirs_link_a_promoted_tree_with_external_cases(tmp_path, sheet, retention):
+    campaign = tmp_path / "run-1"
+    candidate = campaign / "candidate_workspaces/candidate-scored"
+    add_workdirs_with_external_cases(campaign)
+    if retention == "accepted_head_copy":
+        retain_evaluated_source(campaign, candidate)
+    elif retention == "missing":
+        shutil.rmtree(candidate)
+    report = audit(sheet, [tmp_path])
+    checked, = report["research_rows"]
+    if retention == "missing":
+        assert checked["nomination_status"] == "nomination_incomplete"
+        assert checked["nomination_evidence"]["status"] == "unavailable"
+    else:
+        assert checked["nomination_status"] == "nominated"
+        assert checked["nomination_evidence"]["status"] == "checked"
+    assert checked["confirmations"][0]["claim_status"] == "retained_protocol_pass"
+
+
+@pytest.mark.parametrize(("mutation", "state", "issue"), [
+    ("broken_record", "conflict", "invalid original Protocol solver workdir references"),
+    ("wrong_baseline", "conflict", "solver baseline workspace differs"),
+    ("escaped_candidate", "conflict", "outside the declared roots"),
+    ("wrong_workspace_kind", "conflict", "not an original candidate workspace"),
+    ("mixed_stage_candidate", "conflict", "different candidate workspaces"),
+    ("contradictory_case_path", "conflict", "solver candidate workspace differs from case resolution"),
+    ("partly_missing_workdirs", "unavailable", "references are missing from part"),
+])
+def test_native_solver_workdir_evidence_distinguishes_missing_and_conflicts(tmp_path, sheet, mutation, state, issue):
+    campaign = tmp_path / "run-1"
+    add_workdirs_with_external_cases(campaign)
+    metrics = campaign / "metrics/validation.json"
+    raw = read(metrics)
+    if mutation == "broken_record":
+        raw["solver_workdirs"] = None
+    elif mutation == "wrong_baseline":
+        raw["solver_workdirs"]["champion"] = str(campaign / "champions/champion_v2")
+    elif mutation == "escaped_candidate":
+        raw["solver_workdirs"]["candidate"] = str(tmp_path / "other-campaign/candidate_workspaces/candidate-scored")
+    elif mutation == "wrong_workspace_kind":
+        raw["solver_workdirs"]["candidate"] = str(campaign / "champions/champion_v2")
+    elif mutation == "mixed_stage_candidate":
+        raw["solver_workdirs"]["candidate"] = str(campaign / "candidate_workspaces/candidate-other")
+    elif mutation == "contradictory_case_path":
+        for sides in raw["case_path_resolution"]["cases"].values():
+            sides["candidate"].update(source="workspace", status="resolved_workspace",
+                                      matched_root=str(campaign / "candidate_workspaces/candidate-other"))
+    elif mutation == "partly_missing_workdirs":
+        raw.pop("solver_workdirs")
+    write(metrics, raw)
+    checked, = audit(sheet, [tmp_path])["research_rows"]
+    assert checked["nomination_status"] == "nomination_incomplete"
+    assert checked["nomination_evidence"]["status"] == state
+    assert issue in checked["nomination_evidence"]["issues"][0]
+    assert checked["confirmations"][0]["claim_status"] == "retained_protocol_pass"
+
+
+@pytest.mark.parametrize("escape", [False, True])
+def test_legacy_absolute_data_paths_inspect_original_workspace_boundaries(tmp_path, sheet, escape):
+    campaign = tmp_path / "run-1"
+    for path in (campaign / "metrics").glob("*.json"):
+        raw = read(path)
+        for case, sides in raw["case_path_resolution"]["cases"].items():
+            for side in sides.values():
+                case_root = tmp_path if escape else Path(side["matched_root"])
+                side.update(source="absolute", status="resolved_workspace", resolved=str(case_root / case))
+        write(path, raw)
+    checked, = audit(sheet, [tmp_path])["research_rows"]
+    if escape:
+        assert checked["nomination_status"] == "nomination_incomplete"
+        assert checked["nomination_evidence"]["status"] == "conflict"
+        assert "outside the declared roots" in checked["nomination_evidence"]["issues"][0]
+    else:
+        assert checked["nomination_status"] == "nominated"
+
+
 def test_private_accepted_head_copy_can_replace_a_missing_exact_evaluated_path(tmp_path, sheet):
     campaign = tmp_path / "run-1"
     retain_evaluated_source(campaign, campaign / "candidate_workspaces/candidate-scored")
@@ -653,7 +744,8 @@ def test_private_accepted_head_copy_can_replace_a_missing_exact_evaluated_path(t
     assert checked["nomination_status"] == "nominated"
 
 
-def test_expanded_screening_counts_as_an_original_promotion_stage(tmp_path, sheet):
+@pytest.mark.parametrize("external_cases", [False, True])
+def test_expanded_screening_counts_as_an_original_promotion_stage(tmp_path, sheet, external_cases):
     row = sheet["research_rows"][0]
     campaign = tmp_path / "run-1"
     summary_path = campaign / "campaign_summary.json"
@@ -671,6 +763,8 @@ def test_expanded_screening_counts_as_an_original_promotion_stage(tmp_path, shee
     write(summary_path, summary)
     write(campaign / "status.json", status)
     row.update(promotion_step_ref="run-1/campaign_summary.json#/steps/3", completed_stages=4)
+    if external_cases:
+        add_workdirs_with_external_cases(campaign)
     report = audit(sheet, [tmp_path])
     assert report["counts"]["promoted"] == 1
     assert report["research_rows"][0]["promotion_opportunity"]["completed_stages"] == 4
