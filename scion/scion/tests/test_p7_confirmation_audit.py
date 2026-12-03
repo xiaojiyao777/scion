@@ -818,7 +818,8 @@ def test_population_audit_keeps_permitted_public_canary(tmp_path, sheet):
 
 
 @pytest.mark.parametrize("case_ref", ["private_cases/frozen-a", "renamed-case"])
-def test_unstarted_but_accessible_case_disqualifies_holdout_overlap(tmp_path, sheet, case_ref):
+@pytest.mark.parametrize("ledger_field", ["exposure_record_ref", "planned_exposure_record_ref"])
+def test_unstarted_but_accessible_case_disqualifies_holdout_overlap(tmp_path, sheet, case_ref, ledger_field):
     cases = population_files(tmp_path, sheet)
     if case_ref == "renamed-case":
         shutil.copyfile(cases / "frozen-a", tmp_path / case_ref)
@@ -827,13 +828,74 @@ def test_unstarted_but_accessible_case_disqualifies_holdout_overlap(tmp_path, sh
         "exposure_kind": "available", "evidence_ref": "visibility-review.json", "seeds": [999],
     }])
     sheet["research_rows"].append({"campaign_ref": "not-started", "terminal_class": "not_run",
-                                   "exposure_record_ref": "unused-task-case-list.json"})
+                                   ledger_field: "unused-task-case-list.json"})
     population = result(sheet, tmp_path)["population_audit"]
     assert population["status"] == "conflict"
+    assert population["evidence_gaps"] == []
     overlap, = population["conflicts"]
     assert overlap["issue"] == "holdout_exposed"
     assert overlap["stage"] == "frozen"
     assert overlap["exposure"]["campaign_ref"] == "not-started"
+
+
+def test_population_audit_combines_planned_and_actual_exposure(tmp_path, sheet):
+    population_files(tmp_path, sheet)
+    sheet["research_rows"][0]["planned_exposure_record_ref"] = "planned.json"
+    write(tmp_path / "planned.json", [{"case_ref": "private_cases/frozen-a", "origin": "planned question",
+                                      "exposure_kind": "available", "evidence_ref": "visibility-review.json"}])
+    write(tmp_path / "exposures.json", [{"case_ref": "private_cases/retained-a", "origin": "native output",
+                                        "exposure_kind": "executed", "evidence_ref": "visibility-review.json"}])
+    population = result(sheet, tmp_path)["population_audit"]
+    assert population["status"] == "conflict"
+    assert population["evidence_gaps"] == []
+    assert {conflict["stage"]: conflict["exposure"]["exposure_kind"] for conflict in population["conflicts"]} == {
+        "frozen": "available", "retained": "executed",
+    }
+
+
+@pytest.mark.parametrize(("contents", "issue"), [
+    (None, "planned_exposure_record_unavailable"),
+    ({"coverage": "legacy metadata"}, "planned_exposure_record_invalid"),
+    ([{"case_ref": "missing-kind"}], "planned_exposure_entry_invalid"),
+    ([{"case_ref": "unknown-case", "origin": "declared tools", "exposure_kind": "unknown",
+       "evidence_ref": "visibility-review.json"}], "unknown_case_exposure"),
+])
+def test_incomplete_planned_exposure_is_an_independence_gap(tmp_path, sheet, contents, issue):
+    population_files(tmp_path, sheet)
+    sheet["research_rows"].append({"campaign_ref": "not-started", "terminal_class": "not_run",
+                                   "planned_exposure_record_ref": "planned.json"})
+    if contents is not None:
+        write(tmp_path / "planned.json", contents)
+    outcome = result(sheet, tmp_path)
+    assert outcome["claim_status"] == "retained_protocol_pass"
+    assert outcome["population_audit"]["status"] == "unverified"
+    gap, = outcome["population_audit"]["evidence_gaps"]
+    assert gap["campaign_ref"] == "not-started"
+    assert gap["issue"] == issue
+
+
+def test_started_row_with_planned_exposure_still_requires_actual_record(tmp_path, sheet):
+    population_files(tmp_path, sheet)
+    row = sheet["research_rows"][0]
+    row["planned_exposure_record_ref"] = row.pop("exposure_record_ref")
+    outcome = result(sheet, tmp_path)
+    assert outcome["claim_status"] == "retained_protocol_pass"
+    assert outcome["population_audit"]["status"] == "unverified"
+    gap, = outcome["population_audit"]["evidence_gaps"]
+    assert gap["campaign_ref"] == row["campaign_ref"]
+    assert gap["issue"] == "exposure_record_unavailable"
+
+
+def test_explicitly_unresolved_planned_reference_preserves_independence_gap(tmp_path, sheet):
+    population_files(tmp_path, sheet)
+    row = sheet["research_rows"][0]
+    row["planned_exposure_record_ref"] = None
+    outcome = result(sheet, tmp_path)
+    assert outcome["claim_status"] == "retained_protocol_pass"
+    assert outcome["population_audit"]["status"] == "unverified"
+    gap, = outcome["population_audit"]["evidence_gaps"]
+    assert gap["campaign_ref"] == row["campaign_ref"]
+    assert gap["issue"] == "planned_exposure_record_unavailable"
 
 
 def test_distinct_holdout_panels_cannot_reuse_same_case_bytes(tmp_path, sheet):

@@ -330,12 +330,18 @@ the sole execution checklist):
 - [x] Settle all 24 public pilot dispositions, reconcile both independent
   reviews against original bytes and archive the conservative sample planning
   result. [P6 pilot postrun](docs/experiments/v0.5/v05-p6-public-pilot-postrun-20261202.md)
+- [x] Check the 12-task formal P6 draft, refresh prior case exposure and
+  rehearse allocation costs and the P7 handoff without provider or solver runs.
+  [Formal readiness draft](docs/planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md)
 - [ ] Freeze formal P6 after original E2 acceptance. Use the pilot's recorded
   uncertainty and resource feasibility when planning the formal matrix.
   [P6 design](design/v0.5/v0.5-p6-mechanism-effect-design.md)
 - [x] Freeze P7's independent synthetic populations, disjoint panels and
   confirmation allocation rule. Check each problem's native fixed-funnel CLI.
   [Private panel freeze](docs/experiments/v0.5/v05-p7-private-confirmation-freeze-20261201.md)
+- [x] Audit planned and actual case exposure together, including planned
+  exposure in unstarted P6 rows and missing declared records.
+  [P7 exposure audit](design/v0.5/v0.5-p7-independent-confirmation-design.md#4-证据复算与状态)
 - [ ] P7: bind the frozen confirmation allocation rule to actual formal P6 rows
   and finish the staged exposure audit. Independently assess eligible complete
   solvers and report stage conclusions.

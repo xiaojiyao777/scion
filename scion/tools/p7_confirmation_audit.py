@@ -3,10 +3,10 @@
 Usage: python scion/tools/p7_confirmation_audit.py SHEET --evidence-root ROOT
 The sheet contains research_rows, comparison_plans, confirmation_outputs and
 max_confirmations. Paths may be absolute within a declared evidence root or
-relative to the first root. An exposure_record_ref points to a JSON list of
-case_ref, origin, exposure_kind and evidence_ref entries. Case and evidence
-references use the same path rules. A clear comparison of recorded cases
-still needs a review of catalog completeness and visibility. The claim_status
+relative to the first root. Both exposure_record_ref and planned_exposure_record_ref
+point to JSON lists of case_ref, origin, exposure_kind and evidence_ref entries.
+Case and evidence references use the same path rules. A clear comparison of
+recorded cases still needs a review of catalog completeness and visibility. The claim_status
 field describes the original Protocol evidence. An interrupted output may cite
 orphaned native metrics in observed_metrics_refs. The optional campaign_allocations
 list binds campaign_ref to a campaign_dir_ref from the frozen operator allocation.
@@ -567,32 +567,57 @@ def check_completed_funnel(original, stage_rows):
 def read_exposures(research, roots):
     by_path, by_bytes, gaps = {}, {}, []
     for campaign, row in research.items():
-        ref = row.get("exposure_record_ref")
-        entries = read_available(ref, roots)
-        if entries is None:
-            gaps.append({"campaign_ref": campaign, "issue": "exposure_record_unavailable"})
-            continue
-        require(isinstance(entries, list), f"exposure record must be a list: {ref}")
-        for entry in entries:
-            kind = entry["exposure_kind"]
-            require(kind in EXPOSURE_KINDS, f"invalid exposure kind: {kind}")
-            detail = {"campaign_ref": campaign, **{name: entry[name] for name in (
-                "case_ref", "origin", "exposure_kind", "evidence_ref")}}
-            if kind == "unknown":
-                gaps.append({**detail, "issue": "unknown_case_exposure"})
-                continue
-            case = bounded_path(entry["case_ref"], roots)
-            by_path.setdefault(case, detail)
-            if case.is_file():
-                by_bytes.setdefault(case.read_bytes(), detail)
+        actual = row.get("exposure_record_ref")
+        has_planned_record = "planned_exposure_record_ref" in row
+        if actual is not None or row.get("terminal_class") != "not_run" or not has_planned_record:
+            entries = read_available(actual, roots)
+            if entries is None:
+                gaps.append({"campaign_ref": campaign, "issue": "exposure_record_unavailable"})
             else:
-                gaps.append({**detail, "issue": "exposed_case_unavailable"})
-            evidence = entry["evidence_ref"]
-            if not evidence or not bounded_path(evidence, roots).exists():
-                gaps.append({**detail, "issue": "exposure_evidence_unavailable"})
-            if not entry["origin"]:
-                gaps.append({**detail, "issue": "exposure_origin_unavailable"})
+                require(isinstance(entries, list), f"exposure record must be a list: {actual}")
+                for entry in entries:
+                    _record_exposure(entry, {"campaign_ref": campaign}, roots, by_path, by_bytes, gaps)
+        if not has_planned_record:
+            continue
+        planned = row["planned_exposure_record_ref"]
+        detail = {"campaign_ref": campaign, "planned_exposure_record_ref": planned}
+        try:
+            entries = read_available(planned, roots)
+            require(entries is None or isinstance(entries, list), "planned exposure record must be a list")
+        except (OSError, TypeError, ValueError):
+            gaps.append({**detail, "issue": "planned_exposure_record_invalid"})
+            continue
+        if entries is None:
+            gaps.append({**detail, "issue": "planned_exposure_record_unavailable"})
+            continue
+        for entry_index, entry in enumerate(entries):
+            try:
+                _record_exposure(entry, detail, roots, by_path, by_bytes, gaps)
+            except (KeyError, OSError, TypeError, ValueError):
+                gaps.append({**detail, "entry": entry_index, "issue": "planned_exposure_entry_invalid"})
     return by_path, by_bytes, gaps
+
+
+def _record_exposure(entry, record, roots, by_path, by_bytes, gaps):
+    require(isinstance(entry, dict), "exposure entry must be an object")
+    detail = {**record, **{name: entry[name] for name in (
+        "case_ref", "origin", "exposure_kind", "evidence_ref")}}
+    kind = detail["exposure_kind"]
+    require(kind in EXPOSURE_KINDS, f"invalid exposure kind: {kind}")
+    if kind == "unknown":
+        gaps.append({**detail, "issue": "unknown_case_exposure"})
+        return
+    case = bounded_path(detail["case_ref"], roots)
+    by_path.setdefault(case, detail)
+    if case.is_file():
+        by_bytes.setdefault(case.read_bytes(), detail)
+    else:
+        gaps.append({**detail, "issue": "exposed_case_unavailable"})
+    evidence = detail["evidence_ref"]
+    if not evidence or not bounded_path(evidence, roots).exists():
+        gaps.append({**detail, "issue": "exposure_evidence_unavailable"})
+    if not detail["origin"]:
+        gaps.append({**detail, "issue": "exposure_origin_unavailable"})
 
 
 def population_audit(plan, grids, exposures, roots):

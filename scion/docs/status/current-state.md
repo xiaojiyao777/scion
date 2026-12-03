@@ -203,11 +203,20 @@ upper bound is 31 repeats per layer. Formal P6 still requires original E2
 acceptance and its own confirmed design and budget.
 [Pilot freeze and handoff](../experiments/v0.5/v05-p6-public-pilot-freeze-20261122.md) · [Pilot postrun](../experiments/v0.5/v05-p6-public-pilot-postrun-20261202.md)
 
+The formal readiness draft covers 12 tasks across the four layers, updated
+known public case exposure and a provider-free handoff rehearsal. The pilot
+upper-bound design would assign 372 campaigns, with ceilings of 44,640 calls,
+465 serial hours and 310 GiB summed public material. Final sample planning and
+resource feasibility remain open. [Formal readiness draft](../planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md)
+
 The historical P7 inventory yielded zero verified eligible independent legacy
 cases. The evaluator has since frozen new synthetic panels for CVRP and
 Warehouse, each with 12 frozen and 12 disjoint retained cases. Both fixed-funnel
 preflights and ordinary case exposure audits passed. The prospective rule
 reserves up to six confirmations against their exact P6 initial solver trees.
+The offline auditor now combines planned and actual per-case records, preserving
+predeclared exposure from unstarted assignments and counting missing declared
+records as independence gaps.
 Actual P6 row binding, exposure re-audit, eligible candidate confirmation and
 final assessment remain open. The original CVRP B0 retained target is separate.
 [Historical exposure audit](../experiments/v0.5/v05-p7-population-audit-20261201.md) · [Private panel freeze](../experiments/v0.5/v05-p7-private-confirmation-freeze-20261201.md)
