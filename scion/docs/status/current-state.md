@@ -1,6 +1,6 @@
 # Scion Current State
 
-*Current as of: 2026-12-02*
+*Current as of: 2026-12-03*
 
 Enter through [`../../../AGENTS.md`](../../../AGENTS.md), then read
 [`../AGENT_ONBOARDING.md`](../AGENT_ONBOARDING.md), this snapshot,
@@ -140,8 +140,15 @@ file sets and contents matched after archiving only the caches. The four native
 solver/checker readbacks then passed with zero provider calls. The recovery
 passed the same five timed tests in a disposable source copy and rechecked
 both snapshots. The first native role-study slot launched at 07:59:27 Beijing
-on December 2 and returned its first real H response. Both independent reviewers
-wait for the blinded packet. [Role preregistration and recovery](../experiments/v0.5/v05-p5-investigation-role-preregistration-20261201.md)
+on December 2. All four slots terminated with 277 successful dispatches and
+six formal stages. Both revised slots ran a checked public subject and completed
+active conclusions. Both reviewers supported the same prespecified main witness
+on revised CVRP. Warehouse's analysis supported the existence of feasible
+layouts with different costs. Its full solver readback did not test that contrast.
+CVRP narrowed the scope of its explanation. Its medium-input and two-seed
+follow-up was already planned, and output exhaustion drove the tiny-budget
+substitution. The original causal revision and same-batch E2 remain open.
+[Role preregistration and recovery](../experiments/v0.5/v05-p5-investigation-role-preregistration-20261201.md) · [Role results and dual review](../experiments/v0.5/v05-p5-investigation-role-postrun-20261202.md)
 
 P6's all-allocation handoff now carries original artifact references independently
 of process ratings. P7 now checks ordinary source bytes and known case-exposure

@@ -1,6 +1,6 @@
 # Scion v0.5 Continuous Algorithm Research Design
 
-*Working branch: `codex/v0.5-dev` · Current as of: 2026-12-02*
+*Working branch: `codex/v0.5-dev` · Current as of: 2026-12-03*
 
 Follow [`../AGENTS.md`](../AGENTS.md) and
 [`current-state.md`](docs/status/current-state.md) before acting.
@@ -311,12 +311,15 @@ the sole execution checklist):
   Preserve the blocked attempt, repeat timed tests in a disposable copy,
   confirm all four solver/checker readbacks and verify first real dispatch.
   [Role recovery](docs/experiments/v0.5/v05-p5-investigation-role-preregistration-20261201.md#12-月-2-日首次接续阻塞与恢复)
-- [ ] E2 empirical capability acceptance. Use the December 1 recorded action
-  choices to assess what makes the first informative full-solver experiment
-  available in open research, and retain the original empirical witness rules.
-  Settle the paired role comparison and reconcile its independent reviews
-  against the originals.
-  [P5 completion design](design/v0.5/v0.5-p5-e2-completion.md) · [Investigation role design](design/v0.5/v0.5-p5-investigation-role-design.md)
+- [x] Settle the four-slot role comparison and reconcile its independent
+  reviews. Revised CVRP establishes an autonomous checked measurement in the
+  paired study. The original E2 requires a new same-batch demonstration.
+  [Role postrun](docs/experiments/v0.5/v05-p5-investigation-role-postrun-20261202.md)
+- [ ] E2 empirical capability acceptance. Exercise the revised investigation
+  role in a prospective eight-slot batch under the original evidence contract.
+  Retain two authentic material import chains and scope the Warehouse open
+  question to actual full-solver behavior. Apply the original dual-review rule.
+  [P5 completion design](design/v0.5/v0.5-p5-e2-completion.md)
 - [x] Start the authorized frozen public P6 pilot after P5 process exit. Retain
   native launch and first successful generation evidence.
   [P6 handoff](docs/experiments/v0.5/v05-p6-public-pilot-freeze-20261122.md#12-月-1-日运行交接)
