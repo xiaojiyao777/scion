@@ -38,6 +38,12 @@ P5/E2 passed the original process-capability contract in the December 3
 eight-slot batch. Formal P6/E3 remains at resource and sample freeze. P7/E4 awaits
 its actual candidates. [E2 postrun](../experiments/v0.5/v05-p5-e2-role-completion-postrun-20261203.md)
 
+Upcoming experiments are configured for `gpt-6.2-sol/high`. The existing
+proxy catalogue lists that model. The December 2 pilot used `gpt-6.1-sol/high`
+and remains separately scored. The new same-model pilot is prepared offline
+with a proposed 24 slots, 2,880 dispatches and 30 serial hours. Its real-run
+budget is pending. [P6 model and readiness checks](../planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md#62-sol-的运行准备)
+
 The preceding November 15 request explicitly authorizes the fixed P5b real-provider
 matrix. P5b is terminal. Its two reviews cover all eight slots, with two
 dimensional disagreements and no new O/M witness. E3/E4 were not run.
@@ -235,7 +241,10 @@ preflights and ordinary case exposure audits passed. The prospective rule
 reserves up to six confirmations against their exact P6 initial solver trees.
 The offline auditor now combines planned and actual per-case records, preserving
 predeclared exposure from unstarted assignments and counting missing declared
-records as independence gaps.
+records as independence gaps. The evaluator-side repeat against the current
+exposure and planned questions found no known panel conflicts. The native raw
+Protocol metrics now include both actual solver workdirs for auditing candidate
+source provenance when formal cases resolve to an external data root.
 Actual P6 row binding, exposure re-audit, eligible candidate confirmation and
 final assessment remain open. The original CVRP B0 retained target is separate.
 [Historical exposure audit](../experiments/v0.5/v05-p7-population-audit-20261201.md) · [Private panel freeze](../experiments/v0.5/v05-p7-private-confirmation-freeze-20261201.md)

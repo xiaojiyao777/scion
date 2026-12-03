@@ -340,9 +340,18 @@ the sole execution checklist):
   inventory, preserving the pre-run draft. Check the draft questions and
   embedded examples against the updated ledger.
   [Post-E2 exposure refresh](docs/planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md#e2-结束后的曝光更新)
-- [ ] Freeze and execute formal P6. E2 is accepted; the pilot gives only an
-  upper-bound plan. Confirm the formal sample, available resources, task and
-  per-row configuration, then settle the formal study and P7 handoff.
+- [x] Select `gpt-6.2-sol/high` for upcoming experiments and verify the
+  configured proxy catalogue. Exercise all 12 draft formal tasks through
+  the native first-H renderer in each arm against the previous runtime.
+  [Model selection and renderer check](docs/planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md#62-sol-的运行准备)
+- [x] Rehearse the complete 6.2 Sol pilot configuration, run carrier, blinded
+  review packet and semantic reconciliation on the updated runtime and tools.
+  [Integrated offline rehearsal](/home/clawd/research/scion-experiments/v05-p6-public-pilot-sol62-rehearsal-20261203/operator/rehearsal-validation.json)
+- [ ] Execute and independently review the 24-slot same-model 6.2 Sol pilot.
+  The new pilot budget is pending. Keep the 6.1 Sol pilot separate and use
+  the new unsigned contrast counts to plan the 6.2 Sol matrix.
+- [ ] Freeze and execute formal P6. Confirm the formal sample, resources,
+  tasks and per-row configuration, then settle all rows and the P7 handoff.
   [P6 design](design/v0.5/v0.5-p6-mechanism-effect-design.md)
 - [x] Freeze P7's independent synthetic populations, disjoint panels and
   confirmation allocation rule. Check each problem's native fixed-funnel CLI.
@@ -350,6 +359,10 @@ the sole execution checklist):
 - [x] Audit planned and actual case exposure together, including planned
   exposure in unstarted P6 rows and missing declared records.
   [P7 exposure audit](design/v0.5/v0.5-p7-independent-confirmation-design.md#4-证据复算与状态)
+- [x] Recheck both P7 panels evaluator-side against the refreshed exposure
+  and planned question inventory. Record actual solver workdirs in private
+  stage metrics so external-case stages can bind the evaluated source.
+  [P7 evaluated source](design/v0.5/v0.5-p7-independent-confirmation-design.md#5-阶段交付与离线验收)
 - [ ] P7: bind the frozen confirmation allocation rule to actual formal P6 rows
   and finish the staged exposure audit. Independently assess eligible complete
   solvers and report stage conclusions.

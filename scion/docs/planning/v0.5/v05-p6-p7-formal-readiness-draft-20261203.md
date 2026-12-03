@@ -44,3 +44,21 @@ V3 的数据权限、完整源码与科学决策仍由正常执行路径约束�
 12 道草案题和其中八个内嵌 case 均未发现字面或受支持归一化形式的冲突。P7 原有 reader 对该台账报告零引用缺口。动态构造、自由文本的部分 case、语义等价重命名，以及实际正式配置的数据闭包由评测侧在冻结前核对。这一轮仍未读取 P7 私有面板。三份刷新产物通过逐字节复算，先前的台账和试点样本计划保留。 [刷新复算入口](/home/clawd/research/scion-experiments/v05-p6-p7-formal-readiness-refresh-20261203/refresh-exposure.py)
 
 E2 已完成能力准入。P6 正式比较仍需解决试点评分的可判性和资源冻结。15 槽的两份正向初评使用不同原件字节区间，按 pilot 冻结规则保留未知。试点仅有一次公开 analysis，两个开放层的配组仍全部未知。资源表给出原问题及原精度下的保守规划规模，正式启动还需评定同题池、共同生命周期、磁盘峰值、留存和调用量。若需要在较小资源下检验不同的比较或精度，依现有设计单独前瞻定义研究问题和声明范围。 [试点初评差异和样本账](../../experiments/v0.5/v05-p6-public-pilot-postrun-20261202.md#双盲评和原件核对) · [正式启动条件](../../../design/v0.5/v0.5-p6-mechanism-effect-design.md#8-设计退出实施与启动证据)
+
+## 6.2 Sol 的运行准备
+
+按 12 月 3 日用户指定的版本，新 P6 方案显式采用 `gpt-6.2-sol`，推理强度沿用 `high`。使用原实验的本地代理执行认证模型目录查询，HTTP 200 列出该 ID，实际生成调用为零。真实生成、上游具体 revision 和计费能力待实际配置核验。既有 `gpt-6.1-sol/high` pilot 留作先前的计量与程序证据。6.2 Sol 的正式分配以其同模型试点的无符号配组结果重新计算，E2 已获支持的原验收仍保留。 [模型目录预检](/home/clawd/research/scion-experiments/v05-p6-formal-preflight-20261203/model-catalog-preflight.json) · [P6 共同运行条件](../../../design/v0.5/v0.5-p6-mechanism-effect-design.md#2-任务人口区组和分配)
+
+用实际 CLI 的 mock H 对 12 道正式草案题逐一核对 A/B/C，在 `dbd8998b` 和原试点的 `dd347498` 各执行 36 组首轮渲染。初次逐字节比较识别出现场计量差异。对齐首轮公开操作的墙钟、CPU 和已存字节三项数值后，两版本在每个同题同臂的上下文、系统提示、用户提示和工具 schema 上一致。三臂的公共上下文相同，材料延续仅在 C 初始化。验证和 frozen 实例路径及评审引用未进入首轮投影。使用零生成、零求解和零正式阶段，以上只核验客户端行为。 [36 组配置和 72 次首轮核验](/home/clawd/research/scion-experiments/v05-p6-formal-preflight-20261203/preflight.json) · [离线脚本](/home/clawd/research/scion-experiments/v05-p6-formal-preflight-20261203/preflight.py)
+
+同模型试点草案沿用原六道公开题、共同 `formal_target`、两档单槽资源和原正式 Protocol。新种子独立抽取四层各两个配组并排列三臂，共 24 个独立槽。预算上限为 2,880 次生成、30 小时、96 个正式阶段、20 GiB 累计公开材料及零次独立确认。集成演练冻结在 `4efb299c`，包含新的语义对账和私有源码工作目录记录，抽样和顺序与初版草案一致。24 条实际 CLI 均通过只到首轮 H 的离线预检，核对了八个配组的共有投影、正式数据排除和完整源码。串行载体另通过 9 项测试，覆盖总时限、账目保留、外置 case 的源码留存、共享故障和草案启动前停止。24 槽均为未启动。 [集成演练计划](/home/clawd/research/scion-experiments/v05-p6-public-pilot-sol62-rehearsal-20261203/run-plan.json) · [离线验收](/home/clawd/research/scion-experiments/v05-p6-public-pilot-sol62-rehearsal-20261203/operator/rehearsal-validation.json)
+
+旧试点 15 槽的两份支持评级指向同一份 H 响应，4 槽引用区间重叠，11 槽不重叠。抽查 `0005/B` 的两个引文，分别为同一 2-opt 假设中的预测与依据。另一个未知槽 `0001/A` 的两评对证据充分性给出不同评级。新试点先固定普通字节定位，双评独立选取最早合格的实际结论、范围和下一行动。采用 `require_semantic_reconciliation` 后，同一原件区间还要核对为同一条判断。缺对账、不同判断或无法核对时在主分析计 0，敏感性保持未知。当前分析工具通过 80 项相关测试，6.1 Sol 旧试点的双评和样本分析均逐字节复算一致。 [旧试点双评对账](../../experiments/v0.5/v05-p6-public-pilot-postrun-20261202.md#双盲评和原件核对) · [6.2 双评定位说明](/home/clawd/research/scion-experiments/v05-p6-public-pilot-sol62-rehearsal-20261203/private/claim-anchor-guide.md) · [前瞻对账设计](../../../design/v0.5/v0.5-p6-mechanism-effect-design.md#3-主终点与证据规则)
+
+评审打包按原始顺序列出作者响应字段，提供可反查的 UTF-8 区间。遮盖触及正文时只索引字节未变的片段。冻结的初评分别逐字节归档，语义对账另表导入。13 项打包和归档用例通过。对旧 `0005/B` 的选定原件做只读检查时，规范假设区间确实覆盖两份旧引文。该检查未重新评定旧槽。 [打包与归档工具](/home/clawd/research/scion-experiments/v05-p6-public-pilot-sol62-rehearsal-20261203/operator/pilot-review-packet.py)
+
+按原公式，全部配组可判且无不一致时，理论下限仍为每层 19 个重复、228 槽、27,360 次生成和 285 小时，累计公开额度为 190 GiB。工作机有约 53.56 GiB 持久盘空间，项目、`/tmp` 和 `/mnt` 共用同一文件系统。仅有一个槽串行运行时，活跃槽的公开额度最多 2 GiB。正式研究还须留存已结算槽的原始材料、非公开 trace 和完整树、盲评包以及临时空间。可行性核对仍需明确长期留存位置、授权调用与墙钟，以及能达到原区间目标的实际样本数。既有 6.1 Sol 的 31/层是旧批未知配组的上界。 [P6 样本与资源公式](../../../design/v0.5/v0.5-p6-mechanism-effect-design.md#4-预算公开-pilot-与主样本数)
+
+P7 评测侧已复查两问题各 12 个冻结 case 和 12 个保留 case，覆盖新的 E2 已知曝光、草案题和原冻结证据。两侧固定漏斗的原生 `--check` 通过，在支持的路径、字节和归一化检查中均无冲突及引用缺口。Warehouse 的两种公开订单排列核对为同一个数学 case。正式 P6 的实际任务、访问范围、运行曝光和真实候选仍分别在冻结及执行后核对。 [P7 评测侧汇总](/home/clawd/research/scion-experiments/v05-p6-p7-formal-readiness-refresh-20261203/private/p7-preflight/aggregate-panel-preflight.json)
+
+旧试点三个 Warehouse 晋升链中的候选树均能用原件核对。CVRP 有正式 case 从外置数据根解析，旧指标无法从 case 路径反查两侧实际求解目录。新原始阶段指标仅在评测侧记录两侧实际工作目录，P7 校验工作区、基线版本、同一链中候选的复用及完整源码。原树或已绑定的原生副本不可得时保留提名缺证。150 项双问题离线回归、P7 审计和 Protocol 检查通过，其中两问题的真实 CLI 外层使用脚本化 provider 走正式工程路径。 [P7 源码核对](../../../design/v0.5/v0.5-p7-independent-confirmation-design.md#5-阶段交付与离线验收)
