@@ -150,6 +150,14 @@ follow-up was already planned, and output exhaustion drove the tiny-budget
 substitution. The original causal revision and same-batch E2 remain open.
 [Role preregistration and recovery](../experiments/v0.5/v05-p5-investigation-role-preregistration-20261201.md) · [Role results and dual review](../experiments/v0.5/v05-p5-investigation-role-postrun-20261202.md)
 
+The December 3 eight-slot E2 role completion batch started at 08:05:39 Beijing
+and returned its first real H response. The original limits and E2 criteria
+apply. All slots use the revised H role, and the Warehouse open question
+restricts the comparison to actual full-solver returns. A scripted native CLI
+preflight verified all eight projections, two fresh imports and two solver/independent
+checker readbacks. Four Verification pytest subprocess checks passed without
+generating caches under the frozen file roots. [E2 role preregistration](../experiments/v0.5/v05-p5-e2-role-completion-preregistration-20261203.md)
+
 P6's all-allocation handoff now carries original artifact references independently
 of process ratings. P7 now checks ordinary source bytes and known case-exposure
 conflicts, and distinguishes unverified evidence from native Protocol results.

@@ -315,10 +315,14 @@ the sole execution checklist):
   reviews. Revised CVRP establishes an autonomous checked measurement in the
   paired study. The original E2 requires a new same-batch demonstration.
   [Role postrun](docs/experiments/v0.5/v05-p5-investigation-role-postrun-20261202.md)
-- [ ] E2 empirical capability acceptance. Exercise the revised investigation
-  role in a prospective eight-slot batch under the original evidence contract.
-  Retain two authentic material import chains and scope the Warehouse open
-  question to actual full-solver behavior. Apply the original dual-review rule.
+- [x] Freeze, preflight and start one prospective eight-slot batch with the
+  revised investigation role and the original limits and rubric. Keep two
+  authentic material import chains and scope the Warehouse open question to
+  actual full-solver behavior.
+  [E2 role preregistration](docs/experiments/v0.5/v05-p5-e2-role-completion-preregistration-20261203.md)
+- [ ] E2 empirical capability acceptance. Close all eight dispositions and
+  independently verify both open investigations, the qualifying causal O chain
+  and conditional M reuse with the original diagnostic and dual-review criteria.
   [P5 completion design](design/v0.5/v0.5-p5-e2-completion.md)
 - [x] Start the authorized frozen public P6 pilot after P5 process exit. Retain
   native launch and first successful generation evidence.
