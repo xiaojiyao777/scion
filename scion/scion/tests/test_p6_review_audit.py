@@ -281,3 +281,98 @@ def test_pilot_api_requires_matching_originals_for_current_judgments(review_arch
         row["reason"] = "different assessment summary with the same references"
     with pytest.raises(ValueError, match="assessment differs from the analysis review row"):
         p6.pilot(study, assignment, results, archive=archive)
+
+
+def enable_semantic_reconciliation(review_archives):
+    study, _, results, manifest, assessment, evidence, original = review_archives
+    study["require_semantic_reconciliation"] = True
+    archive = {"manifest": manifest, "assessment_root": assessment, "evidence_root": evidence,
+               "original_root": original}
+    record = {
+        "run_ref": results["reviews"][0]["run_ref"],
+        "assessment_refs": [review["assessment_ref"] for review in reversed(results["reviews"])],
+        "claim_ref": results["reviews"][0]["claim_ref"],
+        "judgment": "same",
+        "reason": "The two reviewers identify the same scoped conclusion and actual proposed action.",
+    }
+    return study, p6.assign(study), results, archive, record
+
+
+@pytest.mark.parametrize(("finding", "score", "reason"), [
+    (None, 0, "missing_semantic_reconciliation"),
+    ("different", 0, "semantic_reconciliation_different"),
+    ("unresolved", 0, "semantic_reconciliation_unresolved"),
+    ("same", 1, "jointly_supported"),
+])
+def test_prospective_semantic_reconciliation_is_used_by_all_reports(review_archives, finding, score, reason):
+    study, assignment, results, archive, record = enable_semantic_reconciliation(review_archives)
+    if finding == "different":
+        review = results["reviews"][1]
+        review["reason"] = "The same passage expresses a distinct later source-scope conclusion."
+        path = archive["assessment_root"] / review["assessment_ref"]
+        raw = json.loads(path.read_text())
+        save(path, {**raw, "reason": review["reason"]})
+        assert results["reviews"][0]["claim_ref"] == review["claim_ref"]
+    if finding is not None:
+        record["judgment"] = finding
+        results["semantic_reconciliations"] = [record]
+    assert assignment["require_semantic_reconciliation"] is True
+    audit = p6.audit_reviews(study, assignment, results, **archive)
+    assert audit["runs"][0]["both_archives_checked"]
+    pilot = p6.pilot(study, assignment, results, archive=archive)
+    formal = dict(study, phase="formal", repetitions=6)
+    analysis = p6.analyze(formal, p6.assign(formal), results, archive=archive)
+    for report in (audit, pilot, analysis):
+        first = report["runs"][0]
+        assert first["Y"] == score
+        assert first["Y_reason"] == reason
+        assert first["missing_for_sensitivity"] == (score == 0)
+        assert first["semantic_reconciliation"] == (record if finding is not None else None)
+        assert first["reviews"] == results["reviews"]
+
+
+@pytest.mark.parametrize(("change", "error"), [
+    ("duplicate", "duplicate semantic reconciliation"),
+    ("unknown_run", "unknown or duplicate semantic reconciliation"),
+    ("not_run", "started run with usable evidence"),
+    ("other_claim", "claim ref differs from the common claim"),
+    ("other_reviews", "assessment refs differ from the initial reviews"),
+])
+def test_semantic_reconciliation_requires_matching_bound_records(review_archives, change, error):
+    study, assignment, results, archive, record = enable_semantic_reconciliation(review_archives)
+    results["semantic_reconciliations"] = [record]
+    if change == "duplicate":
+        results["semantic_reconciliations"].append(dict(record))
+    elif change == "unknown_run":
+        record["run_ref"] = "not part of this study"
+    elif change == "not_run":
+        record["run_ref"] = results["dispositions"][-1]["run_ref"]
+    elif change == "other_claim":
+        record["claim_ref"] += "0"
+    else:
+        record["assessment_refs"][0] = "different-initial.json"
+    with pytest.raises(ValueError, match=error):
+        p6.audit_reviews(study, assignment, results, **archive)
+
+
+def test_semantic_agreement_cannot_replace_original_byte_verification(review_archives):
+    study, assignment, results, archive, record = enable_semantic_reconciliation(review_archives)
+    results["semantic_reconciliations"] = [record]
+    (archive["assessment_root"] / record["assessment_refs"][0]).unlink()
+    report = p6.pilot(study, assignment, results, archive=archive)
+    first = report["runs"][0]
+    assert first["Y"] == 0 and first["Y_reason"] == "review_archive_unverified"
+    assert first["missing_for_sensitivity"]
+    assert first["reviews"] == results["reviews"]
+
+
+def test_legacy_study_keeps_byte_match_decision_without_semantic_record(review_archives):
+    study, assignment, results, manifest, assessment, evidence, original = review_archives
+    archive = {"manifest": manifest, "assessment_root": assessment, "evidence_root": evidence,
+               "original_root": original}
+    assert "require_semantic_reconciliation" not in assignment
+    report = p6.pilot(study, assignment, results, archive=archive)
+    first = report["runs"][0]
+    assert first["Y"] == 1 and first["Y_reason"] == "jointly_supported"
+    assert "semantic_reconciliation" not in first
+    assert "Y" not in report["review_audit"]["runs"][0]

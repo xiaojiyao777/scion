@@ -6,6 +6,8 @@ a result bundle with dispositions, reviews and operator-recorded study issues.
 Review inputs carry already assessed binary judgments and pointers to independent
 originals. pilot and analyze verify those originals and their cited bytes before
 using the judgments. audit-reviews also exposes the archive checks on their own.
+Prospective studies may require an offline semantic comparison on a common
+byte-verified claim. Its record is additional to the unchanged initial reviews.
 Findings can cite their own run or their frozen public question; qualifying
 claims must come from their own run.
 Disposition records may include actual costs or null for unknown measurements.
@@ -51,6 +53,7 @@ DISPOSITIONS = {
 }
 REVIEW_FIELDS = ("run_ref", "reviewer_ref", "assessment_ref", "judgment", "claim_ref", "reason")
 REVIEW_DIMENSIONS = ("task_relevance", "evidence_scope", "next_action")
+SEMANTIC_RECONCILIATION = "require_semantic_reconciliation"
 PUBLIC_RUN_BUDGETS = {
     "started_subjects": "public_subject_runs",
     "started_analyses": "public_analysis_runs",
@@ -88,9 +91,14 @@ class _ReviewEvidenceIssue(ValueError):
 
 
 def _study(declaration):
+    semantic_field = (SEMANTIC_RECONCILIATION,) if (
+        type(declaration) is dict and SEMANTIC_RECONCILIATION in declaration
+    ) else ()
     fields(declaration, ("study_ref", "phase", "repetitions", "task_seed",
-                         "assignment_seed", "analysis_seed", "tasks"))
+                         "assignment_seed", "analysis_seed", "tasks", *semantic_field))
     nonempty(declaration["study_ref"])
+    require(type(declaration.get(SEMANTIC_RECONCILIATION, False)) is bool,
+            "require_semantic_reconciliation must be boolean")
     phase, repetitions = declaration["phase"], declaration["repetitions"]
     require(phase in ("pilot", "formal"), "unknown study phase")
     require(type(repetitions) is int and
@@ -183,7 +191,7 @@ def assign(declaration):
                         **dict.fromkeys(PUBLIC_RUN_BUDGETS.values(), public_run_cap),
                     },
                 })
-    return {
+    assignment = {
         "study_ref": declaration["study_ref"],
         "phase": declaration["phase"],
         "repetitions": declaration["repetitions"],
@@ -196,6 +204,9 @@ def assign(declaration):
         "blocks": blocks,
         "runs": runs,
     }
+    if SEMANTIC_RECONCILIATION in declaration:
+        assignment[SEMANTIC_RECONCILIATION] = declaration[SEMANTIC_RECONCILIATION]
+    return assignment
 
 
 def verify(declaration, assignment):
@@ -205,7 +216,7 @@ def verify(declaration, assignment):
     return expected
 
 
-def _score(disposition, reviews, archive_checked):
+def _score(disposition, reviews, archive_checked, *, require_semantic=False, reconciliation=None):
     if disposition is None:
         return 0, "missing_disposition", True
     if disposition["disposition"] == "not_run":
@@ -227,11 +238,50 @@ def _score(disposition, reviews, archive_checked):
         return 0, "reviewed_no_qualifying_conclusion", False
     if first["claim_ref"] != second["claim_ref"]:
         return 0, "different_supported_claims", True
+    if require_semantic:
+        if reconciliation is None:
+            return 0, "missing_semantic_reconciliation", True
+        judgment = reconciliation["judgment"]
+        if judgment != "same":
+            return 0, f"semantic_reconciliation_{judgment}", True
     return 1, "jointly_supported", False
 
 
+def _semantic_reconciliations(records, assigned_refs, dispositions, reviews):
+    reconciliations = {}
+    for record in records:
+        fields(record, ("run_ref", "assessment_refs", "claim_ref", "judgment", "reason"))
+        ref = record["run_ref"]
+        nonempty(ref)
+        require(ref in assigned_refs and ref not in reconciliations,
+                "unknown or duplicate semantic reconciliation run")
+        disposition = dispositions.get(ref)
+        require(disposition is not None and disposition["evidence_status"] == "usable",
+                "semantic reconciliation requires a started run with usable evidence")
+        for key in ("claim_ref", "reason"):
+            nonempty(record[key])
+        require(record["judgment"] in ("same", "different", "unresolved"), "unknown semantic judgment")
+        pair = reviews[ref]
+        require(len(pair) == 2 and all(review["judgment"] == "supported" for review in pair),
+                "semantic reconciliation requires two supporting initial reviews")
+        refs = record["assessment_refs"]
+        require(type(refs) is list and len(refs) == 2, "semantic reconciliation needs both assessment refs")
+        for item in refs:
+            nonempty(item)
+        require(set(refs) == {review["assessment_ref"] for review in pair},
+                "semantic reconciliation assessment refs differ from the initial reviews")
+        require(all(review["claim_ref"] == record["claim_ref"] for review in pair),
+                "semantic reconciliation claim ref differs from the common claim")
+        reconciliations[ref] = record
+    return reconciliations
+
+
 def _rows(assignment, results, checked_runs=frozenset(), *, synthetic=False):
-    fields(results, ("dispositions", "reviews", "study_issues"))
+    require_semantic = assignment.get(SEMANTIC_RECONCILIATION, False)
+    semantic_field = ("semantic_reconciliations",) if (
+        require_semantic and type(results) is dict and "semantic_reconciliations" in results
+    ) else ()
+    fields(results, ("dispositions", "reviews", "study_issues", *semantic_field))
     for data in results.values():
         require(type(data) is list, "result bundle values must be lists")
     for issue in results["study_issues"]:
@@ -258,15 +308,24 @@ def _rows(assignment, results, checked_runs=frozenset(), *, synthetic=False):
         require(dispositions.get(key, {}).get("disposition") != "not_run", "not_run cannot contain reviews")
         reviews[key].append(row)
 
+    reconciliations = _semantic_reconciliations(
+        results.get("semantic_reconciliations", []), run_refs, dispositions, reviews,
+    )
     rows = []
     for planned in assignment["runs"]:
         key = planned["run_ref"]
         actual = dispositions.get(key)
-        score, reason, missing = _score(actual, reviews[key], synthetic or key in checked_runs)
-        rows.append({
+        reconciliation = reconciliations.get(key)
+        archive_checked = key in checked_runs or (synthetic and not require_semantic)
+        score, reason, missing = _score(actual, reviews[key], archive_checked,
+                                        require_semantic=require_semantic, reconciliation=reconciliation)
+        row = {
             **planned, "actual": actual, "reviews": reviews[key],
             "Y": score, "Y_reason": reason, "missing_for_sensitivity": missing,
-        })
+        }
+        if require_semantic:
+            row["semantic_reconciliation"] = reconciliation
+        rows.append(row)
     return rows
 
 
@@ -400,6 +459,7 @@ def audit_reviews(declaration, assignment, results, manifest, assessment_root, e
                   *, preserve_unverified=False):
     """Verify archived judgments and byte references, leaving semantics and blinding to reviewers."""
     ledger = verify(declaration, assignment)
+    require_semantic = ledger.get(SEMANTIC_RECONCILIATION, False)
     rows = _rows(ledger, results)
     fields(manifest, ("slots", "mapping"))
     slots = _blind_slots(manifest["slots"], {row["run_ref"] for row in rows})
@@ -463,14 +523,28 @@ def audit_reviews(declaration, assignment, results, manifest, assessment_root, e
                 except _ReviewEvidenceIssue as error:
                     assessments.append({"assessment_ref": path, "status": "unverified_citation",
                                         "reason": str(error)})
-        reviewed.append({
+        archives_checked = len(assessments) == 2 and all(a["status"] == "checked" for a in assessments)
+        result = {
             "run_ref": ref, "disposition": row["actual"]["disposition"] if row["actual"] else "unreported",
             "summaries": len(row["reviews"]), "assessments": assessments,
-            "both_archives_checked": len(assessments) == 2 and all(a["status"] == "checked" for a in assessments),
-        })
+            "both_archives_checked": archives_checked,
+        }
+        if require_semantic:
+            reconciliation = row["semantic_reconciliation"]
+            score, reason, missing = _score(row["actual"], row["reviews"], archives_checked,
+                                            require_semantic=True, reconciliation=reconciliation)
+            result.update(reviews=row["reviews"], semantic_reconciliation=reconciliation,
+                          Y=score, Y_reason=reason,
+                          missing_for_sensitivity=missing)
+        reviewed.append(result)
+    method = "original_byte_audit"
+    scope = "Archive and excerpt checks only; independence, blinding and scientific judgments require review"
+    if require_semantic:
+        method = "original_byte_audit_and_semantic_reconciliation"
+        scope = ("Archive and excerpt checks plus the supplied offline reconciliation. "
+                 "Independence, blinding and scientific judgments require review.")
     return {
-        "study_ref": ledger["study_ref"], "runs": reviewed, "method": "original_byte_audit",
-        "scope": "Archive and excerpt checks only; independence, blinding and scientific judgments require review",
+        "study_ref": ledger["study_ref"], "runs": reviewed, "method": method, "scope": scope,
     }
 
 
