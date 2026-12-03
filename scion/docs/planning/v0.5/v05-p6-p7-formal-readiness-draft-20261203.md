@@ -51,7 +51,7 @@ E2 已完成能力准入。P6 正式比较仍需解决试点评分的可判性�
 
 用实际 CLI 的 mock H 对 12 道正式草案题逐一核对 A/B/C，在 `dbd8998b` 和原试点的 `dd347498` 各执行 36 组首轮渲染。初次逐字节比较识别出现场计量差异。对齐首轮公开操作的墙钟、CPU 和已存字节三项数值后，两版本在每个同题同臂的上下文、系统提示、用户提示和工具 schema 上一致。三臂的公共上下文相同，材料延续仅在 C 初始化。验证和 frozen 实例路径及评审引用未进入首轮投影。使用零生成、零求解和零正式阶段，以上只核验客户端行为。 [36 组配置和 72 次首轮核验](/home/clawd/research/scion-experiments/v05-p6-formal-preflight-20261203/preflight.json) · [离线脚本](/home/clawd/research/scion-experiments/v05-p6-formal-preflight-20261203/preflight.py)
 
-同模型试点草案沿用原六道公开题、共同 `formal_target`、两档单槽资源和原正式 Protocol。新种子独立抽取四层各两个配组并排列三臂，共 24 个独立槽。预算上限为 2,880 次生成、30 小时、96 个正式阶段、20 GiB 累计公开材料及零次独立确认。集成演练冻结在 `4efb299c`，包含新的语义对账和私有源码工作目录记录，抽样和顺序与初版草案一致。24 条实际 CLI 均通过只到首轮 H 的离线预检，核对了八个配组的共有投影、正式数据排除和完整源码。串行载体另通过 9 项测试，覆盖总时限、账目保留、外置 case 的源码留存、共享故障和草案启动前停止。24 槽均为未启动。 [集成演练计划](/home/clawd/research/scion-experiments/v05-p6-public-pilot-sol62-rehearsal-20261203/run-plan.json) · [离线验收](/home/clawd/research/scion-experiments/v05-p6-public-pilot-sol62-rehearsal-20261203/operator/rehearsal-validation.json)
+同模型试点沿用原六道公开题、共同 `formal_target`、两档单槽资源和原正式 Protocol。新种子独立抽取四层各两个配组并排列三臂，共 24 个独立槽。集成演练冻结在 `4efb299c`，包含新的语义对账和私有源码工作目录记录，抽样和顺序与初版草案一致。24 条实际 CLI 均通过只到首轮 H 的离线预检，核对了八个配组的共有投影、正式数据排除和完整源码。串行载体另通过 9 项测试，覆盖总时限、账目保留、外置 case 的源码留存、共享故障和草案启动前停止。实际批次于北京时间 12 月 3 日 21:29:44 启动。 [离线验收](/home/clawd/research/scion-experiments/v05-p6-public-pilot-sol62-rehearsal-20261203/operator/rehearsal-validation.json) · [实际试点](../../experiments/v0.5/v05-p6-public-pilot-sol62-20261203.md)
 
 旧试点 15 槽的两份支持评级指向同一份 H 响应，4 槽引用区间重叠，11 槽不重叠。抽查 `0005/B` 的两个引文，分别为同一 2-opt 假设中的预测与依据。另一个未知槽 `0001/A` 的两评对证据充分性给出不同评级。新试点先固定普通字节定位，双评独立选取最早合格的实际结论、范围和下一行动。采用 `require_semantic_reconciliation` 后，同一原件区间还要核对为同一条判断。缺对账、不同判断或无法核对时在主分析计 0，敏感性保持未知。当前分析工具通过 80 项相关测试，6.1 Sol 旧试点的双评和样本分析均逐字节复算一致。 [旧试点双评对账](../../experiments/v0.5/v05-p6-public-pilot-postrun-20261202.md#双盲评和原件核对) · [6.2 双评定位说明](/home/clawd/research/scion-experiments/v05-p6-public-pilot-sol62-rehearsal-20261203/private/claim-anchor-guide.md) · [前瞻对账设计](../../../design/v0.5/v0.5-p6-mechanism-effect-design.md#3-主终点与证据规则)
 
@@ -61,4 +61,14 @@ E2 已完成能力准入。P6 正式比较仍需解决试点评分的可判性�
 
 P7 评测侧已复查两问题各 12 个冻结 case 和 12 个保留 case，覆盖新的 E2 已知曝光、草案题和原冻结证据。两侧固定漏斗的原生 `--check` 通过，在支持的路径、字节和归一化检查中均无冲突及引用缺口。Warehouse 的两种公开订单排列核对为同一个数学 case。正式 P6 的实际任务、访问范围、运行曝光和真实候选仍分别在冻结及执行后核对。 [P7 评测侧汇总](/home/clawd/research/scion-experiments/v05-p6-p7-formal-readiness-refresh-20261203/private/p7-preflight/aggregate-panel-preflight.json)
 
+评测侧补查了 6.2 Sol 试点冻结源码与输入。24 槽来自六道可用公开题，其中五道实际抽中。与两套独立面板对照了两棵起始树内的 509 个普通文件和 129 个计划 case 引用，在受支持的同路径、原字节和归一化检查中均无冲突及引用缺口。试点的说明型曝光文件继续随其原样保存。正式分配交接逐槽使用实际逐 case 列表，并在结算后另补实测、可用及披露项。 [6.2 评测侧预绑定](/home/clawd/research/scion-experiments/v05-p6-p7-formal-readiness-refresh-20261203/private/p7-preflight/pilot62-prebinding/aggregate-pilot62-prebind.json)
+
 旧试点三个 Warehouse 晋升链中的候选树均能用原件核对。CVRP 有正式 case 从外置数据根解析，旧指标无法从 case 路径反查两侧实际求解目录。新原始阶段指标仅在评测侧记录两侧实际工作目录，P7 校验工作区、基线版本、同一链中候选的复用及完整源码。原树或已绑定的原生副本不可得时保留提名缺证。150 项双问题离线回归、P7 审计和 Protocol 检查通过，其中两问题的真实 CLI 外层使用脚本化 provider 走正式工程路径。 [P7 源码核对](../../../design/v0.5/v0.5-p7-independent-confirmation-design.md#5-阶段交付与离线验收)
+
+## 正式 P6 与 P7 的启动依赖
+
+同模型试点启动后，用原分配和交接入口对九种样本量做了离线演练。两个主对比的无符号不一致最大总数在 0–8 时，依原半宽规则对应每层 19–35 个配组。用 12 道草案题和临时种子合计检查 2,916 条分配与未运行交接记录。每个规模均能按原规则在两问题首个开放配组分别锁定 A/B/C，形成六个 P7 预留位。核对了组内同起点、正式 Protocol、split、seed 和四阶段额度。实际抽样须在试点双评和预计资源核对后登记。 [复算结果](/home/clawd/research/scion-experiments/v05-p6-formal-sizing-20261203/sizing-and-preallocation.json) · [复算脚本](/home/clawd/research/scion-experiments/v05-p6-formal-sizing-20261203/check-sizing.py)
+
+原规则对应 228–420 槽、27,360–50,400 次生成、285–525 串行小时和累计 190–350 GiB 的公开材料额度。本机持久空间在试点启动前为 53.44 GiB。`/tmp`、`/mnt` 等本地路径共用该卷。正式 P6 冻结时将样本、账户调用额度和实际可留存位置一并核对，计入原始 trace、完整工作区、私有副本、双评包和临时空间。试点每槽产物用于估算排程，完整保存能力按实际冻结资源确定。 [样本及资源上限规则](../../../design/v0.5/v0.5-p6-mechanism-effect-design.md#4-预算公开-pilot-与主样本数)
+
+正式 P6 全部行结算后，评测侧按实际曝光与原生晋升链核对预留行。保留原 stage metrics、已评价候选的规范工作区或可核验的原生副本，以及同槽完整起点。合格行在独立面板上先逐候选通过 `--check`，然后执行固定漏斗并保留全部处置。六个预留位置各自结算，既定 P7 上限为 1,620 个求解子进程、9.6 小时及零生成调用。 [P7 面板和预算](../../experiments/v0.5/v05-p7-private-confirmation-freeze-20261201.md)

@@ -40,9 +40,10 @@ its actual candidates. [E2 postrun](../experiments/v0.5/v05-p5-e2-role-completio
 
 Upcoming experiments are configured for `gpt-6.2-sol/high`. The existing
 proxy catalogue lists that model. The December 2 pilot used `gpt-6.1-sol/high`
-and remains separately scored. The new same-model pilot is prepared offline
-with a proposed 24 slots, 2,880 dispatches and 30 serial hours. Its real-run
-budget is pending. [P6 model and readiness checks](../planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md#62-sol-的运行准备)
+and remains separately scored. The authorized same-model 24-slot pilot started
+on December 3 at 21:29:44 Beijing and returned its first real H. The batch
+caps 2,880 dispatches, 30 serial hours and 96 formal stages. The carrier and
+terminal review-packet observer run independently of the chat. [6.2 pilot execution](../experiments/v0.5/v05-p6-public-pilot-sol62-20261203.md)
 
 The preceding November 15 request explicitly authorizes the fixed P5b real-provider
 matrix. P5b is terminal. Its two reviews cover all eight slots, with two

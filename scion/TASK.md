@@ -347,9 +347,14 @@ the sole execution checklist):
 - [x] Rehearse the complete 6.2 Sol pilot configuration, run carrier, blinded
   review packet and semantic reconciliation on the updated runtime and tools.
   [Integrated offline rehearsal](/home/clawd/research/scion-experiments/v05-p6-public-pilot-sol62-rehearsal-20261203/operator/rehearsal-validation.json)
-- [ ] Execute and independently review the 24-slot same-model 6.2 Sol pilot.
-  The new pilot budget is pending. Keep the 6.1 Sol pilot separate and use
-  the new unsigned contrast counts to plan the 6.2 Sol matrix.
+- [x] Launch the authorized 24-slot same-model 6.2 Sol pilot and verify
+  its first real H. [6.2 pilot execution](docs/experiments/v0.5/v05-p6-public-pilot-sol62-20261203.md)
+- [ ] Settle all 24 same-model pilot rows and independently review them.
+  Preserve the 6.1 Sol pilot separately. Use the new unsigned contrast counts
+  and resource evidence to plan the 6.2 Sol formal matrix.
+- [x] Recompute the original formal P6 sizing range and exercise all nine
+  native allocation and P7 handoff shapes with 12 draft tasks and provisional
+  seeds. [Sizing and preallocation exercise](/home/clawd/research/scion-experiments/v05-p6-formal-sizing-20261203/sizing-and-preallocation.json)
 - [ ] Freeze and execute formal P6. Confirm the formal sample, resources,
   tasks and per-row configuration, then settle all rows and the P7 handoff.
   [P6 design](design/v0.5/v0.5-p6-mechanism-effect-design.md)
