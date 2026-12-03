@@ -157,7 +157,8 @@ the sole execution checklist):
   projections, explicit immutable H handoff after Contract, C draft preflight/config
   binding and typed outer failures. Both problem packages pass scripted-provider
   real outer-chain tests, including H Contract rejection and unchanged falsifier
-  veto. O is engineering-integrated behind explicit opt-in; empirical E2–E4 remain open.
+  veto. O is engineering-integrated behind explicit opt-in. Empirical outcomes
+  are tracked below.
   Focused/full verification scope is recorded in current-state.
 - [x] P4: [design contract](design/v0.5/v0.5-p4-material-continuity.md) and V3 extension
   written before implementation. Independent O/M switches, H-only closed-session
@@ -181,10 +182,10 @@ the sole execution checklist):
   Warehouse open passed validation but failed frozen with unclear evidence.
   The [process/results report](docs/experiments/v0.5/v05-p5b-process-study-postrun-20261115.md)
   retains failures, costs, original byte citations and one non-blinded review per slot.
-- [ ] P5b/E2 capability acceptance: this batch does not satisfy E2. No observe
+- [x] Settle the P5b capability assessment. This batch did not satisfy E2. No observe
   calls and no cross-attempt material reads occurred. Legacy formal-history use
   supports a bounded revision trajectory in the original assessment. Both initial
-  reviews are preserved with two disagreements. New O/M witnesses remain open.
+  reviews are preserved with two disagreements.
 - [x] P5c design: specify automatic C test-material readback, exact safe feedback,
   draft versus actual test-source capture, phase/import permissions, persistence
   failures, resource accounting and Q01–Q15. Keep the current falsifier veto;
@@ -320,10 +321,12 @@ the sole execution checklist):
   authentic material import chains and scope the Warehouse open question to
   actual full-solver behavior.
   [E2 role preregistration](docs/experiments/v0.5/v05-p5-e2-role-completion-preregistration-20261203.md)
-- [ ] E2 empirical capability acceptance. Close all eight dispositions and
-  independently verify both open investigations, the qualifying causal O chain
-  and conditional M reuse with the original diagnostic and dual-review criteria.
-  [P5 completion design](design/v0.5/v0.5-p5-e2-completion.md)
+- [x] E2 empirical capability acceptance. On December 3 both reviews support
+  six diagnostics, both full-solver open investigations, the same causal O chain
+  in Warehouse and three conditional M reuses in the same eight-slot batch.
+  Six slots actively concluded with formal choice available. Keep the CVRP
+  revision disagreement and native no-candidate dispositions.
+  [P5 E2 postrun](docs/experiments/v0.5/v05-p5-e2-role-completion-postrun-20261203.md)
 - [x] Start the authorized frozen public P6 pilot after P5 process exit. Retain
   native launch and first successful generation evidence.
   [P6 handoff](docs/experiments/v0.5/v05-p6-public-pilot-freeze-20261122.md#12-月-1-日运行交接)
@@ -333,8 +336,13 @@ the sole execution checklist):
 - [x] Check the 12-task formal P6 draft, refresh prior case exposure and
   rehearse allocation costs and the P7 handoff without provider or solver runs.
   [Formal readiness draft](docs/planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md)
-- [ ] Freeze formal P6 after original E2 acceptance. Use the pilot's recorded
-  uncertainty and resource feasibility when planning the formal matrix.
+- [x] Add actual E2 public case and delivery evidence to the P6/P7 exposure
+  inventory, preserving the pre-run draft. Check the draft questions and
+  embedded examples against the updated ledger.
+  [Post-E2 exposure refresh](docs/planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md#e2-结束后的曝光更新)
+- [ ] Freeze and execute formal P6. E2 is accepted; the pilot gives only an
+  upper-bound plan. Confirm the formal sample, available resources, task and
+  per-row configuration, then settle the formal study and P7 handoff.
   [P6 design](design/v0.5/v0.5-p6-mechanism-effect-design.md)
 - [x] Freeze P7's independent synthetic populations, disjoint panels and
   confirmation allocation rule. Check each problem's native fixed-funnel CLI.
@@ -356,7 +364,8 @@ with one provider failure and seven unstarted slots, including both 01→03 impo
 and both open questions. There is no autonomous O, M, revision or conclusion
 trajectory to score positively. The separately commissioned follow-up used the verified local proxy credential
 and settled all eight slots. Its independent reviews support conditional material
-reuse and two bounded investigations. The full E2 capability criterion stays open. [P5d postrun](docs/experiments/v0.5/v05-p5d-e2-postrun-20261121.md)
+reuse and two bounded investigations. That batch fell short of E2. The December 3
+batch satisfies the original contract on its own evidence. [P5d postrun](docs/experiments/v0.5/v05-p5d-e2-postrun-20261121.md) · [E2 acceptance](docs/experiments/v0.5/v05-p5-e2-role-completion-postrun-20261203.md)
 
 Scientific CVRP retained superiority remains open, and the P5 external confirmation
 allowance is zero.

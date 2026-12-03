@@ -1,6 +1,6 @@
 # P6 正式研究与 P7 的离线准备
 
-2026-12-03。当前草案完成正式题池的静态检查、已知曝光补录、资源上界复算和提名交接演练。P5 最新八槽的 E2 双评仍待完成。正式 P6 的题池、样本量、模型、运行量和逐行启动计划待独立冻结。离线核对使用零次 provider 调用和零次 solver。 [P5 E2 八槽预注册](../../experiments/v0.5/v05-p5-e2-role-completion-preregistration-20261203.md) · [本次机器可读结果](/home/clawd/research/scion-experiments/v05-p6-p7-formal-readiness-draft-20261203/private/readiness.json)
+2026-12-03。本草案记录正式题池的静态检查、已知曝光补录、资源上界复算和提名交接演练。P5 最新八槽已满足 E2，终态曝光复查附在文末。正式 P6 的题池、样本量、模型、运行量和逐行启动计划待独立冻结。离线核对使用零次 provider 调用和零次 solver。 [P5 E2 八槽结果](../../experiments/v0.5/v05-p5-e2-role-completion-postrun-20261203.md) · [启动前离线结果](/home/clawd/research/scion-experiments/v05-p6-p7-formal-readiness-draft-20261203/private/readiness.json)
 
 ## 题池与曝光证据
 
@@ -36,3 +36,11 @@ pilot 两个主对比均为 2/8 可判、6/8 未知；两个开放层各有 2/2 
 4. 每问题在原分配顺序首个正式开放配组预留 A/B/C，共最多六行。比较器始终是受选槽本身的完整起点。预留行未启动或无候选，保留处置并用原行结算额度。其他合格候选记 `not_allocated`。离线演练验证 372 条 `not_run` 交接均保留计划曝光而没有真实曝光，并验证六个预留位置。P7 独立确认预算仍为 1,620 个求解子进程、34,560 秒外墙钟以及零生成调用。实际启动前按候选、比较器与评测侧配置执行原生 `--check`。 [P7 预分配与预算](../../experiments/v0.5/v05-p7-private-confirmation-freeze-20261201.md)
 
 V3 的数据权限、完整源码与科学决策仍由正常执行路径约束。本草案的分配演练、曝光核对和评审属于运行外的评测工作。正式候选的可行性与晋升以原有 Contract、Verification、Protocol 和 Decision 原件为准。 [V3 §4、§8](../../../design/scion-architecture-v3.md) · [Direct runtime addendum](../../../design/scion-architecture-v3-v0.4-direct-runtime-addendum.md) · [离线复算脚本](/home/clawd/research/scion-experiments/v05-p6-p7-formal-readiness-draft-20261203/prepare-readiness.py)
+
+## E2 结束后的曝光更新
+
+补入八槽实际可用、执行和已回读披露的 case，合并后有 916 条来源记录、668 个普通文件路径、145 种原始字节和 127 个归一化 case 键。CVRP 新生成的 40 客户实例实际启动 12 次。Warehouse 开放题中，A/B/C/D 与 A/C/B/D 原始字节不同，但合并到同一个订单集合 case 键，实际分别启动两次和一次，顺序仍保留在各次实验的原件中。另归档 162 项在实际 H 投影中出现的公开原生产物，其中 30 项存在逐字节核对的正文回读，未解析出完整独立 case。 [刷新摘要](/home/clawd/research/scion-experiments/v05-p6-p7-formal-readiness-refresh-20261203/private/exposure-refresh.json) · [刷新台账](/home/clawd/research/scion-experiments/v05-p6-p7-formal-readiness-refresh-20261203/private/prior-exposure-refreshed.json) · [产物正文投影与回读](/home/clawd/research/scion-experiments/v05-p6-p7-formal-readiness-refresh-20261203/private/public-output-delivery-inventory.json)
+
+12 道草案题和其中八个内嵌 case 均未发现字面或受支持归一化形式的冲突。P7 原有 reader 对该台账报告零引用缺口。动态构造、自由文本的部分 case、语义等价重命名，以及实际正式配置的数据闭包由评测侧在冻结前核对。这一轮仍未读取 P7 私有面板。三份刷新产物通过逐字节复算，先前的台账和试点样本计划保留。 [刷新复算入口](/home/clawd/research/scion-experiments/v05-p6-p7-formal-readiness-refresh-20261203/refresh-exposure.py)
+
+E2 已完成能力准入。P6 正式比较仍需解决试点评分的可判性和资源冻结。15 槽的两份正向初评使用不同原件字节区间，按 pilot 冻结规则保留未知。试点仅有一次公开 analysis，两个开放层的配组仍全部未知。资源表给出原问题及原精度下的保守规划规模，正式启动还需评定同题池、共同生命周期、磁盘峰值、留存和调用量。若需要在较小资源下检验不同的比较或精度，依现有设计单独前瞻定义研究问题和声明范围。 [试点初评差异和样本账](../../experiments/v0.5/v05-p6-public-pilot-postrun-20261202.md#双盲评和原件核对) · [正式启动条件](../../../design/v0.5/v0.5-p6-mechanism-effect-design.md#8-设计退出实施与启动证据)

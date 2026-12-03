@@ -1,5 +1,6 @@
 # v0.5 研究实验
 
+- [P5 E2 调查职责八槽运行结果](v05-p5-e2-role-completion-postrun-20261203.md)记录八槽原件、独立双评及原 E2 能力验收。
 - [P5 E2 调查职责八槽验证预注册](v05-p5-e2-role-completion-preregistration-20261203.md)记录新任务范围、原八槽验收和实际启动。
 - [P6 公开试点运行结果](v05-p6-public-pilot-postrun-20261202.md)记录 24 槽原生终态、物理用量、独立双评与正式预算规划上界。
 - [P5 调查职责配对试验结果](v05-p5-investigation-role-postrun-20261202.md)记录四槽完整处置、CVRP 的共同实测见证和 Warehouse 的开放证据缺口。

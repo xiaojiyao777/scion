@@ -34,6 +34,10 @@ observation from cross-attempt material continuity. V3 now adopts the explicit
 public-research extension. P1/P2 provide execution; P3 now integrates O into the
 existing H/C sessions behind explicit opt-in. P4 adds M material continuity;
 P5a adds diagnostic tasks, bounded study design and offline assessment tooling.
+P5/E2 passed the original process-capability contract in the December 3
+eight-slot batch. Formal P6/E3 remains at resource and sample freeze. P7/E4 awaits
+its actual candidates. [E2 postrun](../experiments/v0.5/v05-p5-e2-role-completion-postrun-20261203.md)
+
 The preceding November 15 request explicitly authorizes the fixed P5b real-provider
 matrix. P5b is terminal. Its two reviews cover all eight slots, with two
 dimensional disagreements and no new O/M witness. E3/E4 were not run.
@@ -62,7 +66,7 @@ AI reviews confirm six correct diagnostics, two autonomous analysis runs and
 two fresh-import conditional-reuse witnesses. They confirm no full O-based
 revision chain. The open investigations lack agreement on a complete answer
 to each original research question. Both accepted active conclusions were in
-zero-formal slots. **E2 remains unestablished.** Warehouse promoted an actual
+zero-formal slots. This batch fell short of E2. Warehouse promoted an actual
 v2 in the declared internal Protocol with independent confirmation still pending.
 [Follow-up postrun](../experiments/v0.5/v05-p5d-e2-followup-postrun-20261121.md)
 
@@ -74,8 +78,8 @@ The combined suite has 134 passing tests. The actual CLI with scripted H
 verified two-problem arm visibility and same-campaign H readback. The
 fixed driver accepted both problems' exposed engineering fixtures in
 `--check` and rejected the Warehouse validation expansion fixture.
-Actual P6 task/cost/pilot design values still need freezing. P7 independent
-population and candidates still need actual evidence. [Design index](../../design/v0.5/README.md)
+At this engineering checkpoint, the public P6 pilot and P7 independent
+population freeze were still pending. [Design index](../../design/v0.5/README.md)
 
 The November 22 P5 open-question diagnosis completed all four real-provider
 slots under the frozen zero/four formal-stage comparison. It used 173 of 384
@@ -89,7 +93,7 @@ completed the public subject and checker when both limits left capacity.
 Two independent reviews checked the same four slots. The paired audit checked
 494 citations against the originals. Neither reviewer found a complete public
 measurement, explanation revision and changed next action in any slot.
-**E2 remains unestablished.** [Plan](../../design/v0.5/v0.5-p5-e2-open-diagnosis.md) · [Four-slot postrun and reviews](../experiments/v0.5/v05-p5-e2-open-diagnosis-postrun-20261122.md)
+This batch fell short of E2. [Plan](../../design/v0.5/v0.5-p5-e2-open-diagnosis.md) · [Four-slot postrun and reviews](../experiments/v0.5/v05-p5-e2-open-diagnosis-postrun-20261122.md)
 
 The preceding commits through `87414f0d` are on `origin/codex/v0.5-dev`.
 Astra reviewed the rejected request and runtime. The subsequent observation
@@ -117,7 +121,8 @@ its final successful turn. The two independent reviewers agree that the
 measured result supported the prior explanation. Neither found a revision
 or a consequent changed action. The final conclusion note was saved and the
 typed stop was provider-call exhaustion. No formal stages ran.
-**E2 remains unestablished.** [Observation contract](../../design/v0.5/v0.5-p5-e2-observation-reservation.md) · [December 1 postrun and dual review](../experiments/v0.5/v05-p5-e2-observation-recovery-postrun-20261201.md)
+This slot established a checked readback. The causal E2 chain still lacked
+evidence at this checkpoint. [Observation contract](../../design/v0.5/v0.5-p5-e2-observation-reservation.md) · [December 1 postrun and dual review](../experiments/v0.5/v05-p5-e2-observation-recovery-postrun-20261201.md)
 
 The December 1 continuation batch completed all eight real-provider slots with
 524 dispatches, seven formal stages, and no new champion. Both AI reviewers
@@ -125,7 +130,7 @@ supported all six diagnostics and three conditional material reuses. Neither
 open slot invoked public observation; 236 of their 308 dispatches read or
 searched source. The reviewers found no measured explanation revision and
 changed next action. Both active conclusions occurred with a zero formal cap.
-The original E2 contract is still unmet. [Continuation preregistration](../experiments/v0.5/v05-p5-e2-research-continuation-20261201.md) · [Continuation postrun and reviews](../experiments/v0.5/v05-p5-e2-research-continuation-postrun-20261201.md)
+The continuation batch fell short of E2. [Continuation preregistration](../experiments/v0.5/v05-p5-e2-research-continuation-20261201.md) · [Continuation postrun and reviews](../experiments/v0.5/v05-p5-e2-research-continuation-postrun-20261201.md)
 
 The investigation role wording is implemented at `b110b6b5`. Eight paired
 bound H fixtures match byte for byte after restoring the two prompt leads.
@@ -147,7 +152,8 @@ on revised CVRP. Warehouse's analysis supported the existence of feasible
 layouts with different costs. Its full solver readback did not test that contrast.
 CVRP narrowed the scope of its explanation. Its medium-input and two-seed
 follow-up was already planned, and output exhaustion drove the tiny-budget
-substitution. The original causal revision and same-batch E2 remain open.
+substitution. This paired study supplied a checked measurement witness for the
+next same-batch E2 verification.
 [Role preregistration and recovery](../experiments/v0.5/v05-p5-investigation-role-preregistration-20261201.md) · [Role results and dual review](../experiments/v0.5/v05-p5-investigation-role-postrun-20261202.md)
 
 The December 3 eight-slot E2 role completion batch started at 08:05:39 Beijing
@@ -157,6 +163,16 @@ restricts the comparison to actual full-solver returns. A scripted native CLI
 preflight verified all eight projections, two fresh imports and two solver/independent
 checker readbacks. Four Verification pytest subprocess checks passed without
 generating caches under the frozen file roots. [E2 role preregistration](../experiments/v0.5/v05-p5-e2-role-completion-preregistration-20261203.md)
+
+The batch finished at 08:25:15 Beijing. All eight slots actively concluded;
+all had no candidate and zero formal stages. The 243 dispatches include three
+local provider errors followed by fresh H attempts. Both reviewers supported
+the same Warehouse chain from two equal-cost checked observations to a revised
+explanation and a new permutation test. Both open investigations, all six
+diagnostics and three cross-attempt conditional reuses passed review. Six slots
+concluded with formal choice available. Reviewers disagreed on CVRP's causal
+revision and agreed on its measured result and scope. **Original E2 supported.**
+[E2 run and independent sources](../experiments/v0.5/v05-p5-e2-role-completion-postrun-20261203.md)
 
 P6's all-allocation handoff now carries original artifact references independently
 of process ratings. P7 now checks ordinary source bytes and known case-exposure
@@ -199,15 +215,18 @@ dispatches and 62 formal stages. The batch recorded 11 resource stops, 11
 slots recorded promotion. One public analysis ran, with zero subject and checker
 runs. Two independent reviews jointly supported eight slots. Six of eight
 blocks remain unknown for each contrast. The pilot's conservative planning
-upper bound is 31 repeats per layer. Formal P6 still requires original E2
-acceptance and its own confirmed design and budget.
+upper bound is 31 repeats per layer. E2 is now supported. The formal P6
+sample plan, trial configuration and available resources still need freezing.
 [Pilot freeze and handoff](../experiments/v0.5/v05-p6-public-pilot-freeze-20261122.md) · [Pilot postrun](../experiments/v0.5/v05-p6-public-pilot-postrun-20261202.md)
 
 The formal readiness draft covers 12 tasks across the four layers, updated
 known public case exposure and a provider-free handoff rehearsal. The pilot
 upper-bound design would assign 372 campaigns, with ceilings of 44,640 calls,
 465 serial hours and 310 GiB summed public material. Final sample planning and
-resource feasibility remain open. [Formal readiness draft](../planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md)
+resource feasibility remain open. The postrun exposure refresh includes the
+actual E2 cases and verified deliveries. It reports no literal or supported
+normalization collision with the 12 draft tasks and eight embedded examples.
+[Formal readiness draft and exposure refresh](../planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md)
 
 The historical P7 inventory yielded zero verified eligible independent legacy
 cases. The evaluator has since frozen new synthetic panels for CVRP and
@@ -496,7 +515,8 @@ Eight-row configuration/data/source audit and 60 original-byte citations passed 
 checks. Formal data resolves through frozen data roots or byte-equal workspace/retained
 copies; generated cache files are disclosed. There is one non-blinded review per slot,
 not two independent reviews. P5b changed no production code and did not rerun the P4
-suite. E2 is not met; E3/E4 and CVRP retained gains remain unconfirmed.
+suite. P5b did not meet E2 at this checkpoint. E3/E4 and CVRP retained gains
+are still unconfirmed.
 P5c A now integrates `observation/development_materials.py` with the existing C
 session. Before a test it saves exact UTF-8 script bytes, every requested draft
 file and ordinary request metadata; after the original bounded feedback and veto/
@@ -650,7 +670,8 @@ establish its cause. All 18 touched Python files parse, all 160 local links in t
 11 updated documents resolve, and `git diff --check` passes.
 
 P5b second-review details and the two disagreements are preserved in the P5b
-postrun supplement. E2, E3/E4 and the CVRP scientific objective stay open. This step followed Code Repair Or Feature Work, full V3/addendum and the
+postrun supplement. At that checkpoint E2, E3/E4 and the CVRP scientific objective
+were open. This step followed Code Repair Or Feature Work, full V3/addendum and the
 P5c contract before edits. No raw historical experiment roots, live provider calls
 or new scientific campaigns were added. Existing P0–P5 changes remain intact;
 publication of the completed implementation and P5d record followed in the
