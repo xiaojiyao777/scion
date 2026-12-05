@@ -35,8 +35,9 @@ public-research extension. P1/P2 provide execution; P3 now integrates O into the
 existing H/C sessions behind explicit opt-in. P4 adds M material continuity;
 P5a adds diagnostic tasks, bounded study design and offline assessment tooling.
 P5/E2 passed the original process-capability contract in the December 3
-eight-slot batch. Formal P6/E3 remains at resource and sample freeze. P7/E4 awaits
-its actual candidates. [E2 postrun](../experiments/v0.5/v05-p5-e2-role-completion-postrun-20261203.md)
+eight-slot batch. The formal P6/E3 sample and scientific inputs are frozen offline.
+Deployment awaits storage and final preflight. P7/E4 awaits actual formal
+candidates. [E2 postrun](../experiments/v0.5/v05-p5-e2-role-completion-postrun-20261203.md)
 
 Upcoming experiments are configured for `gpt-6.2-sol/high`. The existing
 proxy catalogue lists that model. The December 2 pilot used `gpt-6.1-sol/high`
@@ -45,9 +46,12 @@ from December 3 at 21:29:44 to December 4 at 05:31:45 Beijing. It used 960
 dispatches and recorded 79 formal stages, eight Warehouse pilot promotions and
 one CVRP stop for shared pair timeouts at frozen. Independent review and 277
 original-byte checks support the same claim in 19 slots. Five retain different
-cited ranges. The conservative sizing is 25 blocks per stratum, or 300 slots
-and 36,000 calls. Formal launch still requires a resolved design and storage
-budget. [6.2 pilot execution and review](../experiments/v0.5/v05-p6-public-pilot-sol62-20261203.md)
+cited ranges. The prospective formal allocation fixes 12 tasks, 25 blocks per
+stratum, 300 fresh slots, a 36,000-dispatch cap, 375 hours and 1,200 formal stages.
+The solver host has about 57 GiB usable after cleanup. Cumulative public material
+alone can consume 250 GiB. Private originals, review archives, scratch and P7
+outputs need separate capacity. All 300 P6 slots and six P7 opportunities remain
+unstarted. [Formal freeze and retention](../planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md#正式分配与留存预检)
 
 The preceding November 15 request explicitly authorizes the fixed P5b real-provider
 matrix. P5b is terminal. Its two reviews cover all eight slots, with two

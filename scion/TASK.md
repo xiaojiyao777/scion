@@ -359,9 +359,14 @@ the sole execution checklist):
 - [x] Recompute the original formal P6 sizing range and exercise all nine
   native allocation and P7 handoff shapes with 12 draft tasks and provisional
   seeds. [Sizing and preallocation exercise](/home/clawd/research/scion-experiments/v05-p6-formal-sizing-20261203/sizing-and-preallocation.json)
-- [ ] Freeze and execute formal P6. Confirm the formal sample, resources,
-  tasks and per-row configuration, then settle all rows and the P7 handoff.
-  [P6 design](design/v0.5/v0.5-p6-mechanism-effect-design.md)
+- [x] Freeze formal P6 scientific inputs at 25 blocks per stratum using the
+  original conservative sizing rule. Verify the ordered 300-row allocation,
+  retained unknowns, resource caps and six P7 preallocations without dispatch.
+  [Formal freeze and retention](docs/planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md#正式分配与留存预检)
+- [ ] Verify sufficient persistent storage, separate retention reserves, final
+  CLI projections, panel disjointness and the provider route on the actual
+  deployment. Execute formal P6, settle all 300 rows and archive its paired
+  analysis and P7 handoff. [P6 design](design/v0.5/v0.5-p6-mechanism-effect-design.md)
 - [x] Freeze P7's independent synthetic populations, disjoint panels and
   confirmation allocation rule. Check each problem's native fixed-funnel CLI.
   [Private panel freeze](docs/experiments/v0.5/v05-p7-private-confirmation-freeze-20261201.md)
