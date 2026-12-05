@@ -107,4 +107,6 @@ P7 评测侧已复查两问题各 12 个冻结 case 和 12 个保留 case，覆�
 
 初始磁盘可用空间下限为 18 GiB，其中 8 GiB 供主机和中止写盘，10 GiB 供盲评与 P7。已完成槽按实际待复制文件估算盲评占用，超过初始预留即上调下限。每组开始前另核对三槽完整公开额度与每槽 1 GiB 私有工作余量。组内下一槽和活跃期间继续核对，运行中每五秒检查一次。任何一槽按其原额度写出实际研究材料，已写原件保留绝对路径。达到下限即停止，保留当前槽和全部未运行记录。空余空间是保护条件，整批完成取决于实际产物量。存储停批按未完成正式研究报告，保留可用个案证据及原分母。 [正式串行载体](/home/clawd/research/scion-experiments/v05-p6-formal-freeze-20261205/operator/run-formal.py)
 
+00:29:35，北京时间。正式载体通过模型目录与无生成请求校验，首个 CVRP 开放配组满足 25 GiB 可用空间准入。按原次序启动 `block-0001/B`。最初现场检查在活跃槽确认七份 `gpt-6.2-sol` 成功 H 响应，终态及效果待结算。载体的磁盘拒绝、真实子进程信号收尾、原件复制错误及双评测试共 34 项通过。 [启动时钟](/home/clawd/research/scion-experiments/v05-p6-formal-sol62-20261206/operator/execution/batch-clock.json) · [首组存储准入](/home/clawd/research/scion-experiments/v05-p6-formal-sol62-20261206/operator/execution/01.storage.json)
+
 6.2 Sol 试点的评测侧账新增 158 条可用、执行和披露记录，其中三条披露经过正文逐字节核对。实际执行、披露的 case 共两个归一化键，均已在计划或历史曝光中登记。12 道正式题草案及其中八个样例仍无已知字面或受支持归一化冲突。P7 实际面板复审继续依据最终正式分配与实际曝光。 [实际曝光汇总](/home/clawd/research/scion-experiments/v05-p6-p7-formal-readiness-refresh-20261203/private/p7-preflight/pilot62-postrun/aggregate-pilot62-postrun-exposure.json)

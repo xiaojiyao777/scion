@@ -363,10 +363,13 @@ the sole execution checklist):
   original conservative sizing rule. Verify the ordered 300-row allocation,
   retained unknowns, resource caps and six P7 preallocations without dispatch.
   [Formal freeze and retention](docs/planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md#正式分配与留存预检)
-- [ ] Verify sufficient persistent storage, separate retention reserves, final
-  CLI projections, panel disjointness and the provider route on the actual
-  deployment. Execute formal P6, settle all 300 rows and archive its paired
-  analysis and P7 handoff. [P6 design](design/v0.5/v0.5-p6-mechanism-effect-design.md)
+- [x] Freeze guarded serial storage admission on the actual host. Recheck
+  CLI projections, panel disjointness and the provider route under the final
+  paths. Launch the 300-slot formal P6 allocation.
+  [Formal deployment](docs/planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md#当前主机的正式部署)
+- [ ] Settle the running formal P6 batch, archive all 300 row dispositions,
+  complete independent double review and paired analysis, then hand off to P7.
+  [P6 design](design/v0.5/v0.5-p6-mechanism-effect-design.md)
 - [x] Freeze P7's independent synthetic populations, disjoint panels and
   confirmation allocation rule. Check each problem's native fixed-funnel CLI.
   [Private panel freeze](docs/experiments/v0.5/v05-p7-private-confirmation-freeze-20261201.md)
