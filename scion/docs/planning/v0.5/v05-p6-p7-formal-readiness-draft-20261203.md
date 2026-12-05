@@ -97,6 +97,14 @@ P7 评测侧已复查两问题各 12 个冻结 case 和 12 个保留 case，覆�
 
 离线演练在普通目录重新装配了 300 条实际 CLI 参数。36 组题目与处理臂使用实际 renderer 和 mock H，核对共同问题上下文、公开开关及 held-out 和评审引用排除。串行载体演练了局部超时继续、共享鉴权故障停批与入口失败零槽启动。双评打包对 300 槽演练了盲号、原件字节引用、双份初评和语义复核。P7 评测侧核对所有计划曝光和 509 个起点文件。两问题的 48 个独立实例均无已记录的路径、字节或受支持归一化冲突，两个漏斗工程预检均返回 `PREPARED`。实际运行曝光与候选仍须在确认前核对。 [离线参数和 renderer 核对](/home/clawd/research/scion-experiments/v05-p6-formal-freeze-20261205/operator/offline-render-check.json) · [载体处置演练](/home/clawd/research/scion-experiments/v05-p6-formal-freeze-20261205/operator/offline-carrier-check.json) · [P7 计划曝光复核](/home/clawd/research/scion-experiments/v05-p6-formal-freeze-20261205/private/canonical-rehearsal-p7-exposure-check.json)
 
-目前 300 槽均为 `not_run`，零次生成和求解。P7 预留 CVRP `block-0001` 和 Warehouse `block-0003` 各三臂，比较器为同槽冻结的完整起点。实际确认仍以原生晋升链与最终曝光审计为输入，合计至多 1,620 个求解子进程、34,560 秒外墙钟、零生成。正式 P6 完成后先归档逐槽状态和独立双评，再用符合条件的正式源码进入 P7。最终验收在独立结果结算后进行。 [初始逐槽处置](/home/clawd/research/scion-experiments/v05-p6-formal-freeze-20261205/initial-dispositions.json) · [P7 预分配](/home/clawd/research/scion-experiments/v05-p6-formal-freeze-20261205/p7-preallocation.json)
+首份离线冻结包含 300 个 `not_run` 行，零次生成和求解。P7 预留 CVRP `block-0001` 和 Warehouse `block-0003` 各三臂，比较器为同槽冻结的完整起点。实际确认仍以原生晋升链与最终曝光审计为输入，合计至多 1,620 个求解子进程、34,560 秒外墙钟、零生成。正式 P6 完成后先归档逐槽状态和独立双评，再用符合条件的正式源码进入 P7。最终验收在独立结果结算后进行。 [初始逐槽处置](/home/clawd/research/scion-experiments/v05-p6-formal-freeze-20261205/initial-dispositions.json) · [P7 预分配](/home/clawd/research/scion-experiments/v05-p6-formal-freeze-20261205/p7-preallocation.json)
+
+## 当前主机的正式部署
+
+2026 年 12 月 6 日，北京时间。用户要求在当前磁盘可用情况下执行正式 P6。现盘冻结时约有 57 GiB 可用。同模型试点的 24 槽目录实占约 2.15 GiB。以四层三臂的试点均值按样本数扩大，完整归档约为 26.4 GiB。各层各臂采用其两个试点槽中较大值，外推约为 31.7 GiB。两项只用于判断现盘执行的可行性。 [原试点用量](../../experiments/v0.5/v05-p6-public-pilot-sol62-20261203.md#批次终态)
+
+本批在首个真实调用前为这台主机前瞻登记运行存储条件。原设计 §4 以 250 GiB 累计公开额度全额校验留存。本批执行端采用单 runner、原件就地保存、逐配组准入和批级低空间停止。题池、抽签、三臂、每槽资源、正式科学评价与准入、两项对比、盲评规则及 P7 槽位继续采用原冻结。36 组实际 CLI 首轮渲染和 300 槽的评测侧独立面板隔离已在正式路径通过。 [正式运行参数与存储冻结](/home/clawd/research/scion-experiments/v05-p6-formal-sol62-20261206/operator/deployment.json) · [正式路径 renderer 核对](/home/clawd/research/scion-experiments/v05-p6-formal-sol62-20261206/operator/check-render.json) · [评测侧隔离核对](/home/clawd/research/scion-experiments/v05-p6-formal-sol62-20261206/private/check-p7-planned-exposure.json)
+
+初始磁盘可用空间下限为 18 GiB，其中 8 GiB 供主机和中止写盘，10 GiB 供盲评与 P7。已完成槽按实际待复制文件估算盲评占用，超过初始预留即上调下限。每组开始前另核对三槽完整公开额度与每槽 1 GiB 私有工作余量。组内下一槽和活跃期间继续核对，运行中每五秒检查一次。任何一槽按其原额度写出实际研究材料，已写原件保留绝对路径。达到下限即停止，保留当前槽和全部未运行记录。空余空间是保护条件，整批完成取决于实际产物量。存储停批按未完成正式研究报告，保留可用个案证据及原分母。 [正式串行载体](/home/clawd/research/scion-experiments/v05-p6-formal-freeze-20261205/operator/run-formal.py)
 
 6.2 Sol 试点的评测侧账新增 158 条可用、执行和披露记录，其中三条披露经过正文逐字节核对。实际执行、披露的 case 共两个归一化键，均已在计划或历史曝光中登记。12 道正式题草案及其中八个样例仍无已知字面或受支持归一化冲突。P7 实际面板复审继续依据最终正式分配与实际曝光。 [实际曝光汇总](/home/clawd/research/scion-experiments/v05-p6-p7-formal-readiness-refresh-20261203/private/p7-preflight/pilot62-postrun/aggregate-pilot62-postrun-exposure.json)
