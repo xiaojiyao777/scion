@@ -1,6 +1,6 @@
 # Scion Current State
 
-*Current as of: 2026-12-03*
+*Current as of: 2026-12-05*
 
 Enter through [`../../../AGENTS.md`](../../../AGENTS.md), then read
 [`../AGENT_ONBOARDING.md`](../AGENT_ONBOARDING.md), this snapshot,
@@ -40,10 +40,14 @@ its actual candidates. [E2 postrun](../experiments/v0.5/v05-p5-e2-role-completio
 
 Upcoming experiments are configured for `gpt-6.2-sol/high`. The existing
 proxy catalogue lists that model. The December 2 pilot used `gpt-6.1-sol/high`
-and remains separately scored. The authorized same-model 24-slot pilot started
-on December 3 at 21:29:44 Beijing and returned its first real H. The batch
-caps 2,880 dispatches, 30 serial hours and 96 formal stages. The carrier and
-terminal review-packet observer run independently of the chat. [6.2 pilot execution](../experiments/v0.5/v05-p6-public-pilot-sol62-20261203.md)
+and remains separately scored. The authorized same-model pilot ran all 24 rows
+from December 3 at 21:29:44 to December 4 at 05:31:45 Beijing. It used 960
+dispatches and recorded 79 formal stages, eight Warehouse pilot promotions and
+one CVRP stop for shared pair timeouts at frozen. Independent review and 277
+original-byte checks support the same claim in 19 slots. Five retain different
+cited ranges. The conservative sizing is 25 blocks per stratum, or 300 slots
+and 36,000 calls. Formal launch still requires a resolved design and storage
+budget. [6.2 pilot execution and review](../experiments/v0.5/v05-p6-public-pilot-sol62-20261203.md)
 
 The preceding November 15 request explicitly authorizes the fixed P5b real-provider
 matrix. P5b is terminal. Its two reviews cover all eight slots, with two

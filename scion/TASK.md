@@ -1,6 +1,6 @@
 # Scion v0.5 Continuous Algorithm Research Design
 
-*Working branch: `codex/v0.5-dev` · Current as of: 2026-12-03*
+*Working branch: `codex/v0.5-dev` · Current as of: 2026-12-05*
 
 Follow [`../AGENTS.md`](../AGENTS.md) and
 [`current-state.md`](docs/status/current-state.md) before acting.
@@ -349,9 +349,13 @@ the sole execution checklist):
   [Integrated offline rehearsal](/home/clawd/research/scion-experiments/v05-p6-public-pilot-sol62-rehearsal-20261203/operator/rehearsal-validation.json)
 - [x] Launch the authorized 24-slot same-model 6.2 Sol pilot and verify
   its first real H. [6.2 pilot execution](docs/experiments/v0.5/v05-p6-public-pilot-sol62-20261203.md)
-- [ ] Settle all 24 same-model pilot rows and independently review them.
-  Preserve the 6.1 Sol pilot separately. Use the new unsigned contrast counts
-  and resource evidence to plan the 6.2 Sol formal matrix.
+- [x] Settle all 24 same-model pilot executions and retain the original
+  costs, typed stops and blinded packet.
+  [6.2 pilot terminal](docs/experiments/v0.5/v05-p6-public-pilot-sol62-20261203.md#批次终态)
+- [x] Complete the independent review and original-byte reconciliation.
+  The separate 6.2 Sol pilot supports 19 slots across both reviews; five
+  retain different cited ranges. The 25-blocks-per-stratum plan remains a
+  conservative upper bound. [6.2 dual review and sizing](docs/experiments/v0.5/v05-p6-public-pilot-sol62-20261203.md#独立双评与样本规划)
 - [x] Recompute the original formal P6 sizing range and exercise all nine
   native allocation and P7 handoff shapes with 12 draft tasks and provisional
   seeds. [Sizing and preallocation exercise](/home/clawd/research/scion-experiments/v05-p6-formal-sizing-20261203/sizing-and-preallocation.json)
