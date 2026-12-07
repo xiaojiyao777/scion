@@ -522,6 +522,9 @@ def case_effect_audit(raw, original, config):
 
 def audit_input(plan, input_record, budget, output, roots):
     require(input_record["provider_calls"] == 0, "fixed funnel cannot contain provider calls")
+    stock_export = plan.get("allow_stock_registry_export", False)
+    require(type(stock_export) is bool and input_record.get("allow_stock_registry_export", False) is stock_export,
+            "driver stock registry export handling differs from the plan")
     declared = input_record["declared_source_paths"]
     sources = {}
     for actual, planned, side in (("baseline_source", "comparator_source", "baseline"),

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import shutil
 import signal
@@ -21,6 +22,8 @@ from contextlib import contextmanager
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any
+
+import yaml
 
 from scion.config.problem import ProtocolConfig, SeedLedgerConfig, SplitManifest
 from scion.contract.patch_paths import matches_config_pattern
@@ -39,6 +42,7 @@ from scion.protocol.experiment.selection import (
     resolve_case_path_details,
     validate_case_path_resolution,
 )
+from scion.runtime.pool_manager import PoolManager, read_registry
 from scion.runtime.runner import ResourceLimits, resolve_offloaded
 from scion.runtime.subprocess_runner import LocalSubprocessRunner
 
@@ -61,6 +65,7 @@ SUMMARY_FIELDS = (
 )
 _IGNORED_SOURCE_PARTS = frozenset({"__pycache__", ".pytest_cache"})
 _FIXED_ACTION = "modify"
+_STOCK_REGISTRY = "registry.yaml"
 
 
 class PrepError(ValueError):
@@ -115,6 +120,7 @@ class Prepared:
     retained_seed_config: SeedLedgerConfig
     adapter: Any
     envelope: ResourceEnvelope
+    allow_stock_registry_export: bool = False
 
     def input_record(self) -> dict[str, Any]:
         return {
@@ -132,6 +138,7 @@ class Prepared:
             "action": _FIXED_ACTION,
             "resources": asdict(self.envelope),
             "provider_calls": 0,
+            **({"allow_stock_registry_export": True} if self.allow_stock_registry_export else {}),
         }
 
 
@@ -227,8 +234,9 @@ def validate_candidate_scope(
     *,
     selected_surface: str,
     changed_files: Sequence[str],
+    stock_registry_sources: tuple[Path, Path] | None = None,
 ) -> None:
-    """Bind every changed file to the declared editable research surface."""
+    """Bind algorithm edits to the surface and prove any stock export separately."""
 
     surface_access = SurfaceAccess(problem_spec)
     selected = surface_access.surface_by_name(selected_surface)
@@ -238,6 +246,13 @@ def validate_candidate_scope(
         )
     if not surface_access.surface_action_allowed(selected, _FIXED_ACTION):
         raise PrepError("selected-surface does not allow fixed modify candidates")
+    if stock_registry_sources is not None:
+        if selected.kind != "operator" or _STOCK_REGISTRY not in changed_files:
+            raise PrepError("stock registry export requires an operator surface and a registry.yaml change")
+        changed_files = tuple(name for name in changed_files if name != _STOCK_REGISTRY)
+        if not changed_files:
+            raise PrepError("stock registry export requires an editable algorithm change")
+        _verify_stock_registry_export(*stock_registry_sources)
     editable = tuple(problem_spec.search_space.editable)
     frozen = tuple(problem_spec.search_space.frozen)
     for changed_file in changed_files:
@@ -249,6 +264,30 @@ def validate_candidate_scope(
             raise PrepError("changed-file is outside the editable search space")
         if any(matches_config_pattern(changed_file, pattern) for pattern in frozen):
             raise PrepError("changed-file is in the frozen search space")
+
+
+def _verify_stock_registry_export(baseline: Path, candidate: Path) -> None:
+    baseline_registry = baseline / _STOCK_REGISTRY
+    original = yaml.safe_load(baseline_registry.read_bytes())
+    if not isinstance(original, dict) or set(original) != {"operators"}:
+        raise PrepError("stock registry export requires an ordinary operator registry")
+    entries = original["operators"]
+    if not isinstance(entries, list) or not entries or not all(isinstance(entry, dict) for entry in entries):
+        raise PrepError("stock registry export requires ordered operator entries")
+    if not all(type(entry.get("weight")) in (int, float) and math.isfinite(entry["weight"]) for entry in entries):
+        raise PrepError("stock registry export requires finite numeric weights")
+    normalized = [{"category": "", **entry} for entry in entries]
+
+    try:
+        pool = read_registry(str(baseline_registry))
+        with tempfile.TemporaryDirectory(prefix="scion-fixed-registry-") as temporary:
+            exported = Path(PoolManager(pool).export_registry(pool, temporary)).read_bytes()
+    except (KeyError, TypeError, ValueError) as exc:
+        raise PrepError("baseline registry does not support the stock export") from exc
+    if yaml.safe_load(exported) != {"operators": normalized}:
+        raise PrepError("stock registry export changes the ordered operator configuration")
+    if (candidate / _STOCK_REGISTRY).read_bytes() != exported:
+        raise PrepError("candidate registry differs from the stock export of the baseline")
 
 
 def sources_equal(left: Path, right: Path) -> bool:
@@ -291,6 +330,8 @@ def _snapshot_prepared_sources(prepared: Prepared, output: Path) -> Prepared:
             "candidate source changed while the private snapshot was created",
         )
     validate_source_difference(baseline, candidate, prepared.changed_files)
+    if prepared.allow_stock_registry_export:
+        _verify_stock_registry_export(baseline, candidate)
     _make_tree_readonly(baseline)
     _make_tree_readonly(candidate)
     return replace(prepared, baseline=baseline, candidate=candidate)
@@ -480,6 +521,7 @@ def prepare(
     timeout_guard_sec: int,
     outer_hardwall_sec: int,
     memory_mb: int,
+    allow_stock_registry_export: bool = False,
 ) -> Prepared:
     if not label.strip():
         raise PrepError("label must be non-empty")
@@ -516,6 +558,7 @@ def prepare(
         adapter.spec,
         selected_surface=selected_surface,
         changed_files=actual_changed,
+        stock_registry_sources=(baseline, candidate) if allow_stock_registry_export else None,
     )
     envelope = build_resource_envelope(
         protocol_config,
@@ -549,6 +592,7 @@ def prepare(
         retained_seed_config=retained_seed_config,
         adapter=adapter,
         envelope=envelope,
+        allow_stock_registry_export=allow_stock_registry_export,
     )
     _preparse_cases(prepared)
     return prepared
@@ -1024,6 +1068,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--retained-seeds", required=True, type=Path)
     parser.add_argument("--changed-file", action="append", default=[])
     parser.add_argument("--selected-surface", required=True)
+    parser.add_argument("--allow-stock-registry-export", action="store_true")
     parser.add_argument("--time-limit-sec", type=int, default=30)
     parser.add_argument("--timeout-guard-sec", type=int, default=15)
     parser.add_argument("--outer-hardwall-sec", required=True, type=int)
@@ -1052,6 +1097,7 @@ def main(argv: list[str] | None = None) -> int:
             timeout_guard_sec=args.timeout_guard_sec,
             outer_hardwall_sec=args.outer_hardwall_sec,
             memory_mb=args.memory_mb,
+            allow_stock_registry_export=args.allow_stock_registry_export,
         )
     except Exception as exc:  # noqa: BLE001 - prep must stay before live output
         print(f"PREP_INVALID: {exc}", file=sys.stderr)

@@ -172,6 +172,18 @@ def result(sheet, root):
     return audit(sheet, [root])["research_rows"][0]["confirmations"][0]
 
 
+def test_execution_matches_the_frozen_registry_export_option(tmp_path, sheet):
+    plan = sheet["comparison_plans"][0]
+    plan["allow_stock_registry_export"] = True
+    with pytest.raises(ValueError, match="stock registry export handling differs from the plan"):
+        audit(sheet, [tmp_path])
+    path = Path(sheet["confirmation_outputs"][0]["input_ref"])
+    record = read(path)
+    record["allow_stock_registry_export"] = True
+    write(path, record)
+    assert result(sheet, tmp_path)["run_status"] == "completed"
+
+
 def test_audits_complete_native_retained_evidence_and_solver_budget(tmp_path, sheet):
     outcome = result(sheet, tmp_path)
     assert outcome["nomination_status"] == "nominated"

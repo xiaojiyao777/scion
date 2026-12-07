@@ -4,6 +4,7 @@ import inspect
 import json
 import signal
 from contextlib import contextmanager
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -263,6 +264,67 @@ def test_candidate_scope_rejects_files_outside_selected_surface():
             selected_surface="solver_design",
             changed_files=("policies/frozen.py",),
         )
+
+
+def test_stock_registry_export_only_exempts_the_exact_framework_bytes(tmp_path):
+    prepared = _prepared(tmp_path)
+    baseline, candidate = prepared.baseline, prepared.candidate
+    old_registry = baseline / "registry.yaml"
+    old_registry.write_text(
+        "# Original formatting\noperators:\n"
+        "  - {name: example, file_path: example.py, class_name: Example, weight: 0.50}\n"
+    )
+    pool = driver.read_registry(str(old_registry))
+    new_registry = Path(driver.PoolManager(pool).export_registry(pool, str(candidate)))
+    expected_bytes = new_registry.read_bytes()
+    changed = (*prepared.changed_files, "registry.yaml")
+    spec = SimpleNamespace(
+        research_surfaces=[SimpleNamespace(name="ops", kind="operator", target_files=["policies/**/*.py"],
+                                           modify_allowed=True)],
+        search_space=SimpleNamespace(editable=["policies/**/*.py"], frozen=["registry.yaml"]),
+    )
+
+    with pytest.raises(driver.PrepError, match="selected research surface"):
+        driver.validate_candidate_scope(spec, selected_surface="ops", changed_files=changed)
+    driver.validate_candidate_scope(spec, selected_surface="ops", changed_files=changed,
+                                    stock_registry_sources=(baseline, candidate))
+    with pytest.raises(driver.PrepError, match="editable algorithm change"):
+        driver.validate_candidate_scope(spec, selected_surface="ops", changed_files=("registry.yaml",),
+                                        stock_registry_sources=(baseline, candidate))
+    with pytest.raises(driver.PrepError, match="selected research surface"):
+        driver.validate_candidate_scope(spec, selected_surface="ops", changed_files=(*changed, "rogue.py"),
+                                        stock_registry_sources=(baseline, candidate))
+    spec.research_surfaces[0].kind = "solver_design"
+    with pytest.raises(driver.PrepError, match="requires an operator surface"):
+        driver.validate_candidate_scope(spec, selected_surface="ops", changed_files=changed,
+                                        stock_registry_sources=(baseline, candidate))
+
+    output = tmp_path / "output"
+    output.mkdir()
+    prepared = replace(prepared, changed_files=changed, allow_stock_registry_export=True)
+    snapshotted = driver._snapshot_prepared_sources(prepared, output)
+    assert snapshotted.input_record()["allow_stock_registry_export"] is True
+    assert snapshotted.input_record()["changed_files"] == list(changed)
+    assert (snapshotted.baseline / "registry.yaml").read_bytes() == old_registry.read_bytes()
+    assert (snapshotted.candidate / "registry.yaml").read_bytes() == expected_bytes
+    driver._make_dirs_writable(output / "input_snapshots")
+
+    for changed_bytes in (expected_bytes.replace(b"0.5", b"0.6"), b"# alternate formatting\n" + expected_bytes):
+        new_registry.write_bytes(changed_bytes)
+        with pytest.raises(driver.PrepError, match="differs from the stock export"):
+            driver._verify_stock_registry_export(baseline, candidate)
+
+
+def test_registry_export_rejects_duplicate_operator_entries_before_exempting(tmp_path):
+    baseline, candidate = tmp_path / "left", tmp_path / "right"
+    baseline.mkdir()
+    row = "  - {name: example, file_path: example.py, class_name: Example, weight: 0.5}\n"
+    original = baseline / "registry.yaml"
+    original.write_text("operators:\n" + row * 2)
+    pool = driver.read_registry(str(original))
+    driver.PoolManager(pool).export_registry(pool, str(candidate))
+    with pytest.raises(driver.PrepError, match="changes the ordered operator configuration"):
+        driver._verify_stock_registry_export(baseline, candidate)
 
 
 def test_success_reuses_candidate_then_retains_one_promoted_copy(tmp_path, monkeypatch):
