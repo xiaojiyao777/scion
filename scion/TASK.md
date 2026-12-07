@@ -376,8 +376,8 @@ the sole execution checklist):
   [Formal review](docs/planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md#后续正式验证准备)
 - [x] Freeze and launch a separate formal P6 study under the original precision
   criterion. Verify the CVRP baseline, 72 absolute formal cases and guarded
-  serial storage before generation. At startup the first slot returned successful
-  responses on the frozen model.
+  serial storage before generation. The first slot settled with four evaluated
+  stages, exact case retention and no promotion. The next slot started in order.
   [New formal preregistration and launch](docs/experiments/v0.5/v05-p6-formal-replication-preregistration-20261208.md)
 - [ ] Reconcile all 300 new dispositions and exact actual-input exposure.
   Lock independent reviews and native byte/semantic checks, then compute both

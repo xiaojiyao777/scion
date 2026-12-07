@@ -60,7 +60,9 @@ audit checked 1,234 citations, with six matching task conclusions. A separately
 accounted same-model generation probe succeeded. The unchanged planning variance
 requires 25 blocks per stratum at the 0.20 halfwidth target. The separate formal
 allocation started December 8 at 00:35:24 Beijing. Its first Warehouse diagnostic
-slot returned six successful `gpt-6.2-sol` responses during the initial health check.
+slot settled with 38 successful `gpt-6.2-sol` responses, four evaluated stages and
+no candidate promotion. All 44 formal case-side path checks match the durable
+inputs. The next slot started in the frozen order.
 The fresh 300 slots use the same caps and independently drawn order. Both problems'
 72 formal cases use durable absolute paths. Six P7 rows were reserved, with
 actual-exposure review and independent confirmation pending.
