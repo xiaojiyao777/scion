@@ -1,6 +1,6 @@
 # Scion v0.5 Continuous Algorithm Research Design
 
-*Working branch: `codex/v0.5-dev` · Current as of: 2026-12-07*
+*Working branch: `codex/v0.5-dev` · Current as of: 2026-12-08 Beijing*
 
 Follow [`../AGENTS.md`](../AGENTS.md) and
 [`current-state.md`](docs/status/current-state.md) before acting.
@@ -374,9 +374,14 @@ the sole execution checklist):
   and paired-analysis checks. Preserve both incomplete E3 contrasts, review
   disagreements and all 300 original denominator rows.
   [Formal review](docs/planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md#后续正式验证准备)
-- [ ] Freeze a separate formal P6 study under the original precision criterion.
-  Verify its CVRP baseline and exact case retention, and record feasibility and
-  stops before generation. [P6 design](design/v0.5/v0.5-p6-mechanism-effect-design.md)
+- [x] Freeze and launch a separate formal P6 study under the original precision
+  criterion. Verify the CVRP baseline, 72 absolute formal cases and guarded
+  serial storage before generation. At startup the first slot returned successful
+  responses on the frozen model.
+  [New formal preregistration and launch](docs/experiments/v0.5/v05-p6-formal-replication-preregistration-20261208.md)
+- [ ] Reconcile all 300 new dispositions and exact actual-input exposure.
+  Lock independent reviews and native byte/semantic checks, then compute both
+  formal contrasts and the reserved P7 handoff.
 - [x] Freeze P7's independent synthetic populations, disjoint panels and
   confirmation allocation rule. Check each problem's native fixed-funnel CLI.
   [Private panel freeze](docs/experiments/v0.5/v05-p7-private-confirmation-freeze-20261201.md)

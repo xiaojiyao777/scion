@@ -1,6 +1,6 @@
 # Scion Current State
 
-*Current as of: 2026-12-07*
+*Current as of: 2026-12-08 Beijing*
 
 Enter through [`../../../AGENTS.md`](../../../AGENTS.md), then read
 [`../AGENT_ONBOARDING.md`](../AGENT_ONBOARDING.md), this snapshot,
@@ -58,9 +58,14 @@ assignments remain in the original ledger. Disk had 49.22 GiB free against the
 18 GiB floor. Both original blind assessments are archived. The native review
 audit checked 1,234 citations, with six matching task conclusions. A separately
 accounted same-model generation probe succeeded. The unchanged planning variance
-requires 25 blocks per stratum at the 0.20 halfwidth target. A fresh allocation
-awaits verified CVRP and durable actual-input conditions.
+requires 25 blocks per stratum at the 0.20 halfwidth target. The separate formal
+allocation started December 8 at 00:35:24 Beijing. Its first Warehouse diagnostic
+slot returned six successful `gpt-6.2-sol` responses during the initial health check.
+The fresh 300 slots use the same caps and independently drawn order. Both problems'
+72 formal cases use durable absolute paths. Six P7 rows were reserved, with
+actual-exposure review and independent confirmation pending.
 [Formal terminal and follow-up](../planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md#后续正式验证准备)
+· [Fresh formal preregistration and launch](../experiments/v0.5/v05-p6-formal-replication-preregistration-20261208.md)
 
 The preceding November 15 request explicitly authorizes the fixed P5b real-provider
 matrix. P5b is terminal. Its two reviews cover all eight slots, with two

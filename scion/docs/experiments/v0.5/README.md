@@ -1,5 +1,7 @@
 # v0.5 研究实验
 
+- [P6 独立正式对照预注册](v05-p6-formal-replication-preregistration-20261208.md)记录 300 个 fresh 槽的冻结、存储准入、双评和 P7 预留。
+
 - [P6 6.2 Sol 公开试点](v05-p6-public-pilot-sol62-20261203.md)记录同模型校准的冻结范围、实际启动与前瞻双评。
 - [P5 E2 调查职责八槽运行结果](v05-p5-e2-role-completion-postrun-20261203.md)记录八槽原件、独立双评及原 E2 能力验收。
 - [P5 E2 调查职责八槽验证预注册](v05-p5-e2-role-completion-preregistration-20261203.md)记录新任务范围、原八槽验收和实际启动。
