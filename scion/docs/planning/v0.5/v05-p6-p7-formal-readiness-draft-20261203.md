@@ -117,4 +117,8 @@ P7 评测侧已复查两问题各 12 个冻结 case 和 12 个保留 case，覆�
 
 共享故障触发原 P6 的 `incomplete` 条件。双评覆盖全部分配行，保留先前已有的可核查轨迹与整批分母。后续真实 P6 需要单独登记并核验实际生成能力和既有故障；本批保持封存。P7 的六个预留槽均已启动，CVRP 三臂与 Warehouse A 无候选，Warehouse B/C 各有一棵终态新 champion。先锁定两份 P6 初评，再按原提名树、比较器、实际曝光与固定漏斗核验。候选确认按单个完整 solver 给出局部结论，版本收官仍需原 E3 合同。 [P6 终止规则](../../../design/v0.5/v0.5-p6-mechanism-effect-design.md#6-运行清单故障和原件) · [P7 独立确认](../../../design/v0.5/v0.5-p7-independent-confirmation-design.md)
 
+两棵 Warehouse 树均通过 P7 的原生晋升链与来源核对。每棵终态 champion 和实际 frozen 执行目录的 406 个文件逐字节相同。固定驱动当前对两棵树均报告 `driver_unsupported`。除合法 `vehicle_level` 算子改动，各树还保留了 Scion 自动重写的 `registry.yaml`。原生注册表读入后，六个算子的顺序和配置一致，写出结果也与冻结框架从原起点重新导出的字节一致。固定驱动按磁盘差异逐文件核对 surface，目前拒绝这一额外文件。后续兼容验收须保留实际已评价的两侧完整树，并核验格式等价证明、实际曝光和原独立确认约束。 [六槽提名与驱动核对](/home/clawd/research/scion-experiments/v05-p6-formal-sol62-20261206/operator/p7-preliminary-nomination.json)
+
+独立初评盲包已生成并核对 300 个盲号、各类逐槽处置及全部 4,540 条原始轨迹。评测侧另从已启动 120 槽整理实际执行、可用、披露的 case 证据，同时保留未启动槽的计划曝光。独立面板在已取得的路径、字节和可归一化记录中无冲突。部分非晋升工作区已被原流程清理，剩余曝光证明须继续按原生保留件核对，P7 独立性保持待证。 [盲评清单](/home/clawd/research/scion-experiments/v05-p6-formal-sol62-20261206/private/reviews/actual/packet/inventory.json) · [评测侧实际曝光](/home/clawd/research/scion-experiments/v05-p6-formal-sol62-20261206/private/p7-exposure-postrun/aggregate.json)
+
 6.2 Sol 试点的评测侧账新增 158 条可用、执行和披露记录，其中三条披露经过正文逐字节核对。实际执行、披露的 case 共两个归一化键，均已在计划或历史曝光中登记。12 道正式题草案及其中八个样例仍无已知字面或受支持归一化冲突。P7 实际面板复审继续依据最终正式分配与实际曝光。 [实际曝光汇总](/home/clawd/research/scion-experiments/v05-p6-p7-formal-readiness-refresh-20261203/private/p7-preflight/pilot62-postrun/aggregate-pilot62-postrun-exposure.json)

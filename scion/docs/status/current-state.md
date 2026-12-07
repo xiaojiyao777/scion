@@ -36,8 +36,9 @@ existing H/C sessions behind explicit opt-in. P4 adds M material continuity;
 P5a adds diagnostic tasks, bounded study design and offline assessment tooling.
 P5/E2 passed the original process-capability contract in the December 3
 eight-slot batch. Formal P6/E3 ended early on December 7 Beijing after a shared
-provider authentication failure. The original E3 batch is incomplete. Two
-preallocated Warehouse promotions remain under P7 eligibility review.
+provider authentication failure. The original E3 batch is incomplete. P7 checked
+two preallocated Warehouse nominations and found a fixed-driver compatibility
+limit on the exact original trees.
 [E2 postrun](../experiments/v0.5/v05-p5-e2-role-completion-postrun-20261203.md)
 
 Upcoming experiments are configured for `gpt-6.2-sol/high`. The existing
