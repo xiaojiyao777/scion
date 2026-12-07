@@ -145,4 +145,16 @@ P7 固定入口已可在显式登记下复算并接纳两棵提名原树的标�
 
 新 300 槽草案已装配到独立离线根。候选框架归档 `cacbe818f6c63f2b5230d6d029f47180b8d78cd7` 的 1,044 个源文件及可执行权限逐项一致。36 组原生 CLI mock H 覆盖 12 题三臂，核对 300 条命令、共同上下文和正式数据排除。另用新源码复验两问题实际阶段 grid 和 Warehouse 的 47 对持久路径及副本排除。离线布局的原生验证消耗零模型调用、零求解、零正式阶段，尚未成为实际运行预注册。 [离线布局](/home/clawd/research/scion-experiments/v05-p6-next-preflight-20261207/offline-layout/offline-readiness.json) · [真实 CLI mock 验证](/home/clawd/research/scion-experiments/v05-p6-next-preflight-20261207/offline-layout/operator/check-render.json)
 
+## 已结算批次的留存整理
+
+北京时间 12 月 8 日清理 11 个无活动进程引用的 pytest 临时目录、旧版 VS Code 远程程序目录及 Go、VSIX 下载缓存，文件系统实测多出 2.47 GiB。原实验和带用户改动或证据引用的工作树仍在。 [现场清理账](/home/clawd/research/scion-experiments/v05-p6-next-preflight-20261207/operator/server-cache-cleanup-20261208.json)
+
+正式 P6 和同模型 pilot 的完整盲评副本按原文件路径可无损恢复。两份冷存分别约为 109 MiB 和 20 MiB。在线保留盲评表、清单、原件映射、独立初评及所有已核引文文件，正式 P6 为 374 个文件，pilot 为 36 个。压缩前后和正式 P6 的全量解包都经过原生双评审计，结论逐项一致。原轨迹、正式 metrics 和原生求解器目录仍以普通文件留存。 [正式 P6 冷存账](/home/clawd/research/scion-experiments/v05-p6-formal-sol62-20261206/private/reviews/actual/retention/compaction.json) · [同模型 pilot 冷存账](/home/clawd/research/scion-experiments/v05-p6-public-pilot-sol62-rehearsal-20261203/private/reviews/actual/retention/compaction.json) · [正式 P6 全量还原复算](/home/clawd/research/scion-experiments/v05-p6-next-preflight-20261207/operator/formal-p6-packet-restore-check.json)
+
+正式 P6 的源码留存中，404 个二次副本与同槽原始树逐文件一致，已冷存为约 100 MiB。P7 引用涉及的 20 个槽及其 59 个副本继续在线。120 个 `capture.json` 和全部原生源码工作区保持原路径。切换后的原生 P7 提名复算与切换前一致，404 个目录也已在单独的临时位置完整还原和核对。第一次跨父目录移动只读副本被文件权限拒绝，改用同目录可逆暂存后复验并完成处理。 [源码副本筛选](/home/clawd/research/scion-experiments/v05-p6-next-preflight-20261207/operator/formal-source-copy-candidates.json) · [源码副本冷存账](/home/clawd/research/scion-experiments/v05-p6-formal-sol62-20261206/private/source-retention-archives/compaction.json) · [全量还原核对](/home/clawd/research/scion-experiments/v05-p6-next-preflight-20261207/operator/formal-p6-source-copy-restore-check.json) · [源码副本冷存及还原工具](/home/clawd/research/scion-experiments/v05-p6-next-preflight-20261207/operator/compact-source-copies.py)
+
+留存按作业状态执行。活跃槽沿用准入与磁盘保护线，都保留实际引用。批次终态和两份初评封存、原生字节审计通过后，再运行盲包冷存工具，保留原审计所需的在线副本。需要重新查看完整盲包时用 `--restore-to` 在单独目录还原，审计入口可通过 `--evidence-root` 读取还原后的目录。源码查阅需要冷存副本时，用副本工具的 `restore` 模式生成独立视图。周期巡检可检查可用容量和无活动引用的可复建临时目录，正式原件与仍在运行的工作目录按实际引用保持留存。本次采用结算后压缩。 [盲包冷存及还原工具](/home/clawd/research/scion-experiments/v05-p6-next-preflight-20261207/operator/compact-review-packet.py)
+
+删除还原测试的临时副本后，文件系统从清理前约 45.20 GiB 可用增至 52.96 GiB，净增加 7.76 GiB。以此前 300 槽的高用量经验情景 52.45 GiB 比较，剩余约 0.51 GiB，实际新批次仍按启动时的可用空间检查准入。 [最终容量与维护账](/home/clawd/research/scion-experiments/v05-p6-next-preflight-20261207/operator/storage-maintenance-summary-20261208.json)
+
 6.2 Sol 试点的评测侧账新增 158 条可用、执行和披露记录，其中三条披露经过正文逐字节核对。实际执行、披露的 case 共两个归一化键，均已在计划或历史曝光中登记。12 道正式题草案及其中八个样例仍无已知字面或受支持归一化冲突。P7 实际面板复审继续依据最终正式分配与实际曝光。 [实际曝光汇总](/home/clawd/research/scion-experiments/v05-p6-p7-formal-readiness-refresh-20261203/private/p7-preflight/pilot62-postrun/aggregate-pilot62-postrun-exposure.json)
