@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from scion.core.research_history import _validate_open_keys, _validate_safe_value
 from scion.problems.cvrp.evidence.search_allocation import (
     build_search_allocation_evidence,
     has_search_allocation_observations,
@@ -12,8 +14,10 @@ from scion.problems.cvrp.evidence.search_allocation import (
 from scion.problems.cvrp.mechanism_attribution import (
     summarize_cvrp_mechanism_attribution,
 )
+from scion.proposal.context_snapshot import _validate_key
 
 _PROPOSAL_SCHEMA_VERSION = "scion.cvrp.proposal_mechanism_evidence.v1"
+_PHASE_LABEL = re.compile(r"[A-Za-z][A-Za-z0-9_.:-]{0,127}")
 _COMPARISON_COLUMNS = (
     "candidate",
     "champion",
@@ -126,14 +130,14 @@ def _project_for_proposal(packet: Mapping[str, Any]) -> dict[str, Any]:
                 comparison.get("runtime_residual_ms")
             ),
             "phase_runtime_share": _comparison_map(
-                comparison.get("phase_runtime_share")
+                _public_phase_metrics(comparison.get("phase_runtime_share"))
             ),
             "alns": _comparison_map(comparison.get("alns")),
             "post_repair_polish": _comparison_map(
                 comparison.get("post_repair_polish")
             ),
             "move_phases": _nested_comparison_map(
-                comparison.get("move_phases")
+                _public_phase_metrics(comparison.get("move_phases"))
             ),
         },
         "operator_comparison": {
@@ -167,6 +171,25 @@ def _project_for_proposal(packet: Mapping[str, Any]) -> dict[str, Any]:
         },
         "instance_feasibility": packet.get("instance_feasibility", {}),
     }
+
+
+def _public_phase_metrics(value: Any) -> dict[str, Any]:
+    """Keep optional CVRP phase comparisons compatible with safe H history."""
+    metrics = {}
+    for name, metric in _mapping(value).items():
+        if not isinstance(name, str) or _PHASE_LABEL.fullmatch(name) is None:
+            continue
+        # Phase names come from solver telemetry. Check only the key here so
+        # rejected labels stay in raw evidence without aborting a valid round.
+        field = {name: None}
+        try:
+            _validate_open_keys(field, path="$.phase")
+            _validate_safe_value(field, path="$.phase", depth=0)
+            _validate_key(name, path="$.phase")
+        except ValueError:
+            continue
+        metrics[name] = metric
+    return metrics
 
 
 def _operator_table(value: Any, *, fields: tuple[str, ...]) -> dict[str, Any]:

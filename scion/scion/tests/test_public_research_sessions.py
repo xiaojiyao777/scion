@@ -396,6 +396,24 @@ def test_exclusion_uses_actual_protocol_manager_not_only_caller_manifest(tmp_pat
     assert tmp_path / "problem/supplied.json" in got
 
 
+def test_absolute_formal_case_keeps_the_source_relative_alias_excluded(tmp_path):
+    from scion.config.split_manifest import SplitManifest
+    from scion.protocol.experiment import SplitManager
+
+    problem = tmp_path / "problem"
+    workspace = tmp_path / "candidate"
+    safe = tmp_path / "evaluator"
+    case = safe / "data/frozen.json"
+    split = SplitManifest(frozen=[str(case)], safe_data_roots=[str(safe)])
+    excluded = formal_file_exclusions(
+        problem_spec=SimpleNamespace(root_dir=problem),
+        split_manifest=SplitManifest(),
+        source_roots=(workspace,),
+        split_manager=SplitManager(split),
+    )
+    assert set(excluded) == {case, problem / "data/frozen.json", workspace / "data/frozen.json"}
+
+
 @pytest.mark.parametrize("phase", ["hypothesis", "code"])
 def test_initial_projection_limit_stops_before_provider_dispatch(tmp_path, phase):
     from scion.tests.unit.core.proposal_pipeline_test_support import _pipeline

@@ -57,6 +57,38 @@ def test_cvrp_instance_exposes_safe_policy_api_without_customers_alias() -> None
         getattr(inst, "customers")
 
 
+@pytest.mark.parametrize(("use_integer_cost", "edge_cost"), [(True, 3.0), (False, 2.5)])
+def test_cvrp_node_lookup_preserves_direct_constructor_semantics(
+    use_integer_cost: bool,
+    edge_cost: float,
+) -> None:
+    instance = CvrpInstance(
+        name="direct_node_lookup",
+        capacity=12,
+        depot=9,
+        nodes=(
+            CvrpNode(id=9, x=0.0, y=0.0, demand=0),
+            CvrpNode(id=20, x=2.5, y=0.0, demand=3),
+            CvrpNode(id=4, x=2.5, y=4.0, demand=4),
+            CvrpNode(id=20, x=100.0, y=100.0, demand=8),
+        ),
+        use_integer_cost=use_integer_cost,
+    )
+
+    assert instance.node_ids == (9, 20, 4, 20)
+    assert instance.customer_ids == (20, 4, 20)
+    assert instance.demands[20] == 8
+    assert instance.demand(20) == 3
+    assert instance.route_load((20, 4)) == 7
+    assert instance.distance(9, 20) == edge_cost
+    assert instance.distance(20, 4) == 4.0
+    assert instance.route_distance((20,)) == 2 * edge_cost
+    with pytest.raises(KeyError, match="unknown node id: 99"):
+        instance.demand(99)
+    with pytest.raises(KeyError, match="unknown node id: 99"):
+        instance.distance(20, 99)
+
+
 def test_cvrp_solver_design_surface_interface_renders_safe_instance_api(
     cvrp_adapter: ProblemAdapter,
 ) -> None:

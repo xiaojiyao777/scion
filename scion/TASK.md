@@ -370,10 +370,13 @@ the sole execution checklist):
 - [x] Reconcile the formal P6 terminal ledger with all 300 allocated rows.
   Record the shared provider authentication stop after 120 starts and retain
   the 180 unstarted rows. [Terminal record](docs/planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md#正式-p6-停批与后续证据)
-- [ ] Lock independent double review and analyze the incomplete original batch.
-  Preserve the E3 incompleteness and the original denominators. Hand off only
-  the preallocated confirmed nominations to P7 after exposure auditing.
-  [P6 design](design/v0.5/v0.5-p6-mechanism-effect-design.md)
+- [x] Lock both independent original reviews and run native byte, semantic
+  and paired-analysis checks. Preserve both incomplete E3 contrasts, review
+  disagreements and all 300 original denominator rows.
+  [Formal review](docs/planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md#后续正式验证准备)
+- [ ] Freeze a separate formal P6 study under the original precision criterion.
+  Verify its CVRP baseline and exact case retention, and record feasibility and
+  stops before generation. [P6 design](design/v0.5/v0.5-p6-mechanism-effect-design.md)
 - [x] Freeze P7's independent synthetic populations, disjoint panels and
   confirmation allocation rule. Check each problem's native fixed-funnel CLI.
   [Private panel freeze](docs/experiments/v0.5/v05-p7-private-confirmation-freeze-20261201.md)
@@ -384,9 +387,11 @@ the sole execution checklist):
   and planned question inventory. Record actual solver workdirs in private
   stage metrics so external-case stages can bind the evaluated source.
   [P7 evaluated source](design/v0.5/v0.5-p7-independent-confirmation-design.md#5-阶段交付与离线验收)
-- [ ] P7: bind the frozen confirmation allocation rule to actual formal P6 rows
-  and finish the staged exposure audit. Independently assess eligible complete
-  solvers and report stage conclusions.
+- [x] Audit the two original Warehouse proposals under the frozen P7 rule and
+  exercise fixed-driver compatibility for the exact original source trees.
+- [ ] P7: resolve the 268 historical actual-input gaps under the original case
+  independence rule or retain the unverified disposition. Independently assess
+  eligible complete solvers and report stage conclusions.
   [P7 design](design/v0.5/v0.5-p7-independent-confirmation-design.md)
 
 P5 task/rubric design and offline tooling are now concrete. The

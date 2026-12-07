@@ -36,9 +36,10 @@ existing H/C sessions behind explicit opt-in. P4 adds M material continuity;
 P5a adds diagnostic tasks, bounded study design and offline assessment tooling.
 P5/E2 passed the original process-capability contract in the December 3
 eight-slot batch. Formal P6/E3 ended early on December 7 Beijing after a shared
-provider authentication failure. The original E3 batch is incomplete. P7 checked
-two preallocated Warehouse nominations and found a fixed-driver compatibility
-limit on the exact original trees.
+provider authentication failure. Native double review classifies both contrasts
+as incomplete. Two preallocated Warehouse nominations pass the fixed driver
+on their exact original trees with the stock registry-export option. P7
+independence remains unverified across 268 historical input paths.
 [E2 postrun](../experiments/v0.5/v05-p5-e2-role-completion-postrun-20261203.md)
 
 Upcoming experiments are configured for `gpt-6.2-sol/high`. The existing
@@ -54,8 +55,12 @@ Formal P6 ran 120 of 300 slots, with ten started blocks per stratum. It produced
 4,540 dispatches, 436 evaluated stages and 33 Warehouse promotions. The proxy
 marked its only upstream account expired during slot 120. The 180 unstarted
 assignments remain in the original ledger. Disk had 49.22 GiB free against the
-18 GiB floor. Independent double review and the P7 actual-exposure audit precede
-any candidate confirmation. [Formal terminal record](../planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md#正式-p6-停批与后续证据)
+18 GiB floor. Both original blind assessments are archived. The native review
+audit checked 1,234 citations, with six matching task conclusions. A separately
+accounted same-model generation probe succeeded. The unchanged planning variance
+requires 25 blocks per stratum at the 0.20 halfwidth target. A fresh allocation
+awaits verified CVRP and durable actual-input conditions.
+[Formal terminal and follow-up](../planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md#后续正式验证准备)
 
 The preceding November 15 request explicitly authorizes the fixed P5b real-provider
 matrix. P5b is terminal. Its two reviews cover all eight slots, with two

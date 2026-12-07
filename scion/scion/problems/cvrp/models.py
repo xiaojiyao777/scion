@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import math
 from dataclasses import dataclass
+from functools import cached_property
 from typing import Any
 
 
@@ -92,11 +93,19 @@ class CvrpInstance:
         total += self.distance(prev, self.depot)
         return total
 
-    def _node(self, node_id: int) -> CvrpNode:
+    @cached_property
+    def _nodes_by_id(self) -> dict[int, CvrpNode]:
+        index: dict[int, CvrpNode] = {}
         for node in self.nodes:
-            if node.id == node_id:
-                return node
-        raise KeyError(f"unknown node id: {node_id}")
+            # Preserve the first match for direct constructors with duplicates.
+            index.setdefault(node.id, node)
+        return index
+
+    def _node(self, node_id: int) -> CvrpNode:
+        try:
+            return self._nodes_by_id[node_id]
+        except KeyError:
+            raise KeyError(f"unknown node id: {node_id}") from None
 
     @classmethod
     def from_json(cls, path: str) -> CvrpInstance:

@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import json
+from copy import deepcopy
 from types import SimpleNamespace
 
 import pytest
 
+from scion.core.research_history import _normalize_protocol, _validate_safe_value
 from scion.core.screening_visibility import mechanism_evidence_for_protocol
 from scion.problems.cvrp.evidence import search_allocation
 from scion.problems.cvrp.models import CvrpInstance, CvrpNode
@@ -410,6 +412,55 @@ def test_proposal_projection_keeps_paired_research_signals_without_side_mirrors(
         '"empty"',
     ):
         assert duplicated_field not in rendered
+
+
+def test_proposal_phase_keys_preserve_raw_evidence_and_safe_history() -> None:
+    runtime_pairs = [
+        {
+            "seed": 49182,
+            "candidate_runtime": _runtime(
+                elapsed=100,
+                phase_runtime={
+                    "alns_core": 30,
+                    "seed_split": 20,
+                    "private_phase": 10,
+                    "llm_step": 5,
+                    "/protected/source": 3,
+                },
+                trace=[],
+                attempted={"alns_core": 8, "seed_split": 3, "private_phase": 1},
+            ),
+            "champion_runtime": _runtime(
+                elapsed=100,
+                phase_runtime={"alns_core": 20},
+                trace=[],
+                attempted={"alns_core": 4},
+            ),
+        }
+    ]
+    original = deepcopy(runtime_pairs)
+    raw = search_allocation.build_search_allocation_evidence(runtime_pairs)
+    payload = CvrpProposalMechanismEvidenceProvider().summarize_proposal_mechanism_evidence(
+        stage="screening", selected_surface="solver_design", runtime_pairs=runtime_pairs,
+    )
+    protocol = {
+        "candidate_composition": {},
+        "evidence": {
+            "stage": "screening",
+            "mechanism_evidence": {"evidence": payload},
+            "case_outcomes": {"case_feedback": []},
+        },
+    }
+    assert _normalize_protocol(protocol) == protocol
+    _validate_safe_value(protocol, path="$.protocol", depth=0)
+
+    paired = payload["paired_comparison"]
+    assert paired["phase_runtime_share"] == {"alns_core": [0.3, 0.2, 0.1]}
+    assert paired["move_phases"] == {"alns_core": {"attempted": [8, 4, 4]}}
+    assert "49182" not in json.dumps(payload)
+    assert "seed_split" in raw["comparison"]["phase_runtime_share"]
+    assert "seed_split" in raw["comparison"]["move_phases"]
+    assert runtime_pairs == original
 
 
 def test_proposal_projection_is_fixed_semantic_and_substantially_smaller() -> None:
