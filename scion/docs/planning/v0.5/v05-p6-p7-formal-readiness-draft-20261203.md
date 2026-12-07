@@ -135,6 +135,14 @@ CVRP 七个开放槽共 28 对双侧超时。原基线用原 5 秒算法额度�
 
 后续独立 P6 已生成 300 行离线方案，沿用 12 个题、四层各 25 组、三臂运行语义和共同上限。抽签使用新研究标识和独立固定种子，并预览六个同槽 P7 预留位置。原批次已启动的 40 个配组另作评审可判性敏感性核对，只取无符号不一致及未知数。若以该批次的未知率规划，25 组的两项半宽约为 0.218 和 0.216。300 行仍是基于原 pilot 的离线草案，正式冻结须结合预先校准的双评方案、实际 source、case 绑定与总预算。原始评分和已终止批次保持封存。 [独立分配草案](/home/clawd/research/scion-experiments/v05-p6-next-preflight-20261207/separate-formal-300-draft/readiness.json) · [评审可判性敏感性核对](/home/clawd/research/scion-experiments/v05-p6-next-preflight-20261207/reviewer-uncertainty-sensitivity.json)
 
+抽查 12 个盲态分歧案例，在六个支持与否不同的样例中，正向评审均引用原索引漏列的 `research_basis.material_delta`。另六个样例中，一对引用同一响应的不同区间，五对选择相同发现的不同原始动作。后续盲包增加三项已声明的 `research_basis` 正文值，六条抽查缺项均恢复到原字节区间。现有两份初评、语义核对和结论保持封存。两位评审各自对五条与真实题池分离的合成样例使用新定位指引，五条判断与三个正向锚点均一致。该校准仅核对规则可用性。 [盲态分歧诊断](/home/clawd/research/scion-experiments/v05-p6-formal-sol62-20261206/private/reviews/actual/blind-disagreement-diagnostic.json) · [新索引原字节复核](/home/clawd/research/scion-experiments/v05-p6-next-preflight-20261207/review-index-recheck.json) · [合成双评校准](/home/clawd/research/scion-experiments/v05-p6-next-preflight-20261207/review-calibration-result.json)
+
+原正式 P6 的实际占用按四层及三臂逐槽计量。按各单元均值估算，新的 300 槽完整归档约 27.43 GiB，计入原逐组准入和留存保护条件约 44.82 GiB。逐单元采用观测最大值时，两项约 35.52 和 52.45 GiB。复算时磁盘可用 45.78 GiB，首组容量充足，整批均值情景仅有约 0.96 GiB 余量。实际部署按当时可用容量、实际数据布局及明确停批条件复核，以上为经验估算。 [实占与留存复算](/home/clawd/research/scion-experiments/v05-p6-next-preflight-20261207/storage-forecast.json)
+
 P7 固定入口已可在显式登记下复算并接纳两棵提名原树的标准注册表导出；默认拒绝的回归仍通过。两棵树分别以该槽原始比较器通过固定入口 `--check`，各自资源仍为 202 个求解子进程和 4,320 秒。实际独立确认需完成曝光证明与原 P6 双评封存，目前零次确认。 [驱动兼容设计](../../../design/v0.5/v0.5-p7-independent-confirmation-design.md#原生算子注册表的序列化副作用) · [两棵原树的真实入口预检](/home/clawd/research/scion-experiments/v05-p6-formal-sol62-20261206/operator/p7-fixed-driver-compatibility.json)
+
+本轮仓库 `not slow` 全量回归 3,327 项通过、1 项跳过。下轮盲包算子工具另通过 24 项合成测试。 [全量回归日志](/home/clawd/research/scion-experiments/v05-p6-next-preflight-20261207/v05-followup-regression.log)
+
+新 300 槽草案已装配到独立离线根。候选框架归档 `cacbe818f6c63f2b5230d6d029f47180b8d78cd7` 的 1,044 个源文件及可执行权限逐项一致。36 组原生 CLI mock H 覆盖 12 题三臂，核对 300 条命令、共同上下文和正式数据排除。另用新源码复验两问题实际阶段 grid 和 Warehouse 的 47 对持久路径及副本排除。离线布局的原生验证消耗零模型调用、零求解、零正式阶段，尚未成为实际运行预注册。 [离线布局](/home/clawd/research/scion-experiments/v05-p6-next-preflight-20261207/offline-layout/offline-readiness.json) · [真实 CLI mock 验证](/home/clawd/research/scion-experiments/v05-p6-next-preflight-20261207/offline-layout/operator/check-render.json)
 
 6.2 Sol 试点的评测侧账新增 158 条可用、执行和披露记录，其中三条披露经过正文逐字节核对。实际执行、披露的 case 共两个归一化键，均已在计划或历史曝光中登记。12 道正式题草案及其中八个样例仍无已知字面或受支持归一化冲突。P7 实际面板复审继续依据最终正式分配与实际曝光。 [实际曝光汇总](/home/clawd/research/scion-experiments/v05-p6-p7-formal-readiness-refresh-20261203/private/p7-preflight/pilot62-postrun/aggregate-pilot62-postrun-exposure.json)
