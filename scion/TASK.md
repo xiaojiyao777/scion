@@ -1,6 +1,6 @@
 # Scion v0.5 Continuous Algorithm Research Design
 
-*Working branch: `codex/v0.5-dev` · Current as of: 2026-12-05*
+*Working branch: `codex/v0.5-dev` · Current as of: 2026-12-07*
 
 Follow [`../AGENTS.md`](../AGENTS.md) and
 [`current-state.md`](docs/status/current-state.md) before acting.
@@ -367,8 +367,12 @@ the sole execution checklist):
   CLI projections, panel disjointness and the provider route under the final
   paths. Launch the 300-slot formal P6 allocation.
   [Formal deployment](docs/planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md#当前主机的正式部署)
-- [ ] Settle the running formal P6 batch, archive all 300 row dispositions,
-  complete independent double review and paired analysis, then hand off to P7.
+- [x] Reconcile the formal P6 terminal ledger with all 300 allocated rows.
+  Record the shared provider authentication stop after 120 starts and retain
+  the 180 unstarted rows. [Terminal record](docs/planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md#正式-p6-停批与后续证据)
+- [ ] Lock independent double review and analyze the incomplete original batch.
+  Preserve the E3 incompleteness and the original denominators. Hand off only
+  the preallocated confirmed nominations to P7 after exposure auditing.
   [P6 design](design/v0.5/v0.5-p6-mechanism-effect-design.md)
 - [x] Freeze P7's independent synthetic populations, disjoint panels and
   confirmation allocation rule. Check each problem's native fixed-funnel CLI.

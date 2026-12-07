@@ -1,6 +1,6 @@
 # Scion Current State
 
-*Current as of: 2026-12-05*
+*Current as of: 2026-12-07*
 
 Enter through [`../../../AGENTS.md`](../../../AGENTS.md), then read
 [`../AGENT_ONBOARDING.md`](../AGENT_ONBOARDING.md), this snapshot,
@@ -35,8 +35,9 @@ public-research extension. P1/P2 provide execution; P3 now integrates O into the
 existing H/C sessions behind explicit opt-in. P4 adds M material continuity;
 P5a adds diagnostic tasks, bounded study design and offline assessment tooling.
 P5/E2 passed the original process-capability contract in the December 3
-eight-slot batch. Formal P6/E3 started on December 6 Beijing after preflight on
-the canonical run root. P7/E4 awaits actual formal candidates.
+eight-slot batch. Formal P6/E3 ended early on December 7 Beijing after a shared
+provider authentication failure. The original E3 batch is incomplete. Two
+preallocated Warehouse promotions remain under P7 eligibility review.
 [E2 postrun](../experiments/v0.5/v05-p5-e2-role-completion-postrun-20261203.md)
 
 Upcoming experiments are configured for `gpt-6.2-sol/high`. The existing
@@ -48,13 +49,12 @@ one CVRP stop for shared pair timeouts at frozen. Independent review and 277
 original-byte checks support the same claim in 19 slots. Five retain different
 cited ranges. The prospective formal allocation fixes 12 tasks, 25 blocks per
 stratum, 300 fresh slots, a 36,000-dispatch cap, 375 hours and 1,200 formal stages.
-The formal run uses about 57 GiB of initially available disk, serial group
-admission and a prospective storage stop. The per-slot limits retain a total
-250 GiB public-material ceiling. The operator tracks real review-copy space and
-starts with an 18 GiB free-space floor. The model route passed and the first
-slot returned successive real H responses. Formal outcomes, double review and
-six preallocated independent P7 opportunities await batch settlement.
-[Formal deployment](../planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md#当前主机的正式部署)
+Formal P6 ran 120 of 300 slots, with ten started blocks per stratum. It produced
+4,540 dispatches, 436 evaluated stages and 33 Warehouse promotions. The proxy
+marked its only upstream account expired during slot 120. The 180 unstarted
+assignments remain in the original ledger. Disk had 49.22 GiB free against the
+18 GiB floor. Independent double review and the P7 actual-exposure audit precede
+any candidate confirmation. [Formal terminal record](../planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md#正式-p6-停批与后续证据)
 
 The preceding November 15 request explicitly authorizes the fixed P5b real-provider
 matrix. P5b is terminal. Its two reviews cover all eight slots, with two

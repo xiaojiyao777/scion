@@ -109,4 +109,12 @@ P7 评测侧已复查两问题各 12 个冻结 case 和 12 个保留 case，覆�
 
 00:29:35，北京时间。正式载体通过模型目录与无生成请求校验，首个 CVRP 开放配组满足 25 GiB 可用空间准入。按原次序启动 `block-0001/B`。最初现场检查在活跃槽确认七份 `gpt-6.2-sol` 成功 H 响应，终态及效果待结算。载体的磁盘拒绝、真实子进程信号收尾、原件复制错误及双评测试共 34 项通过。 [启动时钟](/home/clawd/research/scion-experiments/v05-p6-formal-sol62-20261206/operator/execution/batch-clock.json) · [首组存储准入](/home/clawd/research/scion-experiments/v05-p6-formal-sol62-20261206/operator/execution/01.storage.json)
 
+## 正式 P6 停批与后续证据
+
+北京时间 2026 年 12 月 7 日 14:32:18，正式 P6 在第 120 槽 `block-0040/A` 按共享鉴权失败规则停批，距首槽约 38 小时 3 分钟。第 120 槽的最后一次 C 研究请求收到 HTTP 401。代理报告单一上游账户被标记为过期、无可用替代，并附上游 503 并发错误。其原生终态为 `PROVIDER_CALL_BLOCKED_INFRA`，载体终态为 `provider_authentication_failure`。可用磁盘为 49.22 GiB，保护线为 18 GiB。停批后本机鉴权、模型目录和请求参数校验通过，代理账面已出现可用账户。该检查调用零次生成，实际生成恢复待核验。 [原始批次终态](/home/clawd/research/scion-experiments/v05-p6-formal-sol62-20261206/operator/execution/batch-terminal.json) · [第 120 槽原件](/home/clawd/research/scion-experiments/v05-p6-formal-sol62-20261206/operator/execution/120.json)
+
+全部 300 个分配行与原顺序核对一致。120 槽启动，四层各十个配组。33 槽完成并晋升，均为 Warehouse。其余有 58 个无候选、20 个单槽资源停止、7 个局部基础设施失败、1 个局部异常和 1 个共享鉴权失败。180 槽保留 `not_run`。4,540 次真实生成 dispatch 与 4,540 份原始轨迹对账一致，正式评价完成 436 段，已登记的公开材料实占约 1.34 GiB。七个 CVRP 开放槽的同一 frozen 实例在四个种子上两侧同时超时，另一个 CVRP 诊断槽在安全研究历史投影处理 `seed_split` 时异常退出。两类局部故障单独留档。 [逐槽原件](/home/clawd/research/scion-experiments/v05-p6-formal-sol62-20261206/operator/execution/results.json) · [终态核对](/home/clawd/research/scion-experiments/v05-p6-formal-sol62-20261206/operator/terminal-audit.json)
+
+共享故障触发原 P6 的 `incomplete` 条件。双评覆盖全部分配行，保留先前已有的可核查轨迹与整批分母。后续真实 P6 需要单独登记并核验实际生成能力和既有故障；本批保持封存。P7 的六个预留槽均已启动，CVRP 三臂与 Warehouse A 无候选，Warehouse B/C 各有一棵终态新 champion。先锁定两份 P6 初评，再按原提名树、比较器、实际曝光与固定漏斗核验。候选确认按单个完整 solver 给出局部结论，版本收官仍需原 E3 合同。 [P6 终止规则](../../../design/v0.5/v0.5-p6-mechanism-effect-design.md#6-运行清单故障和原件) · [P7 独立确认](../../../design/v0.5/v0.5-p7-independent-confirmation-design.md)
+
 6.2 Sol 试点的评测侧账新增 158 条可用、执行和披露记录，其中三条披露经过正文逐字节核对。实际执行、披露的 case 共两个归一化键，均已在计划或历史曝光中登记。12 道正式题草案及其中八个样例仍无已知字面或受支持归一化冲突。P7 实际面板复审继续依据最终正式分配与实际曝光。 [实际曝光汇总](/home/clawd/research/scion-experiments/v05-p6-p7-formal-readiness-refresh-20261203/private/p7-preflight/pilot62-postrun/aggregate-pilot62-postrun-exposure.json)
