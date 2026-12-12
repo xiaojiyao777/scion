@@ -83,8 +83,11 @@ passed separately after correcting its test paths. The new 15-case module also
 passed separately. Both scripted problem controls passed again with the stop
 enabled. All eight CLI runs reached the next H after screening and Decision.
 Storage replay puts the two 300-slot scenarios at 43.73 and
-51.91 GiB of available space at admission, including operating reserves. The
-host had about 29 GiB available before these tests. No new formal launch.
+51.91 GiB of available space at admission, including operating reserves.
+December 12 cleanup freed 5.87 GiB, leaving 34.53 GiB available. All native
+evidence and the 23 P7-reserved copies remain online. For the other 750
+operator duplicates, use the [verified restore and storage replay instructions](../experiments/v0.5/v05-p6-replication-postrun-20261212.md#12-月-12-日留存整理).
+No new formal launch.
 
 The preceding November 15 request explicitly authorizes the fixed P5b real-provider
 matrix. P5b is terminal. Its two reviews cover all eight slots, with two

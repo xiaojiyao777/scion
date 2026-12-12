@@ -118,7 +118,35 @@
 18 GiB 基础保护线已经含 10 GiB 双评与 P7 预留，仅把盲包超出这部分的量上调。
 诊断与开放整组三槽另分别预留 4 和 7 GiB。表中最后一列含运行中需要保持可用的
 空间。估计未计入部署源与输入、并行外部负载和未观测的临时峰值。正式准入仍逐次
-检查实际空间与 inode。12 月 12 日可用约 29 GiB，低于两种整批情景。
+检查实际空间与 inode。12 月 12 日整理后可用 34.53 GiB，距上述两种情景分别差
+9.20 和 17.38 GiB。
+
+### 12 月 12 日留存整理
+
+主机可用空间从 28.66 增至 34.53 GiB，净增加 5.87 GiB。清掉已退出测试的临时
+目录和可从现有源码重建的 Python 字节码约 1.64 GiB。操作端源码二次副本冷存
+净释放 4.23 GiB。原始 campaign、调用轨迹、公开材料、正式数据及待双评证据保持
+原路径。终态与 222 份 `capture.json` 原字节未变。
+[清理账](/home/clawd/research/scion-experiments/v05-p6-recovery-preflight-20261212/maintenance-20261212/maintenance-summary.json)
+
+六个 P7 预留槽的 23 份副本继续在线。另 750 份副本与各自原树逐文件核对内容、
+相对路径和权限后，归档为 219.85 MiB。释放前已独立全量解包并比对，P7 初步
+提名检查前后一致。需要使用旧 `retained_ref` 时，先查
+[归档路径清单](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/private/source-retention-archives/archive-manifest.json)。
+已归档的相对路径在独立还原目录下读取。以下命令要求 `RESTORE_DIR` 指向
+尚不存在的绝对路径，预留约 4.5 GiB 空间。
+
+```bash
+maintenance=/home/clawd/research/scion-experiments/v05-p6-recovery-preflight-20261212/maintenance-20261212
+study=/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208
+python=/home/clawd/miniconda3/envs/claw/bin/python
+"$python" -B "$maintenance/compact-replication.py" restore "$study" "${RESTORE_DIR:?set a fresh absolute path}"
+"$python" -B "$maintenance/replay-after-restore.py" "$RESTORE_DIR"
+```
+
+复算使用还原目录核对路径，并采用冷存前实测的逐槽分配块数。核验结果与
+[原测算](/home/clawd/research/scion-experiments/v05-p6-recovery-preflight-20261212/storage-replay.json)逐项一致。
+[全量还原记录](/home/clawd/research/scion-experiments/v05-p6-recovery-preflight-20261212/maintenance-20261212/restore-report.json) · [复算记录](/home/clawd/research/scion-experiments/v05-p6-recovery-preflight-20261212/maintenance-20261212/verified-replay.json)
 
 ## 后续正式验证方案（草案，尚未冻结或启动）
 
