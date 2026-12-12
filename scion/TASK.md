@@ -1,6 +1,6 @@
 # Scion v0.5 Continuous Algorithm Research Design
 
-*Working branch: `codex/v0.5-dev` · Current as of: 2026-12-12 Beijing*
+*Working branch: `codex/v0.5-dev` · Current as of: 2026-12-13 Beijing*
 
 Follow [`../AGENTS.md`](../AGENTS.md) and
 [`current-state.md`](docs/status/current-state.md) before acting.
@@ -389,9 +389,17 @@ the sole execution checklist):
 - [ ] Check sustained provider capacity and retained storage before a separate
   freeze. A new allocation is pending. Keep the original precision criterion,
   double review and independent confirmation requirements.
-- [ ] Lock independent reviews of the stopped replication and native byte/semantic
-  checks, then report the incomplete contrasts and reserved P7 handoff. Recheck
-  actual exposure evaluator-side. No selective reruns or pooling.
+- [x] Lock independent reviews of the stopped replication. Verify 3,000
+  citations, reconcile 136 shared spans and report 135 joint conclusions,
+  41 disputes, failed arm masking and two incomplete contrasts.
+  [Replication assessment](docs/experiments/v0.5/v05-p6-replication-postrun-20261212.md#双评与主终点)
+- [x] Recheck all 300 handoff rows and actual exposure evaluator-side. Verify 75
+  native promotions including three before local resource stops. Only Warehouse
+  slots 11 and 12 have reserved nominations. Historical gaps remain unresolved.
+  [Replication handoff](docs/experiments/v0.5/v05-p6-replication-postrun-20261212.md#正式晋升与-p7-交接复核)
+- [x] Cold-store the generated review packet, restore all 150,928 files and
+  repeat the native audit. Rehearse lossless compression of 1,495 incident
+  files. Keep all 9,492 original traces online under the frozen policy.
 - [x] Freeze P7's independent synthetic populations, disjoint panels and
   confirmation allocation rule. Check each problem's native fixed-funnel CLI.
   [Private panel freeze](docs/experiments/v0.5/v05-p7-private-confirmation-freeze-20261201.md)

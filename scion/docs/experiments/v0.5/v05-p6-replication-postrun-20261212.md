@@ -1,12 +1,14 @@
 # P6 独立正式对照终态、故障复现与后续方案
 
-2026-12-12 · 北京时间 · [12 月 8 日预注册](v05-p6-formal-replication-preregistration-20261208.md) · [P6 原验收标准](../../../design/v0.5/v0.5-p6-mechanism-effect-design.md)
+2026-12-12 记录终态，12 月 13 日补双评和留存复核 · 北京时间 · [12 月 8 日预注册](v05-p6-formal-replication-preregistration-20261208.md) · [P6 原验收标准](../../../design/v0.5/v0.5-p6-mechanism-effect-design.md)
 
 ## 终态
 
 12 月 10 日 09:48:47 停在 `formal_storage_floor`。300 槽中 222 启动，78 未运行。
-共 9,492 次 Scion 物理派发，753 段正式评价。72 槽晋升（Warehouse 53、CVRP 19），
-106 槽无候选，43 槽触及本地调用上限，1 槽基础设施失败。两项 E3 对照均为
+共 9,492 次 Scion 物理派发，753 段正式评价。72 槽正常完成并晋升，
+106 槽正常结束且无候选，43 槽触及本地调用上限，1 槽基础设施失败。
+其中 3 槽在耗尽调用前已晋升，核实的晋升总数为 **75**（Warehouse 56、CVRP 19）。
+两项 E3 对照均为
 `incomplete`。晋升计数不能替代研究产出双评或 P7 独立确认。
 [原生终态](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/operator/execution/batch-terminal.json) · [全分配处置](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/operator/execution/results.json)
 
@@ -26,6 +28,159 @@
 预留空间。第 223 槽所在组三槽准入要求约 30.85 GiB（动态保护线 23.85 加 7），
 当时可用约 29.13 GiB。保护线按原规则生效。222 槽源码留存记录、773 个留存目录、
 8,766 条正式实例侧记录与 72 份只读实例的核对未见不匹配。独立面板曝光另行审查。
+
+## 双评与主终点
+
+12 月 12 日预先登记两位使用相同 GPT-6 基础模型的 Codex 评审。各自从独立空上下文
+开始，分开写入，均未操作被评实验。隔离依靠上下文与访问指引，同一主机账号并无
+额外的操作系统隔离。两位各自完成五个合成校准案例，五项判断与三个原文锚点全对。
+两人收到同一盲包、任务参考、证据定位、时序与规则，未收到运行映射或对方意见。
+12 月 13 日先分别封存两份初评与附页，再做原件和语义对账。
+[评审登记](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/private/reviews/reviewer-appointments.json)
+· [校准记录](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/private/reviews/calibration-result.json)
+· [甲初评及附页](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/private/reviews/sealed-a)
+· [乙初评及附页](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/private/reviews/sealed-b)
+
+盲包覆盖 300 槽、9,492 份调用轨迹。按冻结分配与渲染逻辑生成，外部脚本对
+1,200 个带 block 编号的遮盖串先按编号过滤，另 6 个始终保留，再按原顺序替换。遮盖只引入
+`X`，所有匹配串均不含该字节，替换不会创造新的匹配。对组合标签、全分配标签和
+8 份原生样例与未过滤循环比对。两个操作端表单绝对路径在展示时统一指向本地空表。
+凭据检查、时间遮盖和引用位置规则不变。两处索引外引用另核实为原响应的备选理由
+和测试源码片段。全部引文均需回查未改动的原件字节。
+[生成方法](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/private/reviews/reviews-ops/render.py)
+· [实际展示记录](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/private/reviews/reviews-ops/presentation.json)
+· [额外字段定位](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/private/reviews/reviews-ops/additional-locations.json)
+
+|评审|整体支持 / 不支持 / 缺证|任务相关|证据范围|下一步|原件引用|
+|---|---|---|---|---|---:|
+|甲|152 / 70 / 0|152 / 0 / 70|152 / 0 / 70|152 / 0 / 70|1,198|
+|乙|170 / 52 / 0|172 / 27 / 23|172 / 0 / 50|170 / 0 / 52|1,802|
+
+分项列依次为支持、相反、证据不足。甲对没有合格整链的槽统一将分项记为不足，
+乙也记录部分成立和相反的维度。分项不能跨评审拼接。222 个已启动槽中，146 槽
+两人均支持，46 槽均不支持，30 槽整体判断分歧。共同支持者有 10 槽选择不同原文，
+其余 136 槽逐一核对两人实际选中的断言、条件、证据顺序和行动。
+CVRP 60 槽由已知运行背景的操作端核对，Warehouse 76 槽由独立上下文仅凭两份
+锁定稿及盲包核对。两份原始评分不作修改。对账不增加第三票。
+[原始分项和交叉计数](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/private/reviews/reviews-ops/initial-counts.json)
+
+冻结工具验过 444 份评审、3,000 条引用，原件检查全部通过。136 个相同区间中
+135 个语义一致。盲号 118 第 4 条回复里，甲认定 Phase 1 应用输入中的大类键，
+乙认定同一小类占车次数受大类与片区组合数约束。两者指向同一个三车回退动作，
+但第二个断言还需要数量下界的证据，按不同主张计。最终 **135 槽共同支持、
+46 槽共同不支持、41 槽分歧、78 槽未运行**。41 项分歧在主分析中取零，进入
+缺证敏感性。78 个未运行槽按冻结程序以确定的零产出保留在分母，不能把敏感性界
+解释为对补跑这 78 槽的预测。
+
+**实际盲法失效。** 甲乙各自对全部 222 个已启动槽都正确推断出 A/B/C。
+同源模型可能共享对题目及评分标准的偏好。双方隔离和字节通过都无法排除这一偏差。
+[原生审计](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/private/reviews/actual/native-review-audit.json)
+· [逐槽语义理由](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/private/reviews/actual/semantic-reconciliations.json)
+· [复核汇总](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/private/reviews/reviews-ops/summary.json)
+
+例如盲号 189 第 14 条响应按逐边整数计价得出固定闭环距离为 8，但把其中一边
+的几何长度误写成 2。两人都只接受整数结论。第 21 条笔记把该边更正为 √5，
+几何和约 9.0486，单边取整仍为 2。静态纠错不能证明交换算法实际运行或改善。
+
+### E3 两项对照均不完整
+
+各格为共同支持数，每格分配 25 槽。分层和总计均按原分配计算。
+
+|任务|每臂启动数|A 基线|B 当前会话观察与材料|C 再加入跨轮延续|
+|---|---:|---:|---:|---:|
+|CVRP 诊断|18|16|16|16|
+|CVRP 开放|18|2|5|5|
+|Warehouse 诊断|19|16|16|16|
+|Warehouse 开放|19|6|12|9|
+|合计|74|40|49|46|
+
+每层均覆盖三个任务。数值单位为百分点，按两项对照校正，置换检验各抽样 100,000 次。
+
+|对照|差值|配组同时区间|半宽|按任务聚类区间|分歧敏感性界|置换 p|
+|---|---:|---|---:|---|---|---:|
+|B−A|+9|[+0.86, +17.14]|8.14|[−15.84, +33.84]|[−7, +19]|0.01232|
+|C−B|−3|[−9.25, +3.25]|6.25|[−17.49, +11.49]|[−13, +12]|0.37551|
+
+两项点估计都低于预定的 +20 个百分点，按配组的算术分类均为
+`does_not_support_target_gain`。按任务聚类时 B−A 的分类变为 `insufficient`。
+两项分歧敏感性界都跨零。共享代理故障及存储停批使最终分类均为
+`incomplete`。不能据此确认观察有效、延续有害或排除实际增益。两轮正式批次
+分别保留，不合并、不续跑、不挑前缀重估。
+[冻结程序的完整分析](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/private/reviews/actual/native-incomplete-analysis.json)
+
+两类诊断合计每臂贡献 32 槽，共同支持数的臂间差异全来自开放研究。全部 41 个分歧
+也都出在开放研究。按配组第 1、2、3 位分别有 46、43、46 槽共同支持。106 个
+无候选槽有 75 个形成合格判断，75 个实际晋升槽有 46 个形成合格判断。研究判断和
+算法晋升分别报告。逐槽外层墙钟合计 205,853.98 秒，32 槽输入和输出 token 缺计量，
+已知合计分别为 189,541,958 和 4,256,673。模型按注册的 6.2 Sol 配置运行，
+后端权重版本不可独立确认。
+
+## 正式晋升与 P7 交接复核
+
+首版把操作台账中的 `completed` 当成全部晋升，漏掉了第 21、85、147 槽。
+三槽均为 Warehouse 诊断 C，均在第三段 frozen 评价后晋升，之后触及调用上限。
+复核逐槽读取终态版本、最后一次晋升、同一分支的 Contract、Verification、canary、
+Protocol 和 Decision，并核对实际求解源码与完整 champion。原 `resource_stop`
+处置不变。按原分配导出 300 行交接，冻结的 `handoff` 命令复算结果逐项一致。
+[提名汇总](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/private/p7-exposure-postrun/nomination-summary.json)
+· [逐槽机会和证据](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/private/p7-exposure-postrun/nominations.json)
+· [交接表](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/private/p7-exposure-postrun/handoff-cli.json)
+
+|问题|进入正式评价的候选链|入段时剩余额度足够走最短晋升路径|A 晋升|B 晋升|C 晋升|
+|---|---:|---:|---:|---:|---:|
+|Warehouse|179|97|19|18|19|
+|CVRP|199|98|7|8|4|
+
+Warehouse 最少需三段，CVRP 最少需四段。表中同一槽可进入多条候选链。
+按槽计 75 项可核验提名、106 项无候选、41 项提名不完整、78 项未启动。
+六个 P7 预留位置中，第 7–9 槽 CVRP 和第 10 槽 Warehouse A 均无候选。
+仅第 11、12 槽 Warehouse B/C 有提名，其他 73 项未获确认预算。
+
+评测侧复查 753 份正式指标、8,766 条实例侧路径、2,640 份公开索引与 6,823 份
+B/C 轨迹，核对了 329 个不同回读区间，其中 290 个覆盖完整正文。本批识别范围内
+的实际曝光缺口为零。合入已登记历史、预先可见输入和保留源码后，CVRP 人口
+37 条、两项 Warehouse 各 41 条面板路径未见路径、字节或归一化冲突。
+原批次 268 条实际路径仍无从复核，三个检查均为 `unverified`。静态检查也无法
+排除任意编码或动态推导的语义同例。独立确认启动数为零，E4 保持待证。
+[实际曝光审计](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/private/p7-exposure-postrun/aggregate.json)
+· [历史缺口](/home/clawd/research/scion-experiments/v05-p6-formal-sol62-20261206/private/p7-exposure-postrun/unresolved-endpoint-proof-audit.json)
+
+## 观察和跨会话回读
+
+每臂分配 100 槽，均启动 74 槽。下表按原始响应计请求，按执行记录计实际启动。
+完整有效指 subject 返回完成、完整捕获且数据有效。分析脚本的完成另计。
+
+|臂|发出 observe 的槽|请求|subject 启动|完整有效|analysis 启动并完成|test_patch 请求|
+|---|---:|---:|---:|---:|---:|---:|
+|A|0|0|0|0|0|149|
+|B|16|17|15|12|2|142|
+|C|9|22|18|14|1|137|
+
+第 193 槽另有 3 次分析请求在启动前收到 `INPUT_INVALID`。7 次 subject 受限且仅
+部分捕获。19 次 C 臂实际观察中包含同一槽多次试验。受限输出、工具请求和
+正式评价分别登记。只有证据能支撑判断且实际影响选择时才可能形成研究结论。
+
+C 臂有 57 槽、77 次后续 H 在首个请求中收到非空、可用、类别为源码和输入之外
+的旧条目并获得模型回复。这个口径包含请求和脚本，只衡量可见机会，未筛选内容
+是否相关。63 槽取得延续目录下的 206 个非空回读区间，其中 202 个是源码。
+按槽内路径与起止位置去重，89 个区间首次出现时还在第一轮 H。只看第二轮及
+以后 H 首次获得的 117 个区间，53 槽中共有 113 个源码区间和 4 个其他正文区间。
+源码可以用于核对继承条件，目录读取总数会高估对先前研究结论的查阅。
+下表逐一复核 4 个其他正文区间、交付字节与后续动作。序号从槽内第
+1 条原始 trace 起算，交付指结果已进入请求的时点。
+
+|槽|交付|后续 H 的实际表述与限度|
+|---|---|---|
+|21|第 32 条，先前的 subject 输出|第 47 条讨论题面约束反例及正式历史。未见将该次完整执行结果用于选择的明确链条。|
+|105|第 40 条，上一 C 的笔记|第 51 条核对保留源码，排除未落地的 merge 重试，转向 DestroyRebuild，并限定先前两次观测的解释范围。|
+|139|第 23 条，先前的 subject 输出|第 31 条再请求实测，第 44 条比较同 seed 的两次装载观察。所述范围仅覆盖这组公开数据。|
+|193|第 44 条，上一 C 的笔记|第 50 条区分 SWAP* 草稿与当前保留源码，明确有限 A/A 诊断不能给出效果量或功效。|
+
+上述 4 次完整正文均与各自早先实物逐字节相符。这些记录可以定位进一步复核的链条，
+无法单凭回读断言改变行动的原因，也不单独给主终点加分。分配、实际机会、回读与
+双评结论需分开看。
+[过程计数](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/private/reviews/reviews-ops/process-summary.json)
+· [逐槽会话与回读](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/private/reviews/reviews-ops/process-rows.json)
 
 ## 工程设计与验收用例
 
@@ -148,12 +303,78 @@ python=/home/clawd/miniconda3/envs/claw/bin/python
 [原测算](/home/clawd/research/scion-experiments/v05-p6-recovery-preflight-20261212/storage-replay.json)逐项一致。
 [全量还原记录](/home/clawd/research/scion-experiments/v05-p6-recovery-preflight-20261212/maintenance-20261212/restore-report.json) · [复算记录](/home/clawd/research/scion-experiments/v05-p6-recovery-preflight-20261212/maintenance-20261212/verified-replay.json)
 
+### 12 月 13 日双评副本归档
+
+完整盲包的磁盘分配为 14.94 GiB。冷存归档 251.54 MiB，在线保留元数据和
+504 份引用文件共 269.57 MiB。压缩前用原件审计，压缩后用在线目录复算审计和
+整份正式分析，输出逐字节一致。另在新目录还原全部 150,928 个文件，比较完整
+归档，复核 9,492 条轨迹及全部原件引用，审计结果一致。仅清除本次解包副本。
+此步骤回收 14.43 GiB 评审临时占用，不能计入相对上次清理后的净新增空间。
+[压缩记录](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/private/reviews/actual/retention/compaction.json)
+· [完整还原核验](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/private/reviews/actual/retention/restore-check.json)
+· [精简目录复算](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/private/reviews/actual/retention/after-compaction-analysis.json)
+
+日常核对已引用证据，直接使用在线目录即可。需要回看未引用盲包文件时，
+下面命令把完整盲包解到新目录的 `packet/` 下。预留约 15 GiB 解包空间及主机余量。
+
+```bash
+study=/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208
+operator=/home/clawd/research/scion-experiments/v05-p6-next-preflight-20261207/operator
+python=/home/clawd/miniconda3/envs/claw/bin/python
+"$python" -B "$operator/compact-review-packet.py" "$study" --restore-to "${RESTORE_DIR:?set a fresh absolute path}"
+```
+
+### 12 月 13 日故障原件压缩和还原试验
+
+按预注册的就地留存要求，原件全部在线。试验限定在第 197、206、215、222 槽。
+核对这四槽没有成功响应、研究子进程和正式评价，索引仅含源码和输入投影。
+按槽排除首末文件、所有初评引用和第 206 槽的 400 报错。其余 746 份无可用账户
+401 轨迹和 749 份会话索引共 9.94 GiB。该子集来自故障期的 10.67 GiB，
+没有覆盖全部故障期文件。
+
+每槽一卷，存储相对路径。依次进行 zstd 完整性测试、tar 与原件比对、独立解包、
+全量清单和文件内容及权限比较。四卷共 **75.41 MiB**，1,495 个成员全部还原通过。
+只移除试验产生的解包目录。四份压缩卷继续保留，原始文件移除数量为零。
+全部 9,492 条原始轨迹、222 份终态及 222 份源码留存清单仍可读取。
+[试验边界](/home/clawd/research/scion-experiments/v05-p6-recovery-preflight-20261212/maintenance-20261212/incident/scope.md)
+· [逐卷结果与清单](/home/clawd/research/scion-experiments/v05-p6-recovery-preflight-20261212/maintenance-20261212/incident/rehearsal.json)
+· [最终核查](/home/clawd/research/scion-experiments/v05-p6-recovery-preflight-20261212/maintenance-20261212/incident/final-check.json)
+
+以第 197 槽为例，复查或解包使用新的私有空目录，其他三卷替换槽号。命令不会
+回写原 campaign。需要按历史绝对路径复核的原生工具仍直接读取在线原件。
+
+```bash
+(
+  set -eu
+  umask 077
+  archive=/home/clawd/research/scion-experiments/v05-p6-recovery-preflight-20261212/maintenance-20261212/incident/volumes/197.tar.zst
+  study=/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208
+  zstd -q --test "$archive"
+  tar --zstd --compare --file="$archive" -C "$study"
+  mkdir -m 700 -- "${RESTORE_DIR:?set a fresh absolute path}"
+  tar --zstd --extract --no-same-owner --file="$archive" -C "$RESTORE_DIR"
+  tar --zstd --compare --file="$archive" -C "$RESTORE_DIR"
+)
+```
+
+双评、交接和试验留存完成后可用 **33.84 GiB**，比上次清理后少约 0.69 GiB。
+若允许离线保留这批原件，按原件分配块与卷体积之差估计可节约约 9.87 GiB。
+原生调用清单及部分取证工具仍按原路径访问，直接移除会中断复查。当前按实测空间
+计算，距 300 槽均值情景差 9.89 GiB，距高用量情景差 18.07 GiB。后续独立批次
+应在冻结前确定原件是否可离线、读取时如何恢复原路径、失败时如何保留完整在线副本，
+并计入全量还原和并发写入的峰值。已封存批次继续沿用原要求。
+
+复核期间首次生成曝光表缺少输出子目录，补建后全部生成并以 `--check` 逐字节复核。
+交接脚本首次把终态中的相对源码路径当作绝对路径比较，改用冻结工具按本槽目录
+解析后逐项复查。最后一次文件盘点初版假定未运行槽也有 `trace_refs`，改为仅对
+已启动槽要求轨迹，并另核全部 300 项处置。上述调整只涉及离线复核工具。
+
 ## 后续正式验证方案（草案，尚未冻结或启动）
 
-1. **先结算已有证据。** 12 月 7 日批次和 12 月 10 日批次各保留原分母和
-   实际停止原因。本批按原双评要求先锁定两份独立初评，核对原件字节、最早合格
-   的判断与实际后续行动，保留分歧、无候选、未运行和未知敏感性。报告共享故障和
-   对照不完整。禁止挑出前 195 槽充当完整研究、只补 78 槽或混合两批。
+1. **已有证据已结算。** 12 月 7 日和 12 月 10 日停批各保留原分母和停止原因。
+   独立初评、原件审计、语义对账和分歧敏感性已归档。两批的 E3 都不完整。
+   后续评审设计应正视工具与材料暴露分组，以及静态诊断和开放判断的差异。
+   若调整评分规则，须在新批运行前独立说明并冻结，旧批结果维持原样。
 2. **准备可连续执行的条件。** 在旧批证据留存与盲评需求明确后，优先把已结算的
    冗余副本按既有流程做可核验冷存或换用有余量的存储。保留原始 trace、材料、
    评价数据和源码。按实际新顺序、目录和预留重算整批，逐组执行原有保护。
@@ -173,7 +394,7 @@ python=/home/clawd/miniconda3/envs/claw/bin/python
    在新部署目录复核全部命令、两问题三臂首轮投影、实际 case 绑定、
    源码留存与故障注入。运行期间不跨槽挪用余额，故障后不恢复终态。
 5. **P7 分开确认。** 本批原预留 7–12 槽中，CVRP 三槽和 Warehouse A 无候选，
-   Warehouse B/C 两槽记录晋升。仅保留来源待核，不能由其他晋升补位。两批既有
-   提名分别核对精确终态树、完整起点、实际曝光和独立性。历史 268 条实际实例
-   路径缺证仍在。新研究也只按每问题首个开放组三臂预留六位，最多 1,620 个
+   Warehouse B/C 两槽的晋升链和完整起点已复核。不能由其他晋升补位。本批
+   未增加实例曝光缺口，历史 268 条实际实例路径仍缺证。新研究也只按每问题
+   首个开放组三臂预留六位，最多 1,620 个
    求解子进程和 34,560 秒。先封存双评，按原条件独立确认后才判断最终验收与合并。

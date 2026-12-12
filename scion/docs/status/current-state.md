@@ -1,6 +1,6 @@
 # Scion Current State
 
-*Current as of: 2026-12-12 Beijing*
+*Current as of: 2026-12-13 Beijing*
 
 Enter through [`../../../AGENTS.md`](../../../AGENTS.md), then read
 [`../AGENT_ONBOARDING.md`](../AGENT_ONBOARDING.md), this snapshot,
@@ -61,13 +61,28 @@ accounted same-model generation probe succeeded. The unchanged planning variance
 requires 25 blocks per stratum at the 0.20 halfwidth target. The separate formal
 allocation started December 8 at 00:35:24 Beijing and stopped December 10 at
 09:48:47 on `formal_storage_floor`. The 300 assigned slots include 222 starts
-and 78 unstarted rows. There were 9,492 dispatches, 753 formal stages and 72
-promotions. All 8,766 reported case-side checks match the 72 durable formal
+and 78 unstarted rows. There were 9,492 dispatches and 753 formal stages.
+Native promotion checks found 75 promoted slots. The 72 normally completed
+slots omit three Warehouse runs (21, 85 and 147) that promoted before the
+call cap. All 8,766 reported case-side checks match the 72 durable formal
 cases. The last 27 slots had 3,007 synthetic no-account 401s and zero formal
 stages. Repeated publication of public inputs inflated the material index and
-traces. Both E3 contrasts remain incomplete. Independent reviews, byte checks,
-P7 exposure review and any eligible confirmations remain pending. Neither
-stopped allocation may be resumed, pooled or selectively filled.
+traces. Both E3 contrasts remain incomplete. Neither stopped allocation may be
+resumed, pooled or selectively filled.
+
+On December 13 two independent Codex contexts sealed 444 assessments.
+The native audit checked all 3,000 citations. There were 135 jointly supported
+conclusions, 46 joint negatives and 41 disputes. Both reviewers inferred all
+222 arm assignments correctly. Across 100 assigned slots per arm, A/B/C had
+40/49/46 jointly supported conclusions. B−A was +9 percentage points and
+C−B was −3. Both disagreement bounds include zero. All contrasts in the
+diagnostic strata were zero. The stopped study cannot establish either effect.
+[Dual review and incomplete analysis](../experiments/v0.5/v05-p6-replication-postrun-20261212.md#双评与主终点)
+
+The offline P7 handoff covers all 300 rows. Only Warehouse slots 11 and 12
+have nominations within the six reserved comparisons. The new exposure audit
+found no additional gaps. The 268 unresolved historical paths still leave
+independence unverified. No confirmation ran.
 [Replication terminal and repair](../experiments/v0.5/v05-p6-replication-postrun-20261212.md)
 · [Offline recovery checks](/home/clawd/research/scion-experiments/v05-p6-recovery-preflight-20261212)
 · [Formal terminal and follow-up](../planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md#后续正式验证准备)
@@ -87,7 +102,11 @@ Storage replay puts the two 300-slot scenarios at 43.73 and
 December 12 cleanup freed 5.87 GiB, leaving 34.53 GiB available. All native
 evidence and the 23 P7-reserved copies remain online. For the other 750
 operator duplicates, use the [verified restore and storage replay instructions](../experiments/v0.5/v05-p6-replication-postrun-20261212.md#12-月-12-日留存整理).
-No new formal launch.
+On December 13 the generated review packet passed full restoration and a
+repeat native audit. Four incident volumes compressed 9.94 GiB to 75.41 MiB.
+All originals remain at their frozen paths. Available space after review and
+retention was 33.84 GiB. No new formal launch.
+[Storage and restore checks](../experiments/v0.5/v05-p6-replication-postrun-20261212.md#12-月-13-日故障原件压缩和还原试验)
 
 The preceding November 15 request explicitly authorizes the fixed P5b real-provider
 matrix. P5b is terminal. Its two reviews cover all eight slots, with two
