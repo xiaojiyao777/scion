@@ -1,6 +1,6 @@
 # Scion v0.5 Continuous Algorithm Research Design
 
-*Working branch: `codex/v0.5-dev` · Current as of: 2026-12-08 Beijing*
+*Working branch: `codex/v0.5-dev` · Current as of: 2026-12-12 Beijing*
 
 Follow [`../AGENTS.md`](../AGENTS.md) and
 [`current-state.md`](docs/status/current-state.md) before acting.
@@ -376,12 +376,22 @@ the sole execution checklist):
   [Formal review](docs/planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md#后续正式验证准备)
 - [x] Freeze and launch a separate formal P6 study under the original precision
   criterion. Verify the CVRP baseline, 72 absolute formal cases and guarded
-  serial storage before generation. The first slot settled with four evaluated
-  stages, exact case retention and no promotion. The next slot started in order.
+  serial storage before generation.
   [New formal preregistration and launch](docs/experiments/v0.5/v05-p6-formal-replication-preregistration-20261208.md)
-- [ ] Reconcile all 300 new dispositions and exact actual-input exposure.
-  Lock independent reviews and native byte/semantic checks, then compute both
-  formal contrasts and the reserved P7 handoff.
+- [x] Reconcile 300 dispositions after the second formal batch stopped on the
+  storage floor. Preserve 222 starts, 78 unstarted slots and both incomplete E3
+  contrasts. Audit the 8,766 case-side resolutions and the proxy failure interval.
+  [Replication terminal and repair](docs/experiments/v0.5/v05-p6-replication-postrun-20261212.md)
+- [x] Fix repeated publication of historical public inputs and add an explicit
+  shared proxy hold. Exercise both problems for 192 consecutive failures and
+  replay serial stop and retention with missing traces. Recompute storage needs
+  using 65 pre-incident blocks and document a prospective validation plan.
+- [ ] Check sustained provider capacity and retained storage before a separate
+  freeze. A new allocation is pending. Keep the original precision criterion,
+  double review and independent confirmation requirements.
+- [ ] Lock independent reviews of the stopped replication and native byte/semantic
+  checks, then report the incomplete contrasts and reserved P7 handoff. Recheck
+  actual exposure evaluator-side. No selective reruns or pooling.
 - [x] Freeze P7's independent synthetic populations, disjoint panels and
   confirmation allocation rule. Check each problem's native fixed-funnel CLI.
   [Private panel freeze](docs/experiments/v0.5/v05-p7-private-confirmation-freeze-20261201.md)

@@ -477,6 +477,7 @@ class TransportMixin:
             raise LLMProviderError(
                 f"Local provider proxy temporarily unavailable: {exc}",
                 retry_after=_LOCAL_PROXY_UNAVAILABLE_RETRY_AFTER_SEC,
+                proxy_unavailable=True,
             ) from exc
         if status_code in {401, 403} or _is_auth_error_text(err_str):
             raise LLMAuthError(f"API authentication failed: {exc}") from exc

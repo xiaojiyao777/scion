@@ -6,7 +6,7 @@ import yaml
 import pytest
 
 from scion.problem.contracts import LowerBoundEstimate, ProblemAdapter
-from scion.problem.loader import load_problem_adapter
+from scion.problem.loader import load_problem_adapter, load_problem_spec_v1_from_yaml
 from scion.problem.objectives import compare_lexicographic
 from scion.problem.spec import ProblemSpecV1, ObjectiveMetricSpec
 from scion.problem.milp_bounds import compute_optimum_gap, OptimumGapReport
@@ -25,9 +25,7 @@ WAREHOUSE_YAML = os.path.join(
 class TestWarehouseAdapter:
     @pytest.fixture
     def spec(self) -> ProblemSpecV1:
-        with open(WAREHOUSE_YAML) as f:
-            data = yaml.safe_load(f)
-        return ProblemSpecV1(**data)
+        return load_problem_spec_v1_from_yaml(WAREHOUSE_YAML)
 
     @pytest.fixture
     def adapter(self, spec: ProblemSpecV1):
@@ -37,9 +35,7 @@ class TestWarehouseAdapter:
         assert isinstance(adapter, ProblemAdapter)
 
     def test_load_canary_instance(self, adapter, spec: ProblemSpecV1) -> None:
-        if not spec.canary_case_path or not os.path.isfile(spec.canary_case_path):
-            pytest.skip("canary instance not available")
-        instance = adapter.load_instance(spec.canary_case_path)
+        instance = adapter.load_instance(os.path.join(spec.root_dir, spec.canary_case_path))
         assert hasattr(instance, "orders")
         assert len(instance.orders) > 0
 

@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from scion.core.execution_outcome import (
+    PROVIDER_PROXY_UNAVAILABLE,
     PROVIDER_TRANSIENT_RETRIES_EXHAUSTED,
     ExecutionOutcome,
 )
@@ -113,6 +114,7 @@ _OPERATIONAL_HISTORY_STAGES = frozenset(
 )
 _OPERATIONAL_HISTORY_REASON_CODES = frozenset(
     {
+        PROVIDER_PROXY_UNAVAILABLE,
         PROVIDER_TRANSIENT_RETRIES_EXHAUSTED,
         "PROVIDER_CALL_BLOCKED_INFRA",
         "PROVIDER_BALANCE_EXHAUSTED",

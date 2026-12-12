@@ -40,6 +40,7 @@ class ResourceEnvelope:
     provider_call_cap: int | None = None
     outer_hardwall_sec: int | None = None
     provider_transient_retries: int = 0
+    stop_on_proxy_unavailable: bool = False
 
     def __post_init__(self) -> None:
         _validate_optional_positive_int(
@@ -51,6 +52,8 @@ class ResourceEnvelope:
             field="outer_hardwall_sec",
         )
         _validate_provider_transient_retries(self.provider_transient_retries)
+        if type(self.stop_on_proxy_unavailable) is not bool:
+            raise TypeError("stop_on_proxy_unavailable must be a boolean")
 
     def to_primitive(self) -> dict[str, int]:
         value: dict[str, int] = {}
@@ -60,6 +63,8 @@ class ResourceEnvelope:
             value["outer_hardwall_sec"] = self.outer_hardwall_sec
         if self.provider_transient_retries:
             value["provider_transient_retries"] = self.provider_transient_retries
+        if self.stop_on_proxy_unavailable:
+            value["stop_on_proxy_unavailable"] = True
         return value
 
 
@@ -76,6 +81,7 @@ def normalize_resource_envelope(value: Any | None) -> ResourceEnvelope:
         "provider_call_cap",
         "outer_hardwall_sec",
         "provider_transient_retries",
+        "stop_on_proxy_unavailable",
     }
     unknown = [key for key in value if key not in allowed]
     if unknown:
@@ -84,6 +90,7 @@ def normalize_resource_envelope(value: Any | None) -> ResourceEnvelope:
         provider_call_cap=value.get("provider_call_cap"),
         outer_hardwall_sec=value.get("outer_hardwall_sec"),
         provider_transient_retries=value.get("provider_transient_retries", 0),
+        stop_on_proxy_unavailable=value.get("stop_on_proxy_unavailable", False),
     )
 
 

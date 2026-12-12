@@ -381,6 +381,7 @@ def compose_campaign_services(
         get_champion=lambda: owner._champion,
         step_history=owner._step_history,
         mark_balance_exhausted=lambda: _mark_balance_exhausted(owner),
+        stop_on_proxy_unavailable=owner._resource_envelope.stop_on_proxy_unavailable,
         code_research_limits=owner._code_research_limits,
         code_development_evaluator=owner._code_development_evaluator,
         public_research=owner._public_research,

@@ -1,6 +1,6 @@
 # Scion Current State
 
-*Current as of: 2026-12-08 Beijing*
+*Current as of: 2026-12-12 Beijing*
 
 Enter through [`../../../AGENTS.md`](../../../AGENTS.md), then read
 [`../AGENT_ONBOARDING.md`](../AGENT_ONBOARDING.md), this snapshot,
@@ -59,15 +59,32 @@ assignments remain in the original ledger. Disk had 49.22 GiB free against the
 audit checked 1,234 citations, with six matching task conclusions. A separately
 accounted same-model generation probe succeeded. The unchanged planning variance
 requires 25 blocks per stratum at the 0.20 halfwidth target. The separate formal
-allocation started December 8 at 00:35:24 Beijing. Its first Warehouse diagnostic
-slot settled with 38 successful `gpt-6.2-sol` responses, four evaluated stages and
-no candidate promotion. All 44 formal case-side path checks match the durable
-inputs. The next slot started in the frozen order.
-The fresh 300 slots use the same caps and independently drawn order. Both problems'
-72 formal cases use durable absolute paths. Six P7 rows were reserved, with
-actual-exposure review and independent confirmation pending.
-[Formal terminal and follow-up](../planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md#后续正式验证准备)
+allocation started December 8 at 00:35:24 Beijing and stopped December 10 at
+09:48:47 on `formal_storage_floor`. The 300 assigned slots include 222 starts
+and 78 unstarted rows. There were 9,492 dispatches, 753 formal stages and 72
+promotions. All 8,766 reported case-side checks match the 72 durable formal
+cases. The last 27 slots had 3,007 synthetic no-account 401s and zero formal
+stages. Repeated publication of public inputs inflated the material index and
+traces. Both E3 contrasts remain incomplete. Independent reviews, byte checks,
+P7 exposure review and any eligible confirmations remain pending. Neither
+stopped allocation may be resumed, pooled or selectively filled.
+[Replication terminal and repair](../experiments/v0.5/v05-p6-replication-postrun-20261212.md)
+· [Offline recovery checks](/home/clawd/research/scion-experiments/v05-p6-recovery-preflight-20261212)
+· [Formal terminal and follow-up](../planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md#后续正式验证准备)
 · [Fresh formal preregistration and launch](../experiments/v0.5/v05-p6-formal-replication-preregistration-20261208.md)
+
+The December 12 repair keeps closed public inputs readable without repeated
+publication. On both problems, 192 scripted failures left material projections
+unchanged after the first publication. The explicit `--stop-on-proxy-unavailable`
+policy with zero redispatches stopped on one synthetic proxy response. Five
+offline serial trials exercised retention and unstarted rows, including missing
+traces. The non-slow run had 3,340 passes and one skip. The skipped canary
+passed separately after correcting its test paths. The new 15-case module also
+passed separately. Both scripted problem controls passed again with the stop
+enabled. All eight CLI runs reached the next H after screening and Decision.
+Storage replay puts the two 300-slot scenarios at 43.73 and
+51.91 GiB of available space at admission, including operating reserves. The
+host had about 29 GiB available before these tests. No new formal launch.
 
 The preceding November 15 request explicitly authorizes the fixed P5b real-provider
 matrix. P5b is terminal. Its two reviews cover all eight slots, with two

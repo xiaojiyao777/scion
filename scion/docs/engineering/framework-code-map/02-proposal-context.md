@@ -92,6 +92,12 @@ selects host source roots and reuses draft materialization/preflight/config upda
 `session.py` owns phase-scoped append/read/search/observe, safe metadata, raw-byte
 files and explicit frozen H handoff. Its inputs have no provider filesystem paths.
 
+[`ResearchContinuity.publish_session`](../../../scion/observation/continuity.py)
+publishes the controller's original fixtures once and the current session's own
+files on close. Previously published and imported inputs keep their existing
+refs and provenance. Reopening H without creating files leaves the corpus
+unchanged. Per-session indexes and per-dispatch traces still record each attempt.
+
 `ProposalPipeline` passes one observation session to the existing bounded H/C
 loops. `HypothesisResearchSession` freezes selected files on successful finalize
 or K2 select; `ProposalAttempt.research_handoff` carries that ordinary companion

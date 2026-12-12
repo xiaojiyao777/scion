@@ -71,6 +71,33 @@ def test_switches_are_independent(tmp_path, observation, materials):
         assert read(second, visible[0]["ref"]) == b"negative evidence"
 
 
+@pytest.mark.parametrize("warehouse", [False, True])
+def test_readable_history_is_never_republished_by_empty_attempts(tmp_path, warehouse):
+    old = make_controller(tmp_path / "old", warehouse=warehouse)
+    opened(old).close()
+    ctrl = make_controller(tmp_path / "new", imports=[old.continuity.root], warehouse=warehouse)
+    first = opened(ctrl)
+    a = note(first, "same observation")
+    first.close()
+    second = opened(ctrl)
+    b = note(second, "same observation")
+    second.close()
+    assert a["ref"] != b["ref"]
+    index = ctrl.continuity.root / "index.json"
+    published = index.read_bytes()
+    for _ in range(5):
+        opened(ctrl).close()
+        assert index.read_bytes() == published
+    fresh = opened(ctrl)
+    notes = [e for e in fresh.entries if e["kind"] == "note"]
+    assert [e["origin_ref"] for e in notes] == [a["ref"], b["ref"]]
+    assert all(read(fresh, e["ref"]) == b"same observation" for e in notes)
+    # One distinct imported set, the local set and the original live fixtures.
+    inputs = [e for e in fresh.entries if e["phase"] == "public"]
+    assert len(inputs) == 3 * len(ctrl.fixtures)
+    assert all(read(fresh, e["ref"]) for e in inputs)
+
+
 def test_old_h_and_c_materials_are_h_only_and_revisions_keep_bytes(tmp_path):
     ctrl = make_controller(tmp_path)
     h = opened(ctrl)

@@ -11,6 +11,7 @@ from scion.core.code_research_limits import CodeResearchLimits
 from scion.core.research_lifecycle import ResearchConclusion
 from scion.observation.config import PublicResearchStop
 from scion.core.execution_outcome import (
+    PROVIDER_PROXY_UNAVAILABLE,
     PROVIDER_TRANSIENT_RETRIES_EXHAUSTED,
     ExecutionOutcome,
     ExecutionOutcomeRecord,
@@ -108,6 +109,7 @@ class ProposalPipeline:
     check_research_stop: Callable[[str], None] | None = None
     record_hypothesis_candidate_completed: Callable[[], None] | None = None
     record_hypothesis_candidate_selected: Callable[[], None] | None = None
+    stop_on_proxy_unavailable: bool = False
     _hypothesis_rejection_counts: dict[str, int] = field(
         default_factory=dict,
         init=False,
@@ -478,6 +480,15 @@ class ProposalPipeline:
         balance: bool = False,
         hypothesis_research_provider_calls: int = 0,
     ) -> ExecutionOutcomeRecord:
+        if (self.stop_on_proxy_unavailable and isinstance(error, LLMProviderError)
+                and error.proxy_unavailable):
+            return self._outcome(
+                phase=phase,
+                outcome=ExecutionOutcome.BLOCKED_INFRA,
+                reason_code=PROVIDER_PROXY_UNAVAILABLE,
+                detail="Local proxy reported no usable account",
+                error=error,
+            )
         call_cap_exhausted = isinstance(error, ProviderCallCapExhausted)
         transient_provider_failure = isinstance(
             error,

@@ -39,7 +39,7 @@ from scion.proposal.llm.errors import (
     LLMTransportError,
 )
 from scion.proposal.llm_client import LLMClient
-from scion.tests.unit.core.proposal_pipeline_test_support import _pipeline
+from scion.tests.unit.core.proposal_pipeline_test_support import FakeCreative, _pipeline
 
 
 class _SequenceClient:
@@ -825,6 +825,43 @@ def test_cross_layer_proxy_unavailability_exhaustion_is_attempt_local(
     assert budget.used == 3
     assert _skip_real_redispatch_backoff == [20.0 * 60.0, 20.0 * 60.0]
     assert [trace["attempt_index"] for trace in _traces(tmp_path)] == [0, 1, 2]
+
+
+@pytest.mark.parametrize("phase", ["hypothesis", "code"])
+@pytest.mark.parametrize("message,expected,reason", [
+    ("HTTP 401: Not authenticated. Please login first at /",
+     ExecutionOutcome.BLOCKED_INFRA, "PROVIDER_PROXY_UNAVAILABLE"),
+    ("HTTP 401: Not authenticated. Please login first at /other",
+     ExecutionOutcome.BLOCKED_INFRA, "PROVIDER_CALL_BLOCKED_INFRA"),
+    ("HTTP 503: Not authenticated. Please login first at /",
+     ExecutionOutcome.RESEARCH_REJECTED, PROVIDER_TRANSIENT_RETRIES_EXHAUSTED),
+    ("HTTP 429: rate limited",
+     ExecutionOutcome.RESEARCH_REJECTED, PROVIDER_TRANSIENT_RETRIES_EXHAUSTED),
+    ("Error code: 429 - {'error': {'code': 'usage_limit_reached'}}",
+     ExecutionOutcome.RESOURCE_EXHAUSTED, "PROVIDER_BALANCE_EXHAUSTED"),
+])
+def test_shared_proxy_policy_only_holds_exact_unavailability(tmp_path, phase, message, expected, reason):
+    client = _ClassifyingSequenceClient([Exception(message)])
+    budget = ProviderCallBudget(192)
+    creative = CreativeLayer(client, trace_dir=str(tmp_path / "traces"), provider_call_budget=budget)
+    pipeline, branch, _, balance = _pipeline(creative=creative)
+    pipeline.stop_on_proxy_unavailable = True
+    attempt = (pipeline.generate_hypothesis(branch) if phase == "hypothesis"
+               else pipeline.generate_code(branch, FakeCreative().hypothesis))
+    assert attempt.execution_outcome.outcome is expected
+    assert attempt.execution_outcome.reason_code == reason
+    assert balance["value"] == (reason == "PROVIDER_BALANCE_EXHAUSTED")
+    assert len(client.calls) == budget.used == len(_traces(tmp_path)) == 1
+    assert pipeline.step_history == [] and pipeline._hypothesis_rejection_counts == {}
+
+
+def test_shared_proxy_policy_requires_explicit_boolean():
+    assert "stop_on_proxy_unavailable" not in ResourceEnvelope().to_primitive()
+    settings = {"stop_on_proxy_unavailable": True}
+    assert normalize_resource_envelope(settings).to_primitive() == settings
+    for value in (1, "true", None):
+        with pytest.raises(TypeError):
+            normalize_resource_envelope({"stop_on_proxy_unavailable": value})
 
 
 def test_cross_layer_cap_blocks_retry_as_resource_without_second_dispatch(

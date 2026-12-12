@@ -196,8 +196,10 @@ class ResearchContinuity:
         return rows
 
     def publish_session(self, session):
-        entries = [deepcopy(e) for e in session.entries if e["ref"] in session.own_refs
-                   or (e["phase"] == "public" and e["ref"] not in self.local_refs)]
+        # Historical and imported fixtures are readable but are not new inputs.
+        # Their projected refs differ from the original local fixture refs.
+        entries = [deepcopy(e) for e in self.controller.fixtures if e["ref"] not in self.local_refs]
+        entries.extend(deepcopy(e) for e in session.entries if e["ref"] in session.own_refs)
         for entry in entries:
             entry.update(branch=session.branch, session=session.ordinal)
         if entries:

@@ -17,6 +17,13 @@ opt-in investigation mode only, an open H may conclude research without H/C
 export or formal credit; its typed operational terminal is separate from scientific
 validity. It does not loosen veto, ready, held-out or completed-Decision boundaries.
 
+On 2026-12-12 V3 adopted an opt-in shared proxy stop for v0.5. With
+`--stop-on-proxy-unavailable`, the exact no-usable-account response at the
+end of the configured dispatch sequence holds the invocation as blocked
+infrastructure. P6 selects zero redispatches. Ordinary temporary errors and
+the default v0.4 behavior below remain unchanged. The material publication
+fix keeps historical entries readable without publishing them again.
+
 V3 is the sole architecture authority for component ownership and control
 boundaries. This addendum records the smaller v0.4 runtime selected after the
 warehouse/CVRP experiment audit. It prevents old implementation examples from

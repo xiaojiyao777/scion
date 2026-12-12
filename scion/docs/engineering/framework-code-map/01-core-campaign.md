@@ -1,5 +1,15 @@
 # Core Campaign
 
+## v0.5 shared proxy stop (2026-12-12)
+
+[`ResourceEnvelope`](../../../scion/core/resource_envelope.py) records the optional
+`stop_on_proxy_unavailable` setting. The [transport](../../../scion/proposal/llm/transport.py)
+marks the exact local no-account response on the existing temporary provider error.
+Once configured redispatches end, [ProposalPipeline](../../../scion/core/proposal_pipeline/facade.py)
+uses the flag to hold H or C with `PROVIDER_PROXY_UNAVAILABLE`. This operational
+reason stays out of algorithm history. The [P6 operator](../../../tools/p6_shared_proxy.py)
+checks native terminals before admitting another slot. The default remains attempt-local.
+
 ## v0.5 explicit investigation lifecycle (2026-11-21)
 
 [`core/research_lifecycle.py`](../../../scion/core/research_lifecycle.py) validates

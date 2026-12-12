@@ -77,6 +77,17 @@ redispatch 或 scheduler-forward。仅匹配已知 quota code 或精确 usage-li
 消息；普通速率限制不升级为额度耗尽。恢复额度后重新检查 provider 并使用 fresh
 campaign，不续跑 terminal root，也不把故障写为算法研究失败。
 
+v0.5 的共享代理批次可显式传入 `--stop-on-proxy-unavailable`。仅当最终派发遇到上述
+精确 401 时，原生 H/C 以 `BLOCKED_INFRA / PROVIDER_PROXY_UNAVAILABLE` 停止。
+开关记录在 `resource_envelope.json`。保持默认关闭的运行仍按短暂故障处理。
+新 P6 正式载体各臂统一冻结 `--provider-transient-retries 0` 和末尾的独立开关。
+用 [p6_shared_proxy.py](../../tools/p6_shared_proxy.py) 的 `guarded_options(argv)`
+读取开关前的键值对，原有参数集合、逐项预算和数据校验全部保留。调用
+`run_guarded_batch(carrier.run_batch, plan, log_dir, key, ...)` 并传入既有
+`launch/preflight/collect/preserve`。检查本槽终态、原件、源码与每个剩余槽的
+`not_run`。出现 `provider_proxy_unavailable` 时调查共享路由，不能据此填写真实
+额度或把调用数当作上游收费次数。历史批次不改配置、不补行。
+
 v0.4 production Scheduler 默认最多允许三个 active research branches，并按
 state priority/FIFO 选择 runnable branch。一个 branch 仍表示一个可持续深入的
 自然研究方向，不用 host-authored diversity/mechanism gate 强制分流。Contract
@@ -279,7 +290,7 @@ test ! -e "$CAMPAIGN_DIR/research_history.jsonl" || \
 - Contract/Verification rejection、已开始 session 的局部资源边界，以及耗尽的
   typed transient/rate-limit provider 尝试，记录 attempt-local
   `RESEARCH_REJECTED` 后 scheduler-forward 到新 H，且不计 formal round；真实
-  auth/balance、全局 provider cap、中断和未分类基础设施故障保持各自 typed 结果。
+  auth/balance、显式选择的代理不可用停止、全局 provider cap、中断和未分类基础设施故障保持各自 typed 结果。
 
 ### 9.2 Hypothesis 与 Patch Contract
 

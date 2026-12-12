@@ -391,6 +391,11 @@ def register_run_command(app: typer.Typer) -> None:
                 "honored; SDK retries remain disabled)"
             ),
         ),
+        stop_on_proxy_unavailable: bool = typer.Option(
+            False,
+            "--stop-on-proxy-unavailable",
+            help="Stop if the final dispatch reports the local proxy has no usable account",
+        ),
         outer_hardwall_sec: int | None = typer.Option(
             None,
             "--outer-hardwall-sec",
@@ -475,6 +480,7 @@ def register_run_command(app: typer.Typer) -> None:
                 provider_call_cap=provider_call_cap,
                 outer_hardwall_sec=outer_hardwall_sec,
                 provider_transient_retries=provider_transient_retries,
+                stop_on_proxy_unavailable=stop_on_proxy_unavailable,
             )
             validate_investigation(run_intent=run_intent, formal_stage_limit=formal_stage_limit,
                 public_research=public_research_value, research_input=research_input_value,

@@ -85,9 +85,11 @@ class LLMProviderError(LLMError):
         message: str,
         *,
         retry_after: float | None = None,
+        proxy_unavailable: bool = False,
     ) -> None:
         super().__init__(message)
         self.retry_after = retry_after
+        self.proxy_unavailable = proxy_unavailable
 
 
 class LLMFormatError(LLMError):
