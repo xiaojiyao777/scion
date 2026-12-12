@@ -2,7 +2,7 @@
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Stage: v0.5 design](https://img.shields.io/badge/stage-v0.5%20design-blue.svg)](#)
+[![Stage: v0.5 validation](https://img.shields.io/badge/stage-v0.5%20validation-blue.svg)](#)
 
 **Scion**（嫁接/分支）是一个研究项目，探索如何利用 LLM 的推理能力持续改进
 problem-owned、完整且可运行的组合优化算法对象。与传统的 LLM+进化算法方法不同，
@@ -14,12 +14,9 @@ deterministic Decision 保留必要的安全和科学边界。
 > the current handoff it names. Do not infer current experiment state or
 > authority from the historical results below.
 
-**v0.4 机制阶段已收官，原科学成功验收部分达成。** Warehouse 独立保留收益已接受，
-CVRP 独立保留收益仍未确认，继续跨版本跟踪。`v0.4` tag 已发布并合入主分支 `master`；
-项目正式进入 `codex/v0.5-dev` 上的 v0.5 设计研发阶段，围绕持续算法问题、
-自主公开观察实验和研究材料延续展开。详见
-[收官依据](scion/docs/planning/v0.4/v04-stage-review-and-v05-research-mechanism-proposal-20261114.md)与
-[v0.5 机制及验收设计](scion/design/v0.5/README.md)。v0.5 观察/材料能力尚未实施。
+**v0.5 正在验证研究机制。** 公开观察、跨轮材料和调查会话已实现。P5 已按原标准验证真实研究能力。两批正式 P6 均提前停止，机制效果和 P7 独立算法收益仍待验证。见[当前状态](scion/docs/status/current-state.md)、[设计与验收](scion/design/v0.5/README.md)及[机制复盘](scion/docs/planning/v0.5/v05-research-review-and-p6-next-20261213.md)。
+
+[v0.4 机制阶段已收官](scion/docs/planning/v0.4/v04-stage-review-and-v05-research-mechanism-proposal-20261114.md)，标签已合入 master。Warehouse 既有独立保留收益已接受，CVRP 原基线的独立保留收益仍待证。
 
 ## 项目结构
 
@@ -183,7 +180,7 @@ CVRP baseline 报告：
 
 ## ⚙️ Scion Framework
 
-`scion/` 是核心框架实现，当前 v0.4 仅保留 V3 直接研究路径、科学协议、最小事件记录和本地子进程隔离。
+`scion/` 是核心框架实现，在 V3 直接研究路径上支持公开调查和材料延续，保持原正式科学协议与隔离边界。
 
 | 模块 | 职责 |
 |------|------|

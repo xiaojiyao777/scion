@@ -1,5 +1,11 @@
 # v0.5 研究实验
 
+[当前状态](../../status/current-state.md) · [机制复盘和下一次诊断](../../planning/v0.5/v05-research-review-and-p6-next-20261213.md)
+
+- [跨 attempt 材料复用复算](v05-p6-material-reuse-diagnostic-20261213.md)区分内容可见、送达、解释修正、主张和证据时刻。
+- [P6 故障原件归档与恢复](v05-p6-replication-postrun-20261212.md#故障原件冷存与恢复)记录冷存例外。全量原路径复查前先恢复。
+- [正式首批终态与原件审计](../../planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md#正式-p6-停批与后续证据)记录 120/300 启动、鉴权停批及结果限制。
+
 - [P6 独立正式对照终态、双评与留存](v05-p6-replication-postrun-20261212.md)记录 222 个已启动槽、78 个未运行槽、135 项共同判断和 75 次晋升。两项 E3 对照均不完整，P7 独立性待证。
 - [P6 独立正式对照预注册](v05-p6-formal-replication-preregistration-20261208.md)记录 300 个 fresh 槽的冻结、存储准入、双评和 P7 预留。
 

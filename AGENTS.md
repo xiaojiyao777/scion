@@ -1,32 +1,23 @@
-# Scion Agent Entry
+# Scion agent entry
 
-This file is the single entry point for a new agent working in this repository.
-It is a routing document, not another project-state or authority record.
+Scion studies how an agent can improve a complete combinatorial solver over time.
+Keep the research question, the runnable branch and independent evidence distinct.
 
-## Read in this order
+## Start with the live task
 
-Before changing code, documentation, or experiments, read these files in full:
+Read these short handoff files in order before changing code, docs or experiments.
 
-1. `scion/docs/AGENT_ONBOARDING.md` — stable Scion model, boundaries, and source map.
-2. `scion/docs/status/current-state.md` — replaceable current implementation and experiment snapshot.
-3. `scion/TASK.md` — accepted objective, active work, and next falsifiable rung.
-4. `scion/docs/READING_PROFILES.md` — choose one task-specific reading profile and load only what it names.
+1. [Onboarding](scion/docs/AGENT_ONBOARDING.md) explains the stable model and boundaries.
+2. [Current state](scion/docs/status/current-state.md) records what has actually been verified.
+3. [Task](scion/TASK.md) identifies the open question and the next check.
+4. [Reading profiles](scion/docs/READING_PROFILES.md) points to relevant designs, tests and evidence.
 
-If the task changes Scion core or a control boundary, also read, in order:
+Use the user's current scope and any applicable prior authorization. A dated plan,
+old command or historical permission is no reason to launch a fresh study.
+Keep the development assistant, experimental provider and independent reviewers
+separate. Never substitute a model from the chat for a frozen experimental model.
 
-1. `scion/design/scion-architecture-v3.md`
-2. `scion/design/scion-architecture-v3-v0.4-direct-runtime-addendum.md`
-
-For experiment work, use `scion/docs/operations/experiment-runbook.zh.md` and the
-specific preregistration, postrun, or terminal artifact named by current state.
-Do not start from historical planning, archived reports, raw run directories, the
-product-oriented root `README.md`, or `CLAUDE.md`; the latter is only a
-compatibility pointer back to this entry path.
-
-## Verify the live checkout
-
-Documentation records a snapshot, not live process state. Before acting, run the
-ordinary read-only checks below and reconcile any difference with the user:
+Check the live checkout and process state before acting.
 
 ```bash
 git status --short --branch
@@ -34,21 +25,29 @@ git log -5 --oneline --decorate
 tmux list-panes -a -F '#{session_name}\tdead=#{pane_dead}\tstatus=#{pane_dead_status}\tpid=#{pane_pid}' 2>/dev/null || true
 ```
 
-Read only the exact experiment paths linked from `current-state.md`; do not scan or
-load all historical experiment roots by default. A dead tmux pane is operational
-evidence only. Scientific status comes from the corresponding terminal and metric
-artifacts.
+Reconcile discrepancies with the user. Check scientific status against terminal
+records, metrics and the registered analysis. A dead pane only describes a process.
+For experiments, read the [runbook](scion/docs/operations/experiment-runbook.zh.md)
+and the specific study linked by current state. Check retention before counting
+files. Follow explicit references within that study. Avoid bulk scans of old runs.
 
-## Scope guard
+## Protect the research boundaries
 
-Scion core must remain problem-neutral and gives the research agent a complete
-ordinary algorithm source workspace that can remain a branch's verified research
-head across successive attempts. Problem algorithms, objectives, feasibility
-rules, and telemetry meanings stay problem-owned. Current operator-shaped generic
-schema debt is named in `current-state.md`; do not extend it.
+Before core or control changes read [V3](scion/design/scion-architecture-v3.md)
+in full, then the [direct-runtime addendum](scion/design/scion-architecture-v3-v0.4-direct-runtime-addendum.md).
+V3 governs, including the public research and investigation extensions.
+Check the relevant module design, actual call path and failure tests.
 
-Do not add Trust/Hash authority, object identity, leases, signing, registration,
-receipts, duplicate closure, distribution, deployment, packaging, build, or service
-work. Do not replace long-lived algorithm research with host-selected mechanisms or
-incidental quality gates. Preserve necessary Contract, Verification, Protocol,
-held-out, feasibility, and deterministic Decision boundaries.
+- Keep core problem-neutral. Algorithms, objectives, feasibility and telemetry meanings
+  belong to the problem. Avoid extending legacy operator-shaped configuration.
+- Give the agent the complete safe algorithm workspace and preserve verified branch
+  heads. Keep hypothesis choice and experiments autonomous. Avoid host-selected
+  mechanisms, compulsory use of tools, hidden ranking and new quality gates.
+- Preserve Contract, Verification, veto, ready, Protocol, held-out isolation and
+  deterministic Decision. Keep offline assessments outside the research runtime.
+- Do not introduce Trust/Hash authority, object identity, leases, signing,
+  registration, receipts, duplicate closure, distribution, deployment, packaging,
+  build or service work.
+
+Update the live snapshot when evidence changes. Keep dated results and failures
+in their study reports. Use the root README for product context only.

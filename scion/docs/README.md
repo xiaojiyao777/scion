@@ -1,6 +1,6 @@
 # Scion Documentation Index
 
-*Last updated: 2026-11-15*
+*Last updated: 2026-12-13*
 
 The repository-level entry point is [`../../AGENTS.md`](../../AGENTS.md). This
 file is a subordinate index organized by document purpose; it does not define
@@ -23,7 +23,7 @@ it. A dated report never overrides the current handoff or current source.
 
 ## Directory Contract
 
-- `../design/`: architecture and design-source documents. V3 stays at the root; active next-version drafts live under `../design/v0.5/`; v0.4 sources remain historical/problem context for the current runtime.
+- `../design/`: architecture and design-source documents. V3 stays at the root; active module contracts live under `../design/v0.5/`; v0.4 sources remain historical/problem context for the current runtime.
 - `status/`: current project state. Keep this small and current.
 - `engineering/`: code maps and agentic-proposal engineering references.
 - `planning/`: task manifests, worklogs, closeouts, and readiness plans.
@@ -43,7 +43,7 @@ it. A dated report never overrides the current handoff or current source.
 - [Current task and boundary](../TASK.md)
 - [Agent onboarding](AGENT_ONBOARDING.md)
 - [Reading profiles](READING_PROFILES.md)
-- [Current state: v0.4 stage closed, v0.5 design](status/current-state.md)
+- [Current v0.5 verification status](status/current-state.md)
 - [v0.4 status history archive](status/v0.4-history.md)
 
 ### Design Sources
@@ -64,7 +64,8 @@ it. A dated report never overrides the current handoff or current source.
 
 ### Planning
 
-- [Stage review and accepted v0.4 closeout](planning/v0.4/v04-stage-review-and-v05-research-mechanism-proposal-20261114.md) - stage closure accepted November 15; original scientific acceptance partially met, CVRP retained improvement still open. New detailed mechanism remains a design draft.
+- [Stage review and accepted v0.4 closeout](planning/v0.4/v04-stage-review-and-v05-research-mechanism-proposal-20261114.md) - stage closure accepted November 15; original scientific acceptance partially met, CVRP retained improvement still open.
+- [v0.5 research review and next P6 diagnostic](planning/v0.5/v05-research-review-and-p6-next-20261213.md)
 - [v0.4 planning index](planning/v0.4/README.md)
 
 Planning files are historical unless the current `TASK.md` explicitly adopts
@@ -72,13 +73,14 @@ one. They are not a second work queue.
 
 ### Experiments And Audits
 
+- [v0.5 experiments and terminal records](experiments/v0.5/README.md)
 - [v0.4 experiments index](experiments/v0.4/README.md)
 - [v0.4 audits index](audits/v0.4/README.md)
 
 ### Evidence, Operations, Reference
 
 - [Evidence manifest](evidence/manifest.md)
-- [Scion v0.4 本地实验运行、回溯与复现手册](operations/experiment-runbook.zh.md)
+- [Scion 实验运行与留存](operations/experiment-runbook.zh.md)
 - [Post-run analysis handoff](operations/postrun-analysis-handoff.md)
 - [Historical experiment quick reference](operations/experiment-quickref.md)
 - [Historical experiment baseline management](operations/experiment-baseline-management.md)

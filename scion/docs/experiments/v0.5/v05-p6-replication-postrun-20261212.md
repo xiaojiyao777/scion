@@ -1,6 +1,6 @@
 # P6 独立正式对照终态、故障复现与后续方案
 
-2026-12-12 记录终态，12 月 13 日补双评和留存复核 · 北京时间 · [12 月 8 日预注册](v05-p6-formal-replication-preregistration-20261208.md) · [P6 原验收标准](../../../design/v0.5/v0.5-p6-mechanism-effect-design.md)
+2026-12-12 记录终态，12 月 13 日补双评、[原件冷存](#故障原件冷存与恢复)和[跨轮复算](v05-p6-material-reuse-diagnostic-20261213.md) · 北京时间 · [12 月 8 日预注册](v05-p6-formal-replication-preregistration-20261208.md) · [P6 原验收标准](../../../design/v0.5/v0.5-p6-mechanism-effect-design.md)
 
 ## 终态
 
@@ -176,7 +176,8 @@ C 臂有 57 槽、77 次后续 H 在首个请求中收到非空、可用、类�
 |139|第 23 条，先前的 subject 输出|第 31 条再请求实测，第 44 条比较同 seed 的两次装载观察。所述范围仅覆盖这组公开数据。|
 |193|第 44 条，上一 C 的笔记|第 50 条区分 SWAP* 草稿与当前保留源码，明确有限 A/A 诊断不能给出效果量或功效。|
 
-上述 4 次完整正文均与各自早先实物逐字节相符。这些记录可以定位进一步复核的链条，
+上述 4 个不同区间均与早先实物逐字节相符。第 193 槽第 67 条又收到同一笔记，
+合计 5 次实际交付。[后续 H 复算](v05-p6-material-reuse-diagnostic-20261213.md)另查可见内容、分支和引文时间。这些记录可以定位进一步复核的链条，
 无法单凭回读断言改变行动的原因，也不单独给主终点加分。分配、实际机会、回读与
 双评结论需分开看。
 [过程计数](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/private/reviews/reviews-ops/process-summary.json)
@@ -326,7 +327,7 @@ python=/home/clawd/miniconda3/envs/claw/bin/python
 
 ### 12 月 13 日故障原件压缩和还原试验
 
-按预注册的就地留存要求，原件全部在线。试验限定在第 197、206、215、222 槽。
+演练当时按预注册的就地留存要求，原件全部在线。试验限定在第 197、206、215、222 槽。
 核对这四槽没有成功响应、研究子进程和正式评价，索引仅含源码和输入投影。
 按槽排除首末文件、所有初评引用和第 206 槽的 400 报错。其余 746 份无可用账户
 401 轨迹和 749 份会话索引共 9.94 GiB。该子集来自故障期的 10.67 GiB，
@@ -340,29 +341,25 @@ python=/home/clawd/miniconda3/envs/claw/bin/python
 · [逐卷结果与清单](/home/clawd/research/scion-experiments/v05-p6-recovery-preflight-20261212/maintenance-20261212/incident/rehearsal.json)
 · [最终核查](/home/clawd/research/scion-experiments/v05-p6-recovery-preflight-20261212/maintenance-20261212/incident/final-check.json)
 
-以第 197 槽为例，复查或解包使用新的私有空目录，其他三卷替换槽号。命令不会
-回写原 campaign。需要按历史绝对路径复核的原生工具仍直接读取在线原件。
+此前演练结束时可用 33.84 GiB。以下记录演练完成后按用户明确要求执行的留存变更。
+
+### 故障原件冷存与恢复
+
+2026-12-13 北京时间，仅对已核验的四槽 1,495 份故障文件采用压缩保留。这是终态后的就地留存例外。原预注册、故障、调用、分母、评分、提名与曝光结论不变。四份 tar.zst 和各卷路径清单已放在[本批私有归档目录](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/private/incident-archives)。原演练路径与该目录是同盘硬链接，只有一份物理数据，没有异盘备份。
+
+释放前按清单比对路径、内容与权限，排除初评引用，确认研究已结束。暂移原件后再执行原生引用审计，逐字节核对通过才移除暂存副本。卷已在演练期写入，释放时可用空间从 36,343,541,760 增至 47,018,655,744 字节，实际增加 **9.94 GiB**，当时可用 **43.79 GiB**。与上述 300 槽均值情景仅相差约 0.06 GiB，高用量情景仍差约 8.12 GiB，尚未计入新部署峰值。
+
+- 8,746 条轨迹在线，另有 746 条重复 401 轨迹和 749 份会话索引在卷中。四槽首末、400、初评引用、所有成功响应、222 份终态和源码留存清单仍在线。引用审计和完整统计分析均与归档前逐字节一致。
+- [空间变化](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/private/incident-archives/release-20261212T163746Z.json) · [释放后复核](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/private/incident-archives/post-release-check.json) · [独立目录恢复与二次运行](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/private/incident-archives/standalone-restore-audit.json)。恢复脚本和所需辅助脚本在归档目录内。首次独立还原 1,495 份，第二次核对全部文件，新增 0 份。
+- 原生 `audit-reviews`、`analyze` 和[新材料诊断](v05-p6-material-reuse-diagnostic-20261213.md)可以直接读取当前留存。**重跑原全量过程脚本、曝光采集或任何按原路径枚举 trace 和索引的工具前，先恢复。** 仅遍历磁盘会漏算。执行恢复时保持研究空闲，预留 18 GiB 保护线和约 9.94 GiB 还原空间，已有冲突文件会使恢复停止。恢复后核对轨迹 9,492 条，保留压缩卷。
 
 ```bash
-(
-  set -eu
-  umask 077
-  archive=/home/clawd/research/scion-experiments/v05-p6-recovery-preflight-20261212/maintenance-20261212/incident/volumes/197.tar.zst
-  study=/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208
-  zstd -q --test "$archive"
-  tar --zstd --compare --file="$archive" -C "$study"
-  mkdir -m 700 -- "${RESTORE_DIR:?set a fresh absolute path}"
-  tar --zstd --extract --no-same-owner --file="$archive" -C "$RESTORE_DIR"
-  tar --zstd --compare --file="$archive" -C "$RESTORE_DIR"
-)
+cold=/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/private/incident-archives
+python=/home/clawd/miniconda3/envs/claw/bin/python
+"$python" -B "$cold/coldstore.py" check
+# 仅在需要恢复全部原路径时执行
+# "$python" -B "$cold/coldstore.py" restore
 ```
-
-双评、交接和试验留存完成后可用 **33.84 GiB**，比上次清理后少约 0.69 GiB。
-若允许离线保留这批原件，按原件分配块与卷体积之差估计可节约约 9.87 GiB。
-原生调用清单及部分取证工具仍按原路径访问，直接移除会中断复查。当前按实测空间
-计算，距 300 槽均值情景差 9.89 GiB，距高用量情景差 18.07 GiB。后续独立批次
-应在冻结前确定原件是否可离线、读取时如何恢复原路径、失败时如何保留完整在线副本，
-并计入全量还原和并发写入的峰值。已封存批次继续沿用原要求。
 
 复核期间首次生成曝光表缺少输出子目录，补建后全部生成并以 `--check` 逐字节复核。
 交接脚本首次把终态中的相对源码路径当作绝对路径比较，改用冻结工具按本槽目录
@@ -370,6 +367,8 @@ python=/home/clawd/miniconda3/envs/claw/bin/python
 已启动槽要求轨迹，并另核全部 300 项处置。上述调整只涉及离线复核工具。
 
 ## 后续正式验证方案（草案，尚未冻结或启动）
+
+以下保留相同正式研究对象的资源估算。12 月 13 日[机制复盘](../../planning/v0.5/v05-research-review-and-p6-next-20261213.md)提出先验证前序材料在新条件下能否改变判断。小型诊断与正式效果对照分开。
 
 1. **已有证据已结算。** 12 月 7 日和 12 月 10 日停批各保留原分母和停止原因。
    独立初评、原件审计、语义对账和分歧敏感性已归档。两批的 E3 都不完整。
