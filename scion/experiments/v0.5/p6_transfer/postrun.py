@@ -19,7 +19,7 @@ STARTED = {
 }
 
 
-def measured(row, disposition, timeline):
+def measured(row, disposition, timeline, *, execution=EXEC, current=None):
     name = row["run_ref"]
     directory = Path(row["campaign_dir"])
     events = read(timeline)["events"]
@@ -34,7 +34,7 @@ def measured(row, disposition, timeline):
         assert not events
         return result
     n = name.removeprefix("slot-")
-    closed = read(EXEC / f"{n}.json")
+    closed = read(execution / f"{n}.json")
     assert closed["disposition"] == disposition
     proof = closed["evidence"]
     assert proof["trace_budget_matches"] and proof["terminal_projection_matches"]
@@ -50,7 +50,7 @@ def measured(row, disposition, timeline):
     if result["stop"] == "research_concluded":
         assert (directory / "public_research" / terminal["conclusion_ref"]).is_file()
         assert events[-1]["response"]["action"] == "conclude_research"
-    retained = read(EXEC / f"{n}.source.json")
+    retained = read(execution / f"{n}.source.json")
     capture = read(Path(retained["source_capture_ref"]))
     assert not capture["missing"] and not capture["stage_candidate_refs"]
     assert {item["role"] for item in capture["copied"]} == {"initial_champion", "terminal_champion"}
@@ -83,7 +83,8 @@ def measured(row, disposition, timeline):
     records = sorted(public.glob("observation-*/record.json"))
     work = Counter()
     observations = []
-    current = read(ROOT / "private/references.json")[row["pair"]]["current"]
+    if current is None:
+        current = read(ROOT / "private/references.json")[row["pair"]]["current"]
     for path in records:
         rec = read(path)
         leaf = path.parent

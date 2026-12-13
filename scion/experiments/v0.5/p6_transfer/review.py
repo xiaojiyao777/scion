@@ -41,7 +41,7 @@ def trace_range(raw, response):
     return [start, start + len(fragment[:end].encode())]
 
 
-def quote_material(public, item, entries, c, directory, tag):
+def quote_material(public, item, entries, c, directory, tag, *, library=None):
     ref = item["ref"]
     row = entries[ref]
     raw = (public / ref).read_bytes()
@@ -52,7 +52,7 @@ def quote_material(public, item, entries, c, directory, tag):
     assert part == raw[a:b]
     imported = row.get("origin_scope", "").startswith("import-")
     if imported:
-        assert raw == (old(c) / row["reference_origins"][-1]["ref"]).read_bytes()
+        assert raw == ((library or old(c)) / row["reference_origins"][-1]["ref"]).read_bytes()
     target = directory / (tag + ".bin")
     with target.open("xb") as stream:
         stream.write(part)
@@ -71,7 +71,7 @@ def quote_material(public, item, entries, c, directory, tag):
     }
 
 
-def observe(public, item, c, entries):
+def observe(public, item, c, entries, *, library=None):
     path = public / item["ref"]
     assert read(path) == {k: v for k, v in item.items() if k not in ("action", "ok")}
     d = path.parent
@@ -102,7 +102,9 @@ def observe(public, item, c, entries):
             assert data == (public / ref).read_bytes()
             row = entries[ref]
             if row.get("origin_scope", "").startswith("import-"):
-                assert data == (old(c) / row["reference_origins"][-1]["ref"]).read_bytes()
+                assert (
+                    data == ((library or old(c)) / row["reference_origins"][-1]["ref"]).read_bytes()
+                )
                 imported_inputs.append(row["origin_ref"])
         result.update(
             imported_analysis_inputs=imported_inputs,
@@ -113,7 +115,7 @@ def observe(public, item, c, entries):
     return result
 
 
-def export_slot(dest, blind, r, disp, c):
+def export_slot(dest, blind, r, disp, c, *, library=None, standard=None):
     campaign = Path(r["campaign_dir"])
     public = campaign / "public_research"
     directory = dest / "process" / blind
@@ -121,7 +123,7 @@ def export_slot(dest, blind, r, disp, c):
     quality = {
         "question": c["question"],
         "instance": c["current"],
-        "standard": CURRENT[c["id"]],
+        "standard": standard or CURRENT[c["id"]],
         "events": [],
         "ended": disp["terminal_reason"],
     }
@@ -216,7 +218,9 @@ def export_slot(dest, blind, r, disp, c):
         for num, item in enumerate(tools[len(history) :]):
             arrival = {"action": item["action"], "ok": item.get("ok")}
             if item.get("ok") and item["action"] == "read_research":
-                readback = quote_material(public, item, entries, c, directory, f"{tag}-{num}")
+                readback = quote_material(
+                    public, item, entries, c, directory, f"{tag}-{num}", library=library
+                )
                 arrival.update(readback)
                 if not readback["imported"] and readback["kind"] == "output":
                     quality["events"].append(
@@ -228,7 +232,7 @@ def export_slot(dest, blind, r, disp, c):
                         }
                     )
             elif item.get("ok") and item["action"] == "observe":
-                observation = observe(public, item, c, entries)
+                observation = observe(public, item, c, entries, library=library)
                 arrival.update(observation, feedback=item)
                 quality["events"].append(
                     {
@@ -294,7 +298,10 @@ def export_slot(dest, blind, r, disp, c):
             if a.get("imported_analysis_inputs")
         ],
         "observe": [
-            {"arrival": e["id"], **{k: a.get(k) for k in ("mode", "execution", "data", "current")}}
+            {
+                "arrival": e["id"],
+                **{k: a.get(k) for k in ("mode", "execution", "data", "current")},
+            }
             for e in events
             for a in e["arrived"]
             if a.get("execution")
