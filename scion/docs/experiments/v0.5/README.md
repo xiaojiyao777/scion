@@ -2,6 +2,7 @@
 
 [当前状态](../../status/current-state.md) · [机制复盘和下一次诊断](../../planning/v0.5/v05-research-review-and-p6-next-20261213.md)
 
+- [P6 给定前序的四对八槽预注册](v05-p6-transfer-preregistration-20261213.md)记录离线配对、条件保持与改变、正式阶段零预算和两阶段双评。
 - [跨 attempt 材料复用复算](v05-p6-material-reuse-diagnostic-20261213.md)区分内容可见、送达、解释修正、主张和证据时刻。
 - [P6 故障原件归档与恢复](v05-p6-replication-postrun-20261212.md#故障原件冷存与恢复)记录冷存例外。全量原路径复查前先恢复。
 - [正式首批终态与原件审计](../../planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md#正式-p6-停批与后续证据)记录 120/300 启动、鉴权停批及结果限制。
