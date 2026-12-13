@@ -90,6 +90,21 @@ def process(row, timeline, prior):
     return refs, previous
 
 
+def sessions(row, timeline):
+    """Each extra witness needs an independent, ordered H with its own evidence."""
+    event_h = {e["id"]: e["session"] for e in timeline["events"]}
+    previous = 0
+    for witness in (row, *row["additional_sessions"]):
+        require(witness["id"] == row["id"] and witness["role"] == row["role"], "wrong slot")
+        points = [witness[k] for k in ("delivery", "condition", "quote_at")]
+        points.extend(witness["actions"])
+        for chain in witness["chains"]:
+            points.extend(chain[k] for k in ("before", "request", "received", "revision", "next"))
+        found = {event_h[k] for k in points if k is not None}
+        require(len(found) == 1 and min(found) > previous, "witness spans or repeats H")
+        previous = min(found)
+
+
 def verify(row, packet, phase):
     label = row["id"]
     require(row["reason"].strip(), "missing interpretation")
@@ -112,13 +127,19 @@ def verify(row, packet, phase):
         for chain in row["chains"]:
             for point in ("before", "revision"):
                 chain_quotes.append(anchor(offsets, chain[point], chain[point + "_quote"]))
-    return {
+    result = {
         "quote": anchor(offsets, tag, row["quote"]),
         "old_quote": old_quote,
         "chain_quotes": chain_quotes,
         "current": {k: offsets[k]["path"] for k in sorted(set(refs))},
         "previous": {k: previous_offsets[k]["path"] for k in sorted(other)},
     }
+    if phase == "process" and row.get("additional_sessions"):
+        sessions(row, t)
+        extra = row["additional_sessions"]
+        require(all("additional_sessions" not in item for item in extra), "nested witnesses")
+        result["additional_sessions"] = [verify(item, packet, phase) for item in extra]
+    return result
 
 
 def audit(base, path, phase):

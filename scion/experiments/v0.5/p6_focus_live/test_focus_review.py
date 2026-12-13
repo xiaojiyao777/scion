@@ -226,3 +226,31 @@ def test_pair_direction_ignores_execution_order_and_preserves_uncertainty():
     }
     rows[0]["target"][0] = "misuse"
     assert reconcile.pair_directions(rows)["range"] == [-3, 1]
+
+
+def test_additional_witness_requires_its_own_session():
+    timeline = {"events": [{"id": f"T{i:03}", "session": 1 if i < 4 else 2} for i in range(1, 7)]}
+    first = {
+        "id": "999",
+        "role": "with",
+        "delivery": "T001",
+        "condition": "T001",
+        "quote_at": "T002",
+        "actions": ["T003"],
+        "chains": [],
+    }
+    second = dict(first, delivery="T004", condition="T004", quote_at="T005", actions=["T006"])
+
+    def check(extra):
+        audit.sessions(dict(first, additional_sessions=[extra]), timeline)
+
+    check(second)
+    for bad in (
+        first,
+        dict(second, id="222"),
+        dict(second, delivery="T001"),
+        dict(second, quote_at="T003"),
+        dict(second, actions=["T003"]),
+    ):
+        with pytest.raises(ValueError):
+            check(bad)

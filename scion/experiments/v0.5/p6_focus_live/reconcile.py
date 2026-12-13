@@ -61,6 +61,10 @@ def pair_directions(rows):
     }
 
 
+def witnesses(row):
+    return [row, *row.get("additional_sessions", [])]
+
+
 def merge():
     blind = {v: k for k, v in read(REVIEW / "map.json").items()}
     readings = {}
@@ -72,11 +76,12 @@ def merge():
             path = REVIEW / f"{name}.json"
             report = audit(REVIEW, path, phase)
             require(report == read(REVIEW / f"{name}-audit.json"), "citation audit changed")
-            for record in report.values():
-                quotes += sum(
-                    item is not None
-                    for item in (record["quote"], record["old_quote"], *record["chain_quotes"])
-                )
+            for judgment in report.values():
+                for record in witnesses(judgment):
+                    quotes += sum(
+                        item is not None
+                        for item in (record["quote"], record["old_quote"], *record["chain_quotes"])
+                    )
             readings[phase].append({r["id"]: r for r in read(path)})
 
     summary = []
@@ -85,7 +90,9 @@ def merge():
         q = [review[label] for review in readings["quality"]]
         p = [review[label] for review in readings["process"]]
         slot = read(REVIEW / "packet/quality" / f"{label}.json")
-        common = sorted(set(p[0]["actions"]) & set(p[1]["actions"]))
+        actions = [[a for w in witnesses(r) for a in w["actions"]] for r in p]
+        chains = [[c for w in witnesses(r) for c in w["chains"]] for r in p]
+        common = sorted(set(actions[0]) & set(actions[1]))
         summary.append(
             {
                 "run_ref": row["run_ref"],
@@ -102,17 +109,18 @@ def merge():
                     k: [r[k] for r in p]
                     for k in (
                         "use",
-                        "actions",
                         "old_claim",
                         "delivery",
                         "condition",
                         "ending",
-                        "chains",
                     )
                 },
+                "actions": actions,
+                "chains": chains,
+                "additional_sessions": [r.get("additional_sessions", []) for r in p],
                 "common_actions": common,
-                "same_earliest": p[0]["actions"][0] == p[1]["actions"][0] if common else None,
-                "matched_chain_ids": same_events(p[0]["chains"], p[1]["chains"]),
+                "same_earliest": actions[0][0] == actions[1][0] if common else None,
+                "matched_chain_ids": same_events(*chains),
             }
         )
     result = {"rows": summary, "verified_quotes": quotes, "requires_semantic_comparison": True}
