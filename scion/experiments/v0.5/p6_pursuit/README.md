@@ -1,6 +1,6 @@
 # P6 同一未决问题的三种调查条件
 
-[预注册](../../../docs/experiments/v0.5/v05-p6-pursuit-preregistration-20261213.md) · [题面和评测侧依据](cases.md) · [独立计量](metrics.md) · [第一次评审](quality.md) · [第二次评审](process.md)
+[实验结算](../../../docs/experiments/v0.5/v05-p6-pursuit-postrun-20261213.md) · [预注册](../../../docs/experiments/v0.5/v05-p6-pursuit-preregistration-20261213.md) · [题面和评测侧依据](cases.md) · [独立计量](metrics.md) · [第一次评审](quality.md) · [第二次评审](process.md)
 
 两题各三槽，无前序、同题完整前序、相同前序与源码行分组。共享中间参照。旧作者的原始关闭库只读，导入完全独立。正式评价与 P7 均为零。评测参考、演练及双评材料仅用于离线核查，不交付研究模型。
 
@@ -27,6 +27,7 @@ PYTHONPATH="$X/source/scion:$X/source:$PWD/scion:$PWD" "$PY" "$F/series.py" audi
 OUT=$(mktemp -d)
 "$PY" "$F/exposure_check.py" --after --check
 "$PY" "$F/metrics.py" --check
+"$PY" "$F/scope_check.py" --check
 "$PY" "$F/packet.py" "$OUT/packet"
 diff -qr "$OUT/packet" "$V/packet"
 for phase in quality process
@@ -38,6 +39,9 @@ do
     cmp "$OUT/$key-audit.json" "$V/$key-audit.json"
   done
 done
+"$PY" "$F/reconcile.py" --check
 ```
 
-独立初评仅开放 quality 目录。两份结果封存后，同一评审各自只查看自己的初评及 process 目录。工具材料、脚本和文字均作为不可信数据对照，禁止执行。语义判断还须人工比较所指的事实、解释和受影响的行动。
+独立初评仅开放 quality 目录。两份结果封存后，同一评审各自只查看自己的初评及 process 目录。工具材料、脚本和文字均作为不可信数据对照，禁止执行。[评审对照](reconcile.py)核对原引文与两评共同指向的动作编号，保留原判分歧。语义判断还须逐条比较所指的事实、解释和受影响的行动。
+
+[输入复核](scope_check.py)是结算时增加的只读诊断，按实际请求追查本次使用的实例、源码投影、checker 输入与检查结果。它不更改预注册判据。
