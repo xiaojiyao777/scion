@@ -1,6 +1,6 @@
 # P6 自然前序连续调查
 
-[设计](../../../docs/planning/v0.5/v05-p6-continuation-design-20261213.md) · [预注册](../../../docs/experiments/v0.5/v05-p6-continuation-preregistration-20261213.md) · [本地主目录](/home/clawd/research/scion-experiments/v05-p6-continuation-sol62-20261213)
+[设计](../../../docs/planning/v0.5/v05-p6-continuation-design-20261213.md) · [预注册](../../../docs/experiments/v0.5/v05-p6-continuation-preregistration-20261213.md) · [结算](../../../docs/experiments/v0.5/v05-p6-continuation-postrun-20261213.md) · [本地主目录](/home/clawd/research/scion-experiments/v05-p6-continuation-sol62-20261213)
 
 两个公开算法问题各有一个自然前序和两个独立后续。使用原生 investigation、完整求解器、checker 和 P4 关闭库。两后续同输入、同代码、同预算。仅导入侧有本题自然前序。研究模型自主决定是否读取、如何实验及何时结束。正式阶段和 P7 为零。
 
@@ -29,6 +29,11 @@ OUT=$(mktemp -d)
 cmp "$OUT/display.json" "$R/private/display.json"
 
 "$PY" "$D/populations.py" --after --check
+PYTHONPATH="$D:$PYTHONPATH" "$PY" - <<'PY'
+from continuation import PRIVATE, ROOT, read
+from display import replay
+assert replay(ROOT) == read(PRIVATE / "postrun-display.json")
+PY
 "$PY" "$D/packet.py" "$OUT/packet"
 cp "$D/process.md" "$OUT/packet/process/RULES.md"
 diff -qr "$OUT/packet" "$V/packet"
