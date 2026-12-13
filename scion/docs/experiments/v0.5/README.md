@@ -2,6 +2,7 @@
 
 [当前状态](../../status/current-state.md) · [机制复盘和下一次诊断](../../planning/v0.5/v05-research-review-and-p6-next-20261213.md)
 
+- [P6 四对迁移诊断终态与独立双评](v05-p6-transfer-postrun-20261213.md)记录 239 次生成、八槽主动结束、两条共同迁移见证、两条行动或解释分歧及严格修正链 0/8。
 - [P6 给定前序的四对八槽预注册](v05-p6-transfer-preregistration-20261213.md)记录离线配对、条件保持与改变、正式阶段零预算和两阶段双评。
 - [跨 attempt 材料复用复算](v05-p6-material-reuse-diagnostic-20261213.md)区分内容可见、送达、解释修正、主张和证据时刻。
 - [P6 故障原件归档与恢复](v05-p6-replication-postrun-20261212.md#故障原件冷存与恢复)记录冷存例外。全量原路径复查前先恢复。

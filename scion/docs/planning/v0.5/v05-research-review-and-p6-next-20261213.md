@@ -1,6 +1,6 @@
 # Scion v0.5 机制复盘与下一次可证伪验证
 
-2026-12-13 北京时间 · 此处保留冻结前的判断和草案。后续已[预注册并启动四对诊断](../../experiments/v0.5/v05-p6-transfer-preregistration-20261213.md) · [V3](../../../design/scion-architecture-v3.md) · [验收合同](../../../design/v0.5/v0.5-research-mechanism-acceptance.md) · [最新终态](../../experiments/v0.5/v05-p6-replication-postrun-20261212.md) · [原件复算](../../experiments/v0.5/v05-p6-material-reuse-diagnostic-20261213.md)
+2026-12-13 北京时间 · 此处保留冻结前的判断和草案。后续见[预注册](../../experiments/v0.5/v05-p6-transfer-preregistration-20261213.md)和[四对诊断与双评](../../experiments/v0.5/v05-p6-transfer-postrun-20261213.md) · [V3](../../../design/scion-architecture-v3.md) · [验收合同](../../../design/v0.5/v0.5-research-mechanism-acceptance.md) · [最新终态](../../experiments/v0.5/v05-p6-replication-postrun-20261212.md) · [原件复算](../../experiments/v0.5/v05-p6-material-reuse-diagnostic-20261213.md)
 
 ## 核心判断
 
