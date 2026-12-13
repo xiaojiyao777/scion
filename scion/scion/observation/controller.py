@@ -30,6 +30,8 @@ class PublicResearchController:
         self.handoff_count = 0
         self.initial_config = None
         self.observation_enabled = True
+        self.link_research_notes = False
+        self.group_source_rows = False
         self.continuity = None
         self.failure_reason = None
 
@@ -199,6 +201,8 @@ def compose_public_research(*, configuration, adapter, problem_spec, split_manif
             configuration_files=configuration_files, materializer=materializer,
             sync_configuration=sync_configuration, split_manager=split_manager)
         controller.observation_enabled = config.public_observation_enabled
+        controller.link_research_notes = config.link_research_notes
+        controller.group_source_rows = config.group_source_rows
         controller.validate_initial_closure(initial_source_root)
         # Snapshot paths too: copying a file cannot erase its formal-path exclusion.
         with tempfile.TemporaryDirectory(prefix=".closure-", dir=service.materials.root) as directory:

@@ -15,6 +15,7 @@ v0.4 机制阶段已收官，`v0.4` 指向 `eb339d32`，经 `6befa390` 合入 `m
 
 ## P6 研究与存储
 
+- [持续问题和材料呈现离线验收](../experiments/v0.5/v05-p6-inquiry-offline-20261213.md)覆盖 56 次公开求解及独立检查、582 次旧请求回放和两题的脚本交接。松岚满载例在原时限下 599→583，原例持平。Elara 有一条在第 30 轮停滞的路径放宽阈值后第 133 轮改善，实际工作量增加。均为已曝光案例上的评测侧对照。H 笔记证据链接、源码行分组已接入，独立可选且默认关闭。未在真实模型上检验这两项改动。
 - [首批](../planning/v0.5/v05-p6-p7-formal-readiness-draft-20261203.md#正式-p6-停批与后续证据)于 12 月 7 日因共享鉴权停止，120/300 启动，4,540 次派发、436 个正式阶段，33 项 Warehouse 晋升。[终态](/home/clawd/research/scion-experiments/v05-p6-formal-sol62-20261206/operator/execution/batch-terminal.json)
 - [独立新批预注册](../experiments/v0.5/v05-p6-formal-replication-preregistration-20261208.md)使用 `gpt-6.2-sol/high`。12 月 10 日 09:48:47 触及 `formal_storage_floor`。[终态](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/operator/execution/batch-terminal.json)及[全部处置](/home/clawd/research/scion-experiments/v05-p6-formal-replication-sol62-20261208/operator/execution/results.json)记录 222/300 启动、9,492 次派发、753 个正式阶段。75 槽实际晋升，含 3 槽晋升后触及调用上限。末 27 槽出现 3,007 次代理无可用账户 401，新增正式阶段为零。该信号无法逐次区分额度、冷却或账户状态。
 - [双评](../experiments/v0.5/v05-p6-replication-postrun-20261212.md#双评与主终点)核对 3,000 处引文。共同支持 135、共同不支持 46、分歧 41、未运行 78。A/B/C 各分配 100，支持数 40/49/46。两评均辨认全部已启动槽的分组。B−A +9、C−B −3 个百分点仅作描述。诊断层各臂均 32，分歧全部在开放题。

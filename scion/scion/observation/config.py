@@ -39,10 +39,15 @@ class PublicResearchConfig:
     public_observation_enabled: bool = False
     research_materials_enabled: bool = False
     budget: ObservationBudget | None = None
+    link_research_notes: bool = False
+    group_source_rows: bool = False
 
     def __post_init__(self):
         if (type(self.public_observation_enabled) is not bool
                 or type(self.research_materials_enabled) is not bool
+                or type(self.link_research_notes) is not bool
+                or type(self.group_source_rows) is not bool
+                or ((self.link_research_notes or self.group_source_rows) and not self.research_materials_enabled)
                 or ((self.public_observation_enabled or self.research_materials_enabled) and type(self.budget) is not ObservationBudget)
                 or (not (self.public_observation_enabled or self.research_materials_enabled) and self.budget is not None)):
             raise PublicResearchStop("OBS_CONFIG_INVALID")
@@ -56,7 +61,8 @@ def normalize_public_research(value):
     try:
         if type(value) is not dict:
             raise ValueError()
-        if set(value) not in (
+        required = set(value) - {"link_research_notes", "group_source_rows"}
+        if required not in (
             {"public_observation_enabled", "research_materials_enabled"},
             {"public_observation_enabled", "research_materials_enabled", "budget"},
         ):

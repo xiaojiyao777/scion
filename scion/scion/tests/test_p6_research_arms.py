@@ -13,6 +13,7 @@ from scion.cli.main import app
 from scion.core.code_research_limits import CodeResearchLimits
 from scion.observation.config import PublicResearchConfig, PublicResearchStop
 from scion.observation.controller import compose_public_research
+from scion.observation.material_prompt import GUIDE
 from scion.observation.session import ACTIONS
 from scion.problem.loader import load_problem_adapter
 from scion.problem.public_observation import resolve_public_observation_provider
@@ -96,7 +97,9 @@ def formal_fixtures(directory, problem):
 class ArmTurns:
     def __init__(self, problem, arm):
         self.arm = arm
-        self.public = arm in ("B", "C")
+        self.linked = arm == "C-opt-in"
+        self.materials = arm == "C" or self.linked
+        self.public = arm == "B" or self.materials
         self.script = ResearchScript(
             problem._hypothesis_response(), problem._patch_response(), problem is wh
         )
@@ -124,7 +127,11 @@ class ArmTurns:
         if self.public:
             capability = context["public_observation"]
             assert capability["observation_enabled"] is True
-            assert capability["materials_enabled"] == (self.arm == "C")
+            assert capability["materials_enabled"] == self.materials
+            if self.linked and phase == "hypothesis" and capability["research_run"]["formal_stages_used"]:
+                assert GUIDE in snapshot.user_prompt
+            if phase == "code":
+                assert GUIDE not in snapshot.user_prompt
             run = capability["research_run"]
             assert run["run_intent"] == "formal_target"
             assert run["formal_stage_limit"] is None
@@ -152,7 +159,13 @@ class ArmTurns:
             )
             context = yield self.script.observe(context, "current")
             context = yield from self._read_observation(context, "current")
-            context = yield write_note(H_NOTE)
+            note = write_note(H_NOTE)
+            if self.linked:
+                (measurement,) = [
+                    row for row in context["research_material_index"] if row["kind"] == "observation"
+                ]
+                note["evidence_refs"] = [measurement["ref"]]
+            context = yield note
             self.h_note_ref = context["public_observation"]["tool_results"][-1]["ref"]
         ref = next(
             entry["ref"]
@@ -187,7 +200,14 @@ class ArmTurns:
                 for entry in context["research_material_index"]
                 if entry["kind"] == "note" and "origin_ref" in entry
             }
-            if self.arm == "C":
+            if self.materials:
+                if self.linked:
+                    entries = {row["ref"]: row for row in context["research_material_index"]}
+                    (observed,) = entries[old[self.h_note_ref]]["dependencies"]
+                    assert entries[observed]["origin_ref"] == measurement["ref"]
+                    context = yield read_research(observed)
+                    feedback = context["public_observation"]["tool_results"][-1]
+                    assert feedback["complete"] and json.loads(b64decode(feedback["data"]))["data"] == "valid"
                 for ref, expected in (
                     (self.h_note_ref, H_NOTE),
                     (self.c_note_ref, C_NOTE),
@@ -213,6 +233,12 @@ class ArmTurns:
         # projects the exact current question directly in both B and C.
         if self.public:
             assert len(context["research_handoff"]) == 1
+            if self.linked:
+                (selected,) = [
+                    row for row in context["research_material_index"]
+                    if row["ref"] in context["research_handoff"]
+                ]
+                assert "dependencies" not in selected
             context = yield read_research(context["research_handoff"][0])
             assert (
                 b64decode(
@@ -303,7 +329,7 @@ def test_research_arms_share_formal_path_and_isolate_closed_material(
     )
 
     all_arms = {}
-    for arm in ("B", "C", "A", "A-default"):
+    for arm in ("B", "C", "A", "A-default", "C-opt-in"):
         turns = ArmTurns(problem, arm)
         output = tmp_path / arm
         args = [
@@ -337,7 +363,9 @@ def test_research_arms_share_formal_path_and_isolate_closed_material(
         if arm != "A-default":
             public = (
                 config(
-                    research_materials_enabled=(arm == "C"),
+                    research_materials_enabled=turns.materials,
+                    link_research_notes=turns.linked,
+                    group_source_rows=turns.linked,
                     budget=replace(
                         config().budget,
                         max_source_bytes=64 * 1024**2,
@@ -397,4 +425,4 @@ def test_research_arms_share_formal_path_and_isolate_closed_material(
         all_arms[arm] = turns
 
     assert all(arm.actions == all_arms["A"].actions for arm in all_arms.values())
-    assert all_arms["B"].observations == all_arms["C"].observations
+    assert all_arms["B"].observations == all_arms["C"].observations == all_arms["C-opt-in"].observations

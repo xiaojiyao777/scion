@@ -24,6 +24,14 @@ infrastructure. P6 selects zero redispatches. Ordinary temporary errors and
 the default v0.4 behavior below remain unchanged. The material publication
 fix keeps historical entries readable without publishing them again.
 
+The 2026-12-13 V3 clarification addresses the measured cost of repeated source
+metadata in public H prompts. Under M, optional factoring is confined to the
+user-facing rendering of already visible source rows. Every row and callable
+reference remains present, with exact recovery of the full index. The separate
+option to link notes attaches ordinary public dependencies chosen by H. Neither
+option changes screening history, C permissions, execution or scientific gates.
+See the [offline controls](../docs/planning/v0.5/v05-p6-inquiry-design-20261213.md).
+
 V3 is the sole architecture authority for component ownership and control
 boundaries. This addendum records the smaller v0.4 runtime selected after the
 warehouse/CVRP experiment audit. It prevents old implementation examples from

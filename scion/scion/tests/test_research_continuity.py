@@ -21,7 +21,8 @@ from scion.tests.test_observation_execution import CVRP, WAREHOUSE, budget
 from scion.tests.test_cvrp_direct_outer_smoke import _problem_v1
 
 
-def make_controller(tmp_path, *, observation=True, materials=True, imports=(), warehouse=False, limits=None):
+def make_controller(tmp_path, *, observation=True, materials=True, imports=(), warehouse=False,
+                    limits=None, **options):
     from scion.tests.test_warehouse_direct_outer_smoke import _problem_v1 as warehouse_spec
     adapter = load_problem_adapter(warehouse_spec() if warehouse else _problem_v1())
     source = tmp_path / "source"
@@ -36,7 +37,7 @@ def make_controller(tmp_path, *, observation=True, materials=True, imports=(), w
         copier.copy(root, name, source, optional=True)
     (source / "operator-only.txt").write_text("not in public source projection")
     cfg = PublicResearchConfig(observation, materials,
-        (limits or budget(max_read_bytes=65536)) if observation or materials else None)
+        (limits or budget(max_read_bytes=65536)) if observation or materials else None, **options)
     return compose_public_research(configuration=cfg, adapter=adapter, problem_spec=adapter.spec,
         split_manifest=SimpleNamespace(), source_root=source, initial_source_root=source,
         output_root=tmp_path / "research", code_research_limits=CodeResearchLimits(),
