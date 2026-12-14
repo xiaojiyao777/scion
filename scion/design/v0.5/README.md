@@ -1,6 +1,6 @@
 # Scion v0.5 持续算法研究设计
 
-2026-12-13 · [状态与原件](../../docs/status/current-state.md) · [下一步工作](../../TASK.md) · [机制复盘](../../docs/planning/v0.5/v05-research-review-and-p6-next-20261213.md)
+2026-12-14 · [状态与原件](../../docs/status/current-state.md) · [下一步工作](../../TASK.md) · [机制复盘](../../docs/planning/v0.5/v05-research-review-and-p6-next-20261213.md)
 
 **围绕持续算法问题，自主观察、实验、修正解释，再决定是否提交正式 H/C。** P0–P4 和 P5c 已接入，O/M 默认关闭。P5 已取得 E2 见证。P6 和 P7 具备评测工具，正式机制效果和独立算法收益尚未验收。下列设计保留起草时的假设与约束，进度以当前证据为准。
 
@@ -13,6 +13,7 @@
 - [P1 公开问题执行设计](v0.5-p1-public-problem-execution.md)：可选 provider、runner/checker 协议、CVRP/Warehouse 具体输入与真实源码绑定、14 项用例及 P1/P2 验证依赖。
 - [P2 隔离执行设计](v0.5-p2-isolated-observation-execution.md)：精确挂载、单进程后端、真实配置绑定、资源计量、当前材料存取与 S01–S12 联合验收。
 - [P3 会话权限与交接](v0.5-p3-session-permissions-and-handoff.md)：H/C 角色、真实正式输入排除、材料安全投影、H Contract 后交接、失败路由和 T01–T12 验收。
+- [C 证据提示与提前放弃](../../docs/planning/v0.5/v05-p6-code-choice-design-20261214.md)补充 P3 与 P5c 的可选接口。[离线验收](../../docs/experiments/v0.5/v05-p6-code-choice-offline-20261214.md)检验公开基线、实测反馈、决定时刻和后续调度。
 - [P4 材料延续与 fresh import](v0.5-p4-material-continuity.md)：跨 attempt 权限、完整源码与公开投影、清理前保留、导入格式、缺失/失败路由和 M01–M12 验收。
 - [P5 研究过程诊断与开放研究](v0.5-p5-process-assessment.md)：六项双问题诊断、隔离参考答案、双人评审、两项开放研究、显式资源/停止规则及 D01–D12；工程工具与真实 E2 分开验收。
 - [P5b 实际研究记录](../../docs/experiments/v0.5/README.md)：固定矩阵的冻结输入、完整失败/无收益记录和过程验收；运行完成不等于 E2 通过。

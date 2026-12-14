@@ -30,6 +30,15 @@ df -i .
 
 遇到分析 `INPUT_INVALID`，先查下一次请求的 `public_observation.tool_results`。若有 `limit_violations`，对照 `requested` 和 `maximum`。原件字节 `raw_input_bytes` 包含每次重复，编码后 `encoded_input_bytes` 包含按引用合并的 Base64 数据、键和 JSON 开销。两者各受相同上限。调整墙钟或输出配额不改变输入大小。引用错误无大小信息，其他输入错误也不能从原因码推断为超限。不要替研究者改样本或重发。见[两题离线复核](../experiments/v0.5/v05-p6-delivery-offline-20261214.md)。
 
+## C 的研究选择
+
+采用[代码决定扩展](../planning/v0.5/v05-p6-code-choice-design-20261214.md)时，在 `--public-research` 指向的配置内分别记录下列布尔值。省略均为 false。启用任一要求 `public_observation_enabled=true`、`--run-intent investigation` 和正的 `--formal-stage-limit`。M 独立。类型错误、缺少 O 或运行模式不合适会在派发前报 `OBS_CONFIG_INVALID`。旧批按其原配置复核。
+
+- `code_evidence_guidance` 给 C 普通轮增加一段用户提示，说明证据来源、可比较的条件与提交时刻。没有自动交接或读取。按原权限，H 可在导出时选择同一次观察的 `public_request.json`、`public.json`、`checker.result`。C 按交接副本的新 ref 自主取用，亦可亲跑 base。对比时另查实收内容、源树、实际条件及草稿版本。
+- `early_code_abandon` 允许 C 在普通轮用 `{"action":"abandon","reason":"…"}` 放弃此 attempt。理由 1–2000 字符，无首尾空白，无其他字段。沿用原动作和调用上限。记 `RESEARCH_REJECTED / CODE_RESEARCH_ABANDONED`，不再请求终选，不进入正式阶段。理由不会自动变成给下一 H 的笔记。需要延续的内容可以在放弃前另写普通 note，并按 M 的可见规则核对。
+
+轮次用尽后的 `finalize_code_research` 仍用 `outcome`。成功 `ready` 仍直接导出，最新稿与反例 veto 不变。核算时分别记局部放弃、H 的 `conclude_research`、调用耗尽和故障。用[两题演练与四槽复核](../experiments/v0.5/v05-p6-code-choice-offline-20261214.md)检查原始处置，不以没有提交推断主动停止。
+
 ## 运行与故障
 
 - 一次正式 Protocol 评价段对应一个 evaluated round。尝试局部拒绝可能转 fresh H，调用与时间仍计成本。把内层求解时限、物理派发、公开工作 CPU 和墙钟、外层预算分别记录。缺失 usage 保留未知。

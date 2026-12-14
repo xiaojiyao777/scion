@@ -364,6 +364,40 @@ class PublicResearchSession:
             raise PublicResearchStop("GLOBAL_RESEARCH_LIMIT", phase=self.phase)
         return result
 
+    def _open_code_investigation(self, public):
+        run = public.get("research_run", {})
+        return (
+            self.phase == "code" and not self.closed
+            and public["phase"] == "code" and public["observation_enabled"]
+            and run.get("run_intent") == "investigation"
+            and run["formal_submission_allowed"]
+        )
+
+    def allows_code_abandon(self, public):
+        # Use the context of the dispatched turn, not a fresh budget snapshot.
+        return self.controller.early_code_abandon and self._open_code_investigation(public)
+
+    def _code_options(self, tool, public):
+        text = ""
+        if self.controller.code_evidence_guidance and self._open_code_investigation(public):
+            text = (
+                "A successful ready submits this revision immediately. Development checks and "
+                "a valid observation status alone do not show improvement. You can compare the "
+                "current draft with a measured base or a checkable H handoff on the same input, "
+                "seed and solver budget. read_research can retrieve checker results. An optional "
+                "note can explain which baseline, revision and results informed your choice, "
+                "what changed your view and what remains uncertain. "
+            )
+        if self.allows_code_abandon(public):
+            from scion.proposal.code_research_session import code_abandon_schema
+
+            tool["input_schema"]["oneOf"].append(code_abandon_schema("action"))
+            text += (
+                "You may abandon with a reason now. This ends only this attempt without a "
+                "code submission. "
+            )
+        return text
+
     def _augment(self, snapshot, *, actions=True):
         if self.closed:
             raise PublicResearchStop("INTERNAL_ERROR", phase=self.phase)
@@ -411,6 +445,7 @@ class PublicResearchSession:
                 for schema in tool["input_schema"]["oneOf"]:
                     if schema["properties"]["action"].get("enum", [None])[0] in {"finalize_hypothesis", "select_hypothesis_candidate"}:
                         schema["properties"]["handoff_refs"] = {"type": "array", "items": {"type": "string"}}
+        code_options = self._code_options(tool, extra["public_observation"]) if actions else ""
         return replace(snapshot, provider_tool=tool, structured_context_json=_json(context),
             user_prompt=snapshot.user_prompt + "\nInvestigate the continuing algorithm question; use ordinary notes for explanations, predictions, source/input conditions and uncertainties. "
             + ("Export H when you choose a candidate for formal testing. No observation or note is required for H export. "
@@ -442,7 +477,7 @@ class PublicResearchSession:
                "public_test_source links pre-execution source projections, not the complete algorithm workspace "
                "or all runtime dependencies; captured_before_execution does not prove a process started. "
                if self.phase == "code" else "") +
-            render_public_data(extra, group_source_rows=self.controller.group_source_rows))
+            code_options + render_public_data(extra, group_source_rows=self.controller.group_source_rows))
 
 
 def action_schemas(phase, *, max_links=None):

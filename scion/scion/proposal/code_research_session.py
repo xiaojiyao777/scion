@@ -195,6 +195,23 @@ def bind_code_research_turn_tool(limits: CodeResearchLimits) -> dict[str, Any]:
     }
 
 
+def code_abandon_schema(field: Literal["action", "outcome"]) -> dict[str, Any]:
+    """A local refusal, whether offered in a normal turn or the final choice."""
+    return {
+        "type": "object",
+        "additionalProperties": False,
+        "required": [field, "reason"],
+        "properties": {
+            field: {"type": "string", "enum": ["abandon"]},
+            "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": _MAX_ABANDON_REASON_CHARS,
+            },
+        },
+    }
+
+
 CODE_RESEARCH_FINALIZE_TOOL: dict[str, Any] = {
     "name": "finalize_code_research",
     "description": (
@@ -211,19 +228,7 @@ CODE_RESEARCH_FINALIZE_TOOL: dict[str, Any] = {
                     "outcome": {"type": "string", "enum": ["finalize_patch"]}
                 },
             },
-            {
-                "type": "object",
-                "additionalProperties": False,
-                "required": ["outcome", "reason"],
-                "properties": {
-                    "outcome": {"type": "string", "enum": ["abandon"]},
-                    "reason": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": _MAX_ABANDON_REASON_CHARS,
-                    },
-                },
-            },
+            code_abandon_schema("outcome"),
         ]
     },
 }
@@ -359,6 +364,14 @@ class CodeResearchSession:
                     self._observation.record_result(self._budget, result)
                     continue
             try:
+                if (
+                    raw.get("action") == "abandon"
+                    and self._observation is not None
+                    and self._observation.allows_code_abandon(
+                        snapshot.structured_context["public_observation"]
+                    )
+                ):
+                    return CodeResearchAbandon(reason=_abandon_reason(raw, "action"))
                 command = _parse_research_command(raw)
             except ProposalValidationError as exc:
                 result = _research_command_validation_feedback(raw, exc)
@@ -994,19 +1007,22 @@ def _research_command_validation_feedback(
     }
 
 
+def _abandon_reason(raw: Mapping[str, Any], field: Literal["action", "outcome"]) -> str:
+    _require_exact_keys(raw, {field, "reason"}, label="abandon")
+    return _nonempty_text(
+        raw.get("reason"), field="reason", maximum=_MAX_ABANDON_REASON_CHARS
+    )
+
+
 def _parse_final_decision(raw: Mapping[str, Any]) -> CodeResearchFinalDecision:
     outcome = raw.get("outcome")
     if outcome == "finalize_patch":
         _require_exact_keys(raw, {"outcome"}, label="finalize_patch")
         return CodeResearchFinalDecision(outcome="finalize_patch")
     if outcome == "abandon":
-        _require_exact_keys(raw, {"outcome", "reason"}, label="abandon")
-        reason = _nonempty_text(
-            raw.get("reason"),
-            field="reason",
-            maximum=_MAX_ABANDON_REASON_CHARS,
+        return CodeResearchFinalDecision(
+            outcome="abandon", reason=_abandon_reason(raw, "outcome")
         )
-        return CodeResearchFinalDecision(outcome="abandon", reason=reason)
     raise ProposalValidationError(
         "code research final outcome must be finalize_patch or abandon"
     )

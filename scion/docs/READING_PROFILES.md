@@ -4,6 +4,7 @@
 
 |任务|从这里开始|何时继续深入|
 |---|---|---|
+|C 依据什么提交或放弃|[接口与失败路由](planning/v0.5/v05-p6-code-choice-design-20261214.md)、[四槽证据与两题离线演练](experiments/v0.5/v05-p6-code-choice-offline-20261214.md)|[复算与测试](../experiments/v0.5/p6_code_choice/README.md)核对原件送达、同版草稿、提前放弃、后继 H 及全局停止|
 |前序材料、同预算实测与正式候选|[新单 H/C 预注册](experiments/v0.5/v05-p6-handoff-preregistration-20261214.md)、[终态和独立双评](experiments/v0.5/v05-p6-handoff-postrun-20261214.md)|[复核入口](../experiments/v0.5/p6_handoff/README.md)区分 H 原树、C 基线、不同草稿、数值送达和正式筛选|
 |核验公开算法建议和联合分析拒绝|[单一订单与分析输入设计](planning/v0.5/v05-p6-delivery-design-20261214.md)、[同预算结果与 C 权限](experiments/v0.5/v05-p6-delivery-offline-20261214.md)|[原件复算](../experiments/v0.5/p6_delivery/README.md)区分求解和端到端耗时、原型和实测树、草稿预检与正式提交|
 |判断阶段、设计与 V3 一致性|[当前状态](status/current-state.md)、[复盘和下一步](planning/v0.5/v05-research-review-and-p6-next-20261213.md)、[分层验收](../design/v0.5/v0.5-research-mechanism-acceptance.md)|涉及 core 或控制边界时先完整读 [V3](../design/scion-architecture-v3.md)，再读 [direct-runtime addendum](../design/scion-architecture-v3-v0.4-direct-runtime-addendum.md)|

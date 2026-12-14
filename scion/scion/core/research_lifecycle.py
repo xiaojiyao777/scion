@@ -22,11 +22,16 @@ def validate_run_intent(run_intent, formal_stage_limit):
 def validate_investigation(*, run_intent, formal_stage_limit, public_research,
                            research_input, code_research_limits, resource_envelope):
     validate_run_intent(run_intent, formal_stage_limit)
+    from scion.observation.config import PublicResearchStop, normalize_public_research
+
+    cfg = normalize_public_research(public_research)
+    if ((cfg.code_evidence_guidance or cfg.early_code_abandon)
+            and (run_intent != "investigation" or formal_stage_limit == 0)):
+        raise PublicResearchStop("OBS_CONFIG_INVALID")
     if run_intent != "investigation":
         return
-    from scion.observation.config import normalize_public_research
     from scion.core.research_input import normalize_research_input
-    cfg = normalize_public_research(public_research)
+
     normalize_research_input(research_input)
     if (not (cfg.public_observation_enabled or cfg.research_materials_enabled)
             or code_research_limits is None

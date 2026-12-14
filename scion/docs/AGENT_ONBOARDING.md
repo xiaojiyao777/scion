@@ -7,7 +7,7 @@
 持续问题由 `research_input.current_question` 表达。研究 agent 负责选择假设、反例、试验和实现。它可以跨 attempt 和分支研究同一个问题。一次 attempt 最多导出一个假设 H 和一个与获批 H 绑定的代码提案 C。完整树可以在正式筛选未胜出后继续作为本分支已验证的研究起点。未通过正确性验证的草稿不能成为可执行头。分支过期按已有树协调，禁止回放旧补丁、合并兄弟分支或恢复已终止的运行。
 
 - **研究侧。** H 可读取完整安全源码和允许的历史。显式开启 O 后能在公开输入上观察，subject、分析脚本、独立 checker 各自隔离。开启 M 后 H 能按索引读已关闭会话的公开材料及显式导入。材料不完整应显式暴露缺失。fresh import 仅带材料，预算、调度和终态均不恢复。
-- **代码侧。** H Contract 通过后才给 C 绑定 base、获批假设及本 H 选定的合法交接。C 能调查自己的草稿、测试、修订和读自身材料，无通用历史浏览。观察结果不能解除 exact-falsifier veto。成功的 ready 立即导出，导出后不可修补。
+- **代码侧。** H Contract 通过后才给 C 绑定 base、获批假设及本 H 选定的合法交接。C 能调查自己的草稿、测试、修订和读自身材料，无通用历史浏览。观察结果不能解除 exact-falsifier veto。成功的 ready 立即导出，导出后不可修补。符合条件的 investigation 可分别开启[证据提示与普通轮放弃](operations/experiment-runbook.zh.md#c-的研究选择)，默认均关闭。C 放弃只结束本次 attempt。
 - **正式评价。** Contract 限定提案，Verification 检查正确性与可行性，Protocol 在指定 split 和 seed 上评测同一候选，Safe Features 进入确定性 Decision。研究材料、诊断评价、候选晋升、独立保留收益分别记账。held-out 输入、指标细节、参考答案及私有评审不得回流 H/C。
 - **资源和停止。** 默认 formal_target 的 rounds 统计正式评价段。请求、attempt、候选和阶段分别计数。显式 investigation 下未导出 H 的获配 H 可 conclude_research。结论须完成发布，不能覆盖故障、资源停止或中断。普通 abstain、abandon、测试失败和调用耗尽各自记录。按实际 typed outcome 区分局部拒绝与整批停止。
 

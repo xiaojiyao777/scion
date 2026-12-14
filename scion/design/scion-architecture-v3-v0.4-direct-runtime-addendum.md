@@ -32,6 +32,12 @@ option to link notes attaches ordinary public dependencies chosen by H. Neither
 option changes screening history, C permissions, execution or scientific gates.
 See the [offline controls](../docs/planning/v0.5/v05-p6-inquiry-design-20261213.md).
 
+The 2026-12-14 [C options](../docs/planning/v0.5/v05-p6-code-choice-design-20261214.md)
+are limited to a positive-stage investigation with public observation enabled.
+The optional evidence guidance changes only user text. An independently enabled
+early C abandon reuses the final abandon outcome and ends only the current
+attempt. Both are off by default. Successful ready still exports immediately.
+
 V3 is the sole architecture authority for component ownership and control
 boundaries. This addendum records the smaller v0.4 runtime selected after the
 warehouse/CVRP experiment audit. It prevents old implementation examples from

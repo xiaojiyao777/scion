@@ -2,6 +2,7 @@
 
 [当前状态](../../status/current-state.md) · [机制复盘和下一次诊断](../../planning/v0.5/v05-research-review-and-p6-next-20261213.md)
 
+- [P6 代码提交或放弃的离线核验](v05-p6-code-choice-offline-20261214.md)及[设计](../../planning/v0.5/v05-p6-code-choice-design-20261214.md)区分 H 转述、原件送达和 C 亲测。四种配置复放 219 份请求，两题脚本实测并提前放弃，没有新增真实模型结果。
 - [P6 新订单 H/C 对照与双评](v05-p6-handoff-postrun-20261214.md)及[预注册](v05-p6-handoff-preregistration-20261214.md)、[设计](../../planning/v0.5/v05-p6-handoff-design-20261214.md)记录两题四槽。有库继承 2/2，正式提交 4/4，同 C 的基线与草稿主比较 0/4，无严格改判，四槽均未过筛。
 - [P6 同预算完整求解与草稿权限](v05-p6-delivery-offline-20261214.md)及[设计](../../planning/v0.5/v05-p6-delivery-design-20261214.md)记录两题 72 次求解与独立检查、松岚导入拒绝、明确本次输入和联合分析超限反馈。
 - [P6 A 本次订单指向终态与双评](v05-p6-focus-a-postrun-20261214.md)及 [P6 B 继承与改判终态及双评](v05-p6-focus-b-postrun-20261214.md)记录 553 次研究派发、12 个主动结案、一对误用改善、两次有据继承和未达成的严格改判判据。

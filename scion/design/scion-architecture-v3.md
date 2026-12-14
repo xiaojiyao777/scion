@@ -135,6 +135,21 @@ host 机制选择、身份/签发/登记/receipt 或独立 authority。
 两者都不进入调度、Contract、Verification、Protocol、Safe Features 或 Decision。
 工程验收和失败条件见[离线设计](../docs/planning/v0.5/v05-p6-inquiry-design-20261213.md)。
 
+### v0.5 C 的公开证据与局部放弃（2026-12-14）
+
+[四槽新单对照](../docs/experiments/v0.5/v05-p6-handoff-postrun-20261214.md)
+中，四个 C 在第 6–10 轮提交，均未有机会使用轮数上限后的放弃动作。
+在 §4/5/11–15 原有边界内，允许两项独立且默认关闭的选项，仅适用于有公开观察
+权限且正式阶段上限为正的 investigation。
+
+- 可在 C 的普通用户提示里说明开发通过、收到实测与决定提交的区别。研究者
+  自主选择比较对象、是否实测和是否写笔记。无新增访问权、必做工作或证据评分。
+- 可让 C 在普通轮提前明确放弃本次提案，沿用原终选放弃的局部拒绝及后续
+  调度。不得导出或修复 patch，不直接结束 campaign，不改变 ready、反例 veto、
+  正式计数或科学判据。既有额度和故障优先，理由只供研究审计。
+
+接口与离线验收见[代码决定设计](../docs/planning/v0.5/v05-p6-code-choice-design-20261214.md)。
+
 ### 1.1 方法论是内核，agent 是执行器
 
 框架的价值不在"用了几个 LLM"，在于：
