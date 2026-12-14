@@ -4,6 +4,7 @@
 
 |任务|从这里开始|何时继续深入|
 |---|---|---|
+|12 月 14 日的 P6 两批研究|[现场查验](operations/experiment-runbook.zh.md#12-月-14-日两项-p6-研究)、[四槽 C 对照](experiments/v0.5/v05-p6-choice-preregistration-20261214.md)、[第三批正式预注册](experiments/v0.5/v05-p6-formal-renewal-preregistration-20261214.md)|[四槽独立双评](../experiments/v0.5/p6_choice_live/rubric.md)和[正式分配](../experiments/v0.5/p6_renewal/allocation.md)分开。按[组间规则](../experiments/v0.5/p6_renewal/pacing.md)与[还原范围](../experiments/v0.5/p6_renewal/cold.md)核对现场|
 |C 依据什么提交或放弃|[接口与失败路由](planning/v0.5/v05-p6-code-choice-design-20261214.md)、[四槽证据与两题离线演练](experiments/v0.5/v05-p6-code-choice-offline-20261214.md)|[复算与测试](../experiments/v0.5/p6_code_choice/README.md)核对原件送达、同版草稿、提前放弃、后继 H 及全局停止|
 |前序材料、同预算实测与正式候选|[新单 H/C 预注册](experiments/v0.5/v05-p6-handoff-preregistration-20261214.md)、[终态和独立双评](experiments/v0.5/v05-p6-handoff-postrun-20261214.md)|[复核入口](../experiments/v0.5/p6_handoff/README.md)区分 H 原树、C 基线、不同草稿、数值送达和正式筛选|
 |核验公开算法建议和联合分析拒绝|[单一订单与分析输入设计](planning/v0.5/v05-p6-delivery-design-20261214.md)、[同预算结果与 C 权限](experiments/v0.5/v05-p6-delivery-offline-20261214.md)|[原件复算](../experiments/v0.5/p6_delivery/README.md)区分求解和端到端耗时、原型和实测树、草稿预检与正式提交|

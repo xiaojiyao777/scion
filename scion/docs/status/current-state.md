@@ -10,11 +10,13 @@ v0.4 机制阶段已收官，`v0.4` 指向 `eb339d32`，经 `6befa390` 合入 `m
 |---|---|---|
 |E1 工程|P0–P4、P5c 已实现并有离线验证|O/M 默认关闭。两问题已有 runner、checker、隔离、计量、角色权限、清理前保留、fresh import、调查主动结束及对应测试。[模块与源码](../planning/v0.5/v05-research-review-and-p6-next-20261213.md#逐模块核对)|
 |E2 能力|[12 月 3 日八槽](../experiments/v0.5/v05-p5-e2-role-completion-postrun-20261203.md)满足原合同|Warehouse 有实测后修正解释并改变行动的同链双评。三条条件复用含两条导入、一条自然后续 H。无正式 H/C 导出。早期失败、分歧和无收益保留在[实验索引](../experiments/v0.5/README.md)|
-|E3 机制效果|两批正式 P6 两项对照均为 `incomplete`|[同模型公开试点](../experiments/v0.5/v05-p6-public-pilot-sol62-20261203.md)已结算。两次正式分配分别封存，不补跑、不合并|
-|E4 独立算法收益|P7 提名与曝光核验已有实现，独立性 `unverified`|[新批 300 行交接](../experiments/v0.5/v05-p6-replication-postrun-20261212.md#正式晋升与-p7-交接复核)。六个预留中仅 Warehouse 11、12 有提名。原批 [268 条历史实际路径](/home/clawd/research/scion-experiments/v05-p6-formal-sol62-20261206/private/p7-exposure-postrun/unresolved-endpoint-proof-audit.json)仍缺证。零独立确认|
+|E3 机制效果|前两批两项对照均为 `incomplete`，第三批已排队|[同模型公开试点](../experiments/v0.5/v05-p6-public-pilot-sol62-20261203.md)已结算。[第三批](../experiments/v0.5/v05-p6-formal-renewal-preregistration-20261214.md)独立分配，旧批不补跑、不合并|
+|E4 独立算法收益|P7 提名与曝光核验已有实现，独立性 `unverified`|[第二批 300 行交接](../experiments/v0.5/v05-p6-replication-postrun-20261212.md#正式晋升与-p7-交接复核)。六个预留中仅 Warehouse 11、12 有提名。首批 [268 条历史实际路径](/home/clawd/research/scion-experiments/v05-p6-formal-sol62-20261206/private/p7-exposure-postrun/unresolved-endpoint-proof-audit.json)仍缺证。第三批另预留六个位置。零独立确认|
 
 ## P6 研究与存储
 
+- 12 月 14 日 22:07 北京时间，[正式 P6 第三批已登记队列](/home/clawd/research/scion-experiments/v05-p6-formal-renewal-sol62-20261214/operator/queued.json)，当时正式派发 0/300。已验证等待进程指向四槽载体。正式批在四槽完整退出且通过[独立准入](../../experiments/v0.5/p6_renewal/pacing.md)后自动启动。沿用原 E3 两项对照，不启用调查提示。研究上限 36,000 次、375 小时，包含组间压缩和额度等待。复核时可用 39.23 GiB，准入 36.52 GiB，代理主窗口余量 48%。这些读数仅说明当时状态。[运行和复原](../operations/experiment-runbook.zh.md#12-月-14-日两项-p6-研究)。
+- 21:53:45 已启动[四槽 C 证据提示诊断](../experiments/v0.5/v05-p6-choice-preregistration-20261214.md)。[独立探针](/home/clawd/research/scion-experiments/v05-p6-choice-sol62-20261214/operator/execution/health.json)通过，22:07 首槽运行中。两题各一对，提示开关之外的条件相同，允许提前放弃。整批最多 576 次、4 小时、4 个正式阶段。终态后独立双评，单列诊断，不计入 E3。
 - [C 提交或放弃的离线核验](../experiments/v0.5/v05-p6-code-choice-offline-20261214.md)已完成。原四槽都收到基线描述，均未收到 H 同次观察的完整三件。旧接口只在常规轮用尽后提供明确放弃。新增[证据提示和提前放弃](../operations/experiment-runbook.zh.md#c-的研究选择)两个独立选项，默认关闭。复放 219 份请求，脚本在两题完成原件交接、同预算比较、放弃与后继 H 回读。6 次公开主体和 6 次独立检查均有效。没有新增真实模型调用，尚不能判断对研究决策的效果。
 - [新订单的 H/C 对照与独立双评](../experiments/v0.5/v05-p6-handoff-postrun-20261214.md)于 12 月 14 日 21:02:43 北京时间结束。219/576 次研究调用，另计一次探针。有库 H 实质继承 2/2。四槽均实现并正式提交，三槽运行了本单草稿，两槽在决定前读到草稿目标。C 自跑基线 0/4，同 C 实施链和严格修正均 0/4。正式 64 对有效，四槽均未过筛。无后续 attempt 或有据放弃可判。保留[冻结口径](../experiments/v0.5/v05-p6-handoff-preregistration-20261214.md)，不追加运行。
 - [同预算核验与分析输入反馈](../experiments/v0.5/v05-p6-delivery-offline-20261214.md)完成。72 次公开求解与独立检查均通过。松岚满载 12 对净缩短至 583，但 0.25 秒只满足内部求解，实测版路线日志的导入未通过 C 草稿预检。无该日志的副本仅通过预检。Elara 主测当前单两胜两平，草稿可准备。两题旧单全平。实现来自评测者，不计自主提交或正式收益。B 八次超限的安全反馈及 22 次输入放行均已离线复核，原批结果不变。

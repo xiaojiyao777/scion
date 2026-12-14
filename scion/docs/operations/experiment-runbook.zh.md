@@ -10,6 +10,30 @@
 4. 复算优先用原始分配和封存清单，避免以在线文件数代替分母。12 月 8 日批次有三种不同的保留方式，详见[副本及双评包](../experiments/v0.5/v05-p6-replication-postrun-20261212.md#12-月-12-日留存整理)和[故障原件](../experiments/v0.5/v05-p6-replication-postrun-20261212.md#故障原件冷存与恢复)。全量轨迹或曝光采集前先复原对应路径。原生评审审计、原生分析和新材料诊断可以直接在现状下运行。
 5. [旧版详细手册](experiment-runbook-v04.zh.md)保留 direct-v3 实例、H/C 到 Decision 排查和历史操作。v0.5 扩展按 [V3](../../design/scion-architecture-v3.md)、实际代码和具体冻结件核对。
 
+## 12 月 14 日两项 P6 研究
+
+先查[四槽 C 证据提示对照](../experiments/v0.5/v05-p6-choice-preregistration-20261214.md)与[正式第三批](../experiments/v0.5/v05-p6-formal-renewal-preregistration-20261214.md)。两项各有自己的冻结件、时钟、探针和双评，串行运行。已登记一次性队列。不要另开监听、重启或手动跳过准入。运行中保持冻结的载体和依赖原样。下列检查只读，不发请求。
+
+```bash
+PY=/home/clawd/miniconda3/envs/claw/bin/python
+ROOT=/home/clawd/research/scion-experiments
+CHOICE="$ROOT/v05-p6-choice-sol62-20261214"
+FORMAL="$ROOT/v05-p6-formal-renewal-sol62-20261214"
+tmux list-panes -a -F '#{session_name} dead=#{pane_dead} status=#{pane_dead_status} pid=#{pane_pid}' | grep -E 'scion-v05-p6-(choice|renewal)-20261214'
+df -h "$FORMAL"
+df -i "$FORMAL"
+for file in "$CHOICE"/operator/execution/{active-slot,batch-terminal}.json \
+            "$FORMAL"/operator/{queued,not-started,admission,start-check}.json \
+            "$FORMAL"/operator/execution/{batch-clock,active-slot,batch-terminal}.json
+do
+    if test -f "$file"; then printf '\n%s\n' "$file"; cat "$file"; fi
+done
+```
+
+- [队列与额度规则](../../experiments/v0.5/p6_renewal/pacing.md)区分等待前序、未启动、探针失败、组间等待和实际运行。登记文件只说明等待已安排。若无正式时钟，核对前序四行处置、准入、操作日志与探针。若有活动槽而无新 campaign，查该组首行的额度、冷存与存储记录。启动前停止用正式根下的 `operator/stop-before-start`，正式运行中的人工停止用 `operator/execution/stop-batch`。
+- 四槽终态且无活动槽后，在仓库根核对 `$CHOICE/private/postrun-exposure.json`。若尚未生成，执行一次 `PYTHONPATH="$CHOICE/source/scion:$CHOICE/source:$PWD/scion:$PWD" "$PY" -B scion/experiments/v0.5/p6_choice_live/qualify.py after`。按[双评规则](../../experiments/v0.5/p6_choice_live/rubric.md)保留每个 attempt 的 H/C 原件、提示实际可见性、同版草稿和主动结束。前序评分不参与正式启动。
+- 正式批次终态后，按[组间冷存和还原](../../experiments/v0.5/p6_renewal/cold.md)核对清单、余量和停止原因，在仓库根运行 `"$PY" -B scion/experiments/v0.5/p6_renewal/cold.py --all-reviews`，核对公开树恢复通过后再组盲包。完整来源、曝光和 P7 另按原件范围恢复。压缩卷和已记录缺件继续保留，不按在线文件数判丢失。运行中不得另行压缩或恢复本批目录。
+
 ## 在本机核对入口
 
 在仓库根执行。以下只查看命令与资源。运行和评审采用对应研究的环境。不要在冻结源码树下生成缓存。

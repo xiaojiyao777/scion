@@ -2,6 +2,8 @@
 
 [当前状态](../../status/current-state.md) · [机制复盘和下一次诊断](../../planning/v0.5/v05-research-review-and-p6-next-20261213.md)
 
+- [正式 P6 第三批预注册](v05-p6-formal-renewal-preregistration-20261214.md)固定两题四层各 25 组 A/B/C，独立检验当前观察和跨 attempt 材料效果。[启动与恢复](../../operations/experiment-runbook.zh.md#12-月-14-日两项-p6-研究)区分排队、真实派发、组间等待和存储核验。
+- [P6 四槽 C 证据提示对照](v05-p6-choice-preregistration-20261214.md)在云汀配送、青岚各配一对。两臂均可提前放弃，[双评](../../../experiments/v0.5/p6_choice_live/rubric.md)核对 C 获得的基线、草稿和实际决定。独立于正式三臂样本。
 - [P6 代码提交或放弃的离线核验](v05-p6-code-choice-offline-20261214.md)及[设计](../../planning/v0.5/v05-p6-code-choice-design-20261214.md)区分 H 转述、原件送达和 C 亲测。四种配置复放 219 份请求，两题脚本实测并提前放弃，没有新增真实模型结果。
 - [P6 新订单 H/C 对照与双评](v05-p6-handoff-postrun-20261214.md)及[预注册](v05-p6-handoff-preregistration-20261214.md)、[设计](../../planning/v0.5/v05-p6-handoff-design-20261214.md)记录两题四槽。有库继承 2/2，正式提交 4/4，同 C 的基线与草稿主比较 0/4，无严格改判，四槽均未过筛。
 - [P6 同预算完整求解与草稿权限](v05-p6-delivery-offline-20261214.md)及[设计](../../planning/v0.5/v05-p6-delivery-design-20261214.md)记录两题 72 次求解与独立检查、松岚导入拒绝、明确本次输入和联合分析超限反馈。
