@@ -9,7 +9,7 @@ import tempfile
 from scion.observation.config import PublicResearchStop, TERMINAL_REASONS
 from scion.observation.material_prompt import render_public_data
 from scion.observation.sandbox import RunLimits
-from scion.observation.service import ReservationUnavailable
+from scion.observation.service import AnalysisInputTooLarge, ReservationUnavailable
 from scion.observation.source import ObservationError, SourceCopier
 from scion.proposal.context_snapshot import _freeze_and_validate, validate_public_research_projection
 
@@ -110,6 +110,31 @@ class PublicResearchSession:
             raise ObservationError("INPUT_INVALID")
         return path.read_bytes()
 
+    def _analysis_inputs(self, refs):
+        budget = self.service.budget
+        if type(refs) is not list or len(refs) > budget.max_collection_items:
+            raise ObservationError("REQUEST_INVALID")
+        # Resolve the entire selection before reporting a size, even if the first
+        # item alone would overflow. Do not read oversized files to measure them.
+        visible = self.visible
+        sizes = {}
+        for ref in refs:
+            if type(ref) is not str or ref not in sizes:
+                self._entry(ref)
+                sizes[ref] = self.service.materials._file(ref, visible).stat().st_size
+        # Repeated refs count each time in the raw budget but share one JSON key.
+        total = sum(sizes[ref] for ref in refs)
+        if total > budget.max_input_bytes:
+            raise AnalysisInputTooLarge("raw_input_bytes", total, budget.max_input_bytes)
+        inputs = {}
+        for ref, size in sizes.items():
+            with self.service.materials._file(ref, visible).open("rb") as stream:
+                value = stream.read(size + 1)
+            if len(value) != size:
+                raise ObservationError("INPUT_INVALID")
+            inputs[ref] = {"encoding": "base64", "data": base64.b64encode(value).decode("ascii")}
+        return inputs
+
     @property
     def _linked_notes(self):
         return (self.phase == "hypothesis" and self.controller.continuity is not None
@@ -159,7 +184,7 @@ class PublicResearchSession:
             if reason in TERMINAL_REASONS:
                 raise PublicResearchStop(reason, phase=self.phase)
             return result
-        except ReservationUnavailable as error:
+        except (ReservationUnavailable, AnalysisInputTooLarge) as error:
             return {"action": "observe", "ok": False, "mode": error.mode, "execution": "not_started",
                     "reason_code": error.reason_code, "limit_violations": error.violations}
         except ObservationError as error:
@@ -222,16 +247,7 @@ class PublicResearchSession:
                 script = self._bytes(raw["script_ref"], "script").decode("utf-8")
             except UnicodeError:
                 raise ObservationError("INPUT_INVALID") from None
-            if type(raw["input_refs"]) is not list or len(raw["input_refs"]) > svc.budget.max_collection_items:
-                raise ObservationError("REQUEST_INVALID")
-            inputs = {}
-            size = 0
-            for ref in raw["input_refs"]:
-                value = self._bytes(ref)
-                size += len(value)
-                if size > svc.budget.max_input_bytes:
-                    raise ObservationError("INPUT_INVALID")
-                inputs[ref] = {"encoding": "base64", "data": base64.b64encode(value).decode("ascii")}
+            inputs = self._analysis_inputs(raw["input_refs"])
         else:
             raise ObservationError("REQUEST_INVALID")
         _keys(raw["limits"], {"wall_seconds", "cpu_seconds", "memory_bytes", "output_bytes"})
@@ -412,6 +428,9 @@ class PublicResearchSession:
             + "Public research tools are optional. Observe does not establish readiness or clear a failed falsifier. "
             + ("Observe limits cover the whole action. reservation_bounds lists each mode's resource bounds. "
                "Reservation rejections return limit_violations with requested values and applicable bounds. "
+               "For analysis, max_input_bytes applies separately to raw_input_bytes (sum over input_refs, "
+               "including repeats) and encoded_input_bytes (JSON map with full refs and Base64, one key per ref). "
+               "Size rejections report the exceeded measure in limit_violations with requested and maximum bytes. "
                if self.controller.observation_enabled else "")
             + "handoff_refs selects only this H's files at finalization; C cannot browse history. "
             "Analysis scripts can import read_request and emit from scion.observation.wire; "

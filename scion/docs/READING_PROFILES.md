@@ -4,6 +4,7 @@
 
 |任务|从这里开始|何时继续深入|
 |---|---|---|
+|核验公开算法建议和联合分析拒绝|[单一订单与分析输入设计](planning/v0.5/v05-p6-delivery-design-20261214.md)、[同预算结果与 C 权限](experiments/v0.5/v05-p6-delivery-offline-20261214.md)|[原件复算](../experiments/v0.5/p6_delivery/README.md)区分求解和端到端耗时、原型和实测树、草稿预检与正式提交|
 |判断阶段、设计与 V3 一致性|[当前状态](status/current-state.md)、[复盘和下一步](planning/v0.5/v05-research-review-and-p6-next-20261213.md)、[分层验收](../design/v0.5/v0.5-research-mechanism-acceptance.md)|涉及 core 或控制边界时先完整读 [V3](../design/scion-architecture-v3.md)，再读 [direct-runtime addendum](../design/scion-architecture-v3-v0.4-direct-runtime-addendum.md)|
 |改公开执行、权限、材料或停止语义|[P0–P5c 设计索引](../design/v0.5/README.md)、[调用路径](AGENT_ONBOARDING.md)|选对应模块、具体接口和失败用例，查 [tests](../scion/tests/) 中的 observation、public、development、research 系列和受影响的正式路径|
 |P5 过程能力|[E2 判据](../design/v0.5/v0.5-p5-e2-completion.md)、[原八槽证据](experiments/v0.5/v05-p5-e2-role-completion-postrun-20261203.md)|追查某次失败时从[实验目录](experiments/v0.5/README.md)定位那一批|

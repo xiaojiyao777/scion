@@ -2,6 +2,7 @@
 
 [当前状态](../../status/current-state.md) · [机制复盘和下一次诊断](../../planning/v0.5/v05-research-review-and-p6-next-20261213.md)
 
+- [P6 同预算完整求解与草稿权限](v05-p6-delivery-offline-20261214.md)及[设计](../../planning/v0.5/v05-p6-delivery-design-20261214.md)记录两题 72 次求解与独立检查、松岚导入拒绝、明确本次输入和联合分析超限反馈。
 - [P6 A 本次订单指向终态与双评](v05-p6-focus-a-postrun-20261214.md)及 [P6 B 继承与改判终态及双评](v05-p6-focus-b-postrun-20261214.md)记录 553 次研究派发、12 个主动结案、一对误用改善、两次有据继承和未达成的严格改判判据。
 - [P6 A 本次订单指向预注册](v05-p6-focus-a-preregistration-20261213.md)和 [P6 B 自主改判预注册](v05-p6-focus-b-preregistration-20261213.md)分别固定四对八槽、两对四槽的题面、前序、预算、停止及双评标准。
 - [P6 当前订单与解释修正离线核对](v05-p6-focus-offline-20261213.md)及[事前设计](../../planning/v0.5/v05-p6-focus-design-20261213.md)记录四对脚本会话、本人笔记送达时序及两题共 68 次求解和检查。

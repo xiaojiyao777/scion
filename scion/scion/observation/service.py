@@ -23,6 +23,15 @@ class ReservationUnavailable(ObservationError):
         self.violations = violations
 
 
+class AnalysisInputTooLarge(ObservationError):
+    """Only report the failing aggregate for an authorized analysis request."""
+
+    def __init__(self, field, size, maximum):
+        super().__init__("INPUT_INVALID")
+        self.mode = "analysis"
+        self.violations = {field: {"requested": size, "maximum": maximum}}
+
+
 @dataclass(frozen=True)
 class ObservationBudget:
     per_action: RunLimits
@@ -223,6 +232,9 @@ class ObservationService:
             raise ObservationError("REQUEST_INVALID")
         if len(binding.source_ref.encode("utf-8")) > self.budget.max_input_bytes:
             raise ObservationError("REQUEST_INVALID")
+        if analysis is not None and len(raw_input) > self.budget.max_input_bytes:
+            # Measure the exact JSON going to the decoder, including ref keys and Base64.
+            raise AnalysisInputTooLarge("encoded_input_bytes", len(raw_input), self.budget.max_input_bytes)
         try:
             instance = self._decode(raw_input)
             args = {} if analysis is not None else self.provider.validate_args(public_args)
