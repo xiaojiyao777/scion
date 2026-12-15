@@ -12,7 +12,7 @@
 
 ## 12 月 14 日两项 P6 研究
 
-先查[四槽 C 证据提示对照](../experiments/v0.5/v05-p6-choice-preregistration-20261214.md)与[正式第三批](../experiments/v0.5/v05-p6-formal-renewal-preregistration-20261214.md)。两项各有自己的冻结件、时钟、探针和双评，串行运行。已登记一次性队列。不要另开监听、重启或手动跳过准入。运行中保持冻结的载体和依赖原样。下列检查只读，不发请求。
+先查[四槽 C 证据提示对照](../experiments/v0.5/v05-p6-choice-preregistration-20261214.md)与[正式第三批](../experiments/v0.5/v05-p6-formal-renewal-preregistration-20261214.md)。两项各有自己的冻结件、时钟、探针和双评，串行运行。四槽已结案，[双评和复算](../../experiments/v0.5/p6_choice_review/README.md)已封存。正式批已自动启动，可用[只读现场检查](../../experiments/v0.5/p6_renewal_audit/README.md)区分未结算槽、配额等待与已结算成本。不要另开监听、重启或手动跳过准入。运行中保持冻结的载体和依赖原样。下列检查只读，不发请求。
 
 ```bash
 PY=/home/clawd/miniconda3/envs/claw/bin/python

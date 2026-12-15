@@ -1,6 +1,6 @@
 # Scion v0.5 当前任务
 
-2026-12-14 北京时间 · [当前证据](docs/status/current-state.md) · [机制复盘和验证设计](docs/planning/v0.5/v05-research-review-and-p6-next-20261213.md) · [分层验收](design/v0.5/v0.5-research-mechanism-acceptance.md)
+2026-12-15 北京时间 · [当前证据](docs/status/current-state.md) · [机制复盘和验证设计](docs/planning/v0.5/v05-research-review-and-p6-next-20261213.md) · [分层验收](design/v0.5/v0.5-research-mechanism-acceptance.md)
 
 **让 agent 围绕一个持续的算法问题，自主观察、实验、修正解释，再提交正式 H/C。** 有证据的无候选结论同样保留。长期目标是完整算法在独立问题人口上保有相对于明确基线的改进。CVRP 原 B0 目标仍待证。
 
@@ -21,9 +21,9 @@
 > 前序研究能否帮助 agent 自主提出和实现改法，在陌生公开订单的原预算下取得净改善，或者更早发现不适用的条件？
 
 1. [两题新单对照与两阶段双评](docs/experiments/v0.5/v05-p6-handoff-postrun-20261214.md)已完成。有库两槽均继承，四槽均正式送筛，全部未过。三个 C 实跑草稿，两个在决定前读到目标，零个自跑基线。没有达到[预注册](docs/experiments/v0.5/v05-p6-handoff-preregistration-20261214.md)的同 C 实施链或严格改判。不要续跑本批。
-2. [C 证据与选择离线核验](docs/experiments/v0.5/v05-p6-code-choice-offline-20261214.md)后已启动[两题四槽真实诊断](docs/experiments/v0.5/v05-p6-choice-preregistration-20261214.md)。两臂均可提前放弃，只改变 C 证据提示。终态后核实际曝光，按[独立双评](experiments/v0.5/p6_choice_live/rubric.md)区分亲测与交接、收到与使用、提交与有据放弃，查实测是否改变解释与后续行动。
-3. [正式 P6 第三批](docs/experiments/v0.5/v05-p6-formal-renewal-preregistration-20261214.md)已独立冻结 100 组三臂，登记一次性启动队列。按[运行手册](docs/operations/experiment-runbook.zh.md#12-月-14-日两项-p6-研究)查前序终态、启动准入、组间额度与冷存。不得重复派发。终态后还原评审原件，独立双评，分别报告 B−A、C−B 及敏感性。保留早两批和诊断的独立结果。
-4. **P7 可并行查证。** 查明原批 268 条实际路径与目标人口的关系。保留无法证明的行。未来人口先于研究冻结。只核对预先提名的完整树与基线，不从其余晋升中补位。
+2. [四槽真实诊断及两阶段双评](docs/experiments/v0.5/v05-p6-choice-postrun-20261215.md)已封存。最早 C 决定见证 0/4。配送有跨尝试实质接续及同版公开改善，缺少决定前完整实收和外显依据。装载两槽已达本单下界，主动结束有据。下一项[离线优化](docs/planning/v0.5/v05-p6-choice-readback-20261215.md)已核对原轨迹。若接入可选回读，脚本与 checker 分开验证，不改变在跑的对照。
+3. [正式 P6 第三批](docs/experiments/v0.5/v05-p6-formal-renewal-preregistration-20261214.md)已自动启动。沿用冻结的 100 组三臂。按[只读检查](experiments/v0.5/p6_renewal_audit/README.md)和[手册](docs/operations/experiment-runbook.zh.md#12-月-14-日两项-p6-研究)核对准入、额度、失败及留存。不得重复派发。终态后先还原评审原件，独立双评，分别报告 B−A、C−B 及敏感性。保留早两批和诊断的独立结果。
+4. [P7 六个预留槽](experiments/v0.5/p7_renewal_audit/README.md)均已核查。四项有正式晋升，两项无晋升。待 P6 终态后锁定全分配交接、核对实际曝光及独立性。历史 268 条路径仍缺原候选侧字节，不能以比较侧替代。按预留顺序和同槽完整起点准备固定确认，不补位。未启动 P7。
 
 ## 何时收官
 

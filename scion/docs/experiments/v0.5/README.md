@@ -2,6 +2,8 @@
 
 [当前状态](../../status/current-state.md) · [机制复盘和下一次诊断](../../planning/v0.5/v05-research-review-and-p6-next-20261213.md)
 
+- [P6 第三批首十组运行检查](../../../experiments/v0.5/p6_renewal_audit/README.md)和[P7 六个预留槽核验](../../../experiments/v0.5/p7_renewal_audit/README.md)记录现场留存、四项可提名来源和 268 条历史缺证。继续运行，尚无整批效果或独立确认。
+- [P6 两题四槽 C 证据提示终态和独立双评](v05-p6-choice-postrun-20261215.md)记录 347 次派发、9 次尝试、两次有据结案、两个后续提交、公开与正式效果分解及[离线回读试验](../../planning/v0.5/v05-p6-choice-readback-20261215.md)。
 - [正式 P6 第三批预注册](v05-p6-formal-renewal-preregistration-20261214.md)固定两题四层各 25 组 A/B/C，独立检验当前观察和跨 attempt 材料效果。[启动与恢复](../../operations/experiment-runbook.zh.md#12-月-14-日两项-p6-研究)区分排队、真实派发、组间等待和存储核验。
 - [P6 四槽 C 证据提示对照](v05-p6-choice-preregistration-20261214.md)在云汀配送、青岚各配一对。两臂均可提前放弃，[双评](../../../experiments/v0.5/p6_choice_live/rubric.md)核对 C 获得的基线、草稿和实际决定。独立于正式三臂样本。
 - [P6 代码提交或放弃的离线核验](v05-p6-code-choice-offline-20261214.md)及[设计](../../planning/v0.5/v05-p6-code-choice-design-20261214.md)区分 H 转述、原件送达和 C 亲测。四种配置复放 219 份请求，两题脚本实测并提前放弃，没有新增真实模型结果。
