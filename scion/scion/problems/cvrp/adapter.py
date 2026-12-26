@@ -78,6 +78,25 @@ class CvrpAdapter:
 
         return CvrpSolverDesignProvider()
 
+    def formal_solver_spec(self):
+        from scion.runtime.formal import FormalSolverSpec
+
+        return FormalSolverSpec(
+            workspace_paths=("solver.py", "policies"),
+            runtime_paths=(
+                "problem/contracts.py", "problem/spec.py", "core/operator_interface.py",
+                "runtime/telemetry_events.py", "problems/cvrp/models.py",
+                "problems/cvrp/adapter.py", "problems/cvrp/solution_checks.py",
+                "problems/cvrp/cvrplib.py", "problems/cvrp/surface_policy.py",
+                "problems/cvrp/surface_rendering.py", "problems/cvrp/surface_schema.py",
+                "problems/cvrp/solver_runtime",
+            ),
+            dependencies=("pydantic", "pydantic_core", "annotated_types",
+                          "typing_extensions.py", "typing_inspection"),
+            case_suffixes=(".json", ".vrp"),
+            regression_test_support=("data/tiny_development.json",),
+        )
+
     def public_observation_provider(self) -> Any:
         from scion.problems.cvrp.public_observation import CvrpPublicObservationProvider
 

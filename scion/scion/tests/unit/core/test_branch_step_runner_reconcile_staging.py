@@ -441,17 +441,22 @@ def test_reconcile_evaluated_lineage_uses_accepted_head_basis(
     )
 
 
-def test_reconcile_verification_interrupt_preserves_the_durable_head() -> None:
+@pytest.mark.parametrize("isolation_failure", [False, True])
+def test_reconcile_verification_interrupt_preserves_the_durable_head(isolation_failure) -> None:
+    from scion.runtime.formal import FormalIsolationError
+
+    failure = (FormalIsolationError("FORMAL_ISOLATION_UNAVAILABLE") if isolation_failure
+               else KeyboardInterrupt("interrupted verification"))
     runner, controller, branch, workspaces, copied, rejected, digests = _runner(
         verification_passed=True,
         evaluate=lambda *_args, **_kwargs: pytest.fail("Protocol after interruption"),
     )
 
     def interrupt(*_args, **_kwargs):
-        raise KeyboardInterrupt("interrupted verification")
+        raise failure
 
     runner.verification_gate = SimpleNamespace(run=interrupt)
-    with pytest.raises(KeyboardInterrupt, match="interrupted verification"):
+    with pytest.raises(type(failure), match=str(failure)):
         runner.run_reconcile_step(branch)
 
     assert copied == ["/tmp/old-branch"]

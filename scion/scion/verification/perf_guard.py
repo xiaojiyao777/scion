@@ -11,9 +11,10 @@ from scion.runtime.audit import (
     runtime_audit_failure_from_result,
     runtime_audit_issue_blocks_execution,
 )
-from scion.runtime.runner import Runner, run_solver_with_surface
+from scion.runtime.formal import FormalIsolationError, resolve_formal_input
+from scion.runtime.runner import Runner
+from scion.verification.candidate_canary import run_canary_solver
 from scion.verification.feasibility import _registry_path, resolve_problem_path
-
 
 _PERF_SEED = 55
 _DEFAULT_MAX_SLOWDOWN = 5.0
@@ -36,23 +37,32 @@ def check_perf(
     limit_ratio = float(max_slowdown)
     runtime_model = _runtime_model(problem_spec)
 
-    perf_case = os.environ.get("SCION_PERF_GUARD_CASE") or problem_spec.canary_case_path
-    perf_case = resolve_problem_path(problem_spec, perf_case)
-    if not perf_case:
-        return _invalid_comparison(
-            strict_runtime_checks,
-            "skipped: no canary_case_path configured",
-            t0,
-            metadata={"comparison_valid": False},
+    perf_case = os.environ.get("SCION_PERF_GUARD_CASE") or getattr(problem_spec, "canary_case_path", "")
+    if getattr(runner, "isolate_formal", False) is True:
+        perf_case = str(
+            resolve_formal_input(
+                perf_case,
+                workspace=problem_spec.root_dir,
+                data_roots=getattr(runner, "data_roots", ()),
+            )
         )
+    else:
+        perf_case = resolve_problem_path(problem_spec, perf_case)
+        if not perf_case:
+            return _invalid_comparison(
+                strict_runtime_checks,
+                "skipped: no canary_case_path configured",
+                t0,
+                metadata={"comparison_valid": False},
+            )
 
-    if not os.path.isfile(perf_case):
-        return _invalid_comparison(
-            strict_runtime_checks,
-            f"skipped: perf case not found: {perf_case}",
-            t0,
-            metadata={"comparison_valid": False, "case_path": perf_case},
-        )
+        if not os.path.isfile(perf_case):
+            return _invalid_comparison(
+                strict_runtime_checks,
+                f"skipped: perf case not found: {perf_case}",
+                t0,
+                metadata={"comparison_valid": False, "case_path": perf_case},
+            )
 
     if not champion_workspace or not os.path.isdir(champion_workspace):
         return _invalid_comparison(
@@ -70,7 +80,7 @@ def check_perf(
     def _run(workdir: str) -> dict[str, object]:
         """Return structured runtime facts for evidence."""
         try:
-            r = run_solver_with_surface(
+            r = run_canary_solver(
                 runner,
                 workdir=workdir,
                 instance_path=perf_case,
@@ -79,6 +89,8 @@ def check_perf(
                 registry_path=_registry_path(workdir),
                 selected_surface=selected_surface,
             )
+        except FormalIsolationError:
+            raise
         except Exception:
             return {
                 "success": False,

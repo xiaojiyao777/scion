@@ -4,6 +4,8 @@
 
 |任务|从这里开始|何时继续深入|
 |---|---|---|
+|P6 跨条件研究验收|[交接、约束与平衡复测](experiments/v0.5/v05-p6-transfer-checks-offline-20261226.md)、[双评校准](experiments/v0.5/v05-p6-transfer-calibration-offline-20261226.md)|核对实际交付和限时波动。脚本举证、事后复测和模型行为分别记账|
+|P7 正式执行隔离|[求解接口](../experiments/v0.5/p7_isolation_rehearsal/formal.md)、[正式测试](../experiments/v0.5/p7_isolation_rehearsal/verification.md)、[入口验收](experiments/v0.5/v05-p7-formal-isolation-offline-20261226.md)|核对两个入口的显式开关、受控工作树、输入、失败与留存。真实全程保管仍待验|
 |P6 两题八槽真实研究|[预注册](experiments/v0.5/v05-p6-loop-preregistration-20261226.md)、[终态和双评](experiments/v0.5/v05-p6-loop-postrun-20261226.md)、[原件复算](../experiments/v0.5/p6_loop_live/README.md)|区分首次交付、本单有据提交、反证改判与事后复测。后续核验[交接边界](../design/v0.5/v0.5-p6-handoff-clarity.md)及[跨条件选择](../design/v0.5/v0.5-p6-transfer-decision.md)|
 |P6 第二次判断与行动|[研究闭环](../design/v0.5/v0.5-p6-research-loop.md)、[验收校准](experiments/v0.5/v05-p6-research-loop-offline-20261226.md)|沿[交付](experiments/v0.5/v05-p6-result-delivery-offline-20261226.md)和[继承](experiments/v0.5/v05-p6-continuity-offline-20261226.md)分别核对真实请求与脚本。新选项均默认关闭|
 |P7 独立数据|[前瞻设计](../design/v0.5/v0.5-p7-prospective-isolation.md)、[局部权限实测](experiments/v0.5/v05-p7-prospective-offline-20261226.md)、[I8 正式及固定执行冲突](../experiments/v0.5/p7_isolation_rehearsal/README.md)|按 [I9](../experiments/v0.5/p7_isolation_rehearsal/integration.md)核对正式入口。历史路径缺证和实际评测全程另验|

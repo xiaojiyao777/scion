@@ -19,7 +19,7 @@ V5 and V8 are separate concerns:
 problem-aware gates are composed from one ``ProblemAdapter``; its ``spec`` and
 operator interface are the only public source of problem semantics.
 
-Test checks (V3, V4) are skipped when runner is None or no test file is found.
+Isolated formal runners require both V3 and V4 suites.
 """
 
 from __future__ import annotations
@@ -31,13 +31,18 @@ from typing import TYPE_CHECKING
 from scion.config.problem import ProblemSpec
 from scion.core.models import CheckResult, PatchProposal, VerificationResult
 from scion.runtime.runner import Runner
-from scion.verification.candidate_canary import run_candidate_canary
+from scion.verification.candidate_canary import (
+    load_canary_instance,
+    run_candidate_canary,
+)
 from scion.verification.feasibility import (
     _registry_path,
     check_feasibility,
     resolve_problem_path,
+    verification_canary,
 )
 from scion.verification.interface import check_interface
+from scion.verification.isolated_pytest import preflight_isolated_pytest
 from scion.verification.nondeterminism import check_nondeterminism
 from scion.verification.objective import check_objective
 from scion.verification.requirements import requires_adapter_for_runtime
@@ -141,6 +146,10 @@ class VerificationGate:
 
         if self._runner is None or self._spec is None:
             return
+        if getattr(self._runner, "isolate_formal", False) is True:
+            verification_canary(self._spec, self._runner)
+            preflight_isolated_pytest(self._spec, self._runner)
+            return
         reasons = verification_pytest_preflight_reasons(self._spec)
         if not reasons:
             return
@@ -217,22 +226,25 @@ class VerificationGate:
                 return _fail(checks, r)
             return VerificationResult(passed=True, checks=tuple(checks))
 
-        if self._strict_runtime_checks:
-            r = _validate_runtime_config(
-                self._spec,
-                adapter=self._adapter,
-                require_adapter_for_runtime=self._require_adapter_for_runtime,
-            )
-            if r is not None:
-                checks.append(r)
-                return _fail(checks, r)
+        isolated = getattr(self._runner, "isolate_formal", False) is True
+        if isolated:
+            # A missing or malformed evaluator input must never reject a branch.
+            canary_path, _ = verification_canary(self._spec, self._runner)
+            load_canary_instance(self._adapter, self._runner, canary_path)
+        else:
+            if self._strict_runtime_checks:
+                r = _validate_runtime_config(
+                    self._spec,
+                    adapter=self._adapter,
+                    require_adapter_for_runtime=self._require_adapter_for_runtime,
+                )
+                if r is not None:
+                    checks.append(r)
+                    return _fail(checks, r)
+            canary_path = resolve_problem_path(self._spec, self._spec.canary_case_path)
 
-        canary_path = resolve_problem_path(
-            self._spec,
-            self._spec.canary_case_path,
-        )
         canary_execution = None
-        if canary_path and os.path.isfile(canary_path):
+        if isolated or (canary_path and os.path.isfile(canary_path)):
             canary_execution = run_candidate_canary(
                 self._runner,
                 candidate_workspace=candidate_workspace,

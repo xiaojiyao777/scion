@@ -2,6 +2,8 @@
 
 2026-12-26 北京时间 · [I8 原件和结论](README.md) · [P7 前瞻设计](../../../design/v0.5/v0.5-p7-prospective-isolation.md) · [V3](../../../design/scion-architecture-v3.md) · [direct-runtime 补充](../../../design/scion-architecture-v3-v0.4-direct-runtime-addendum.md)
 
+后续实现和离线结果见[正式求解设计](formal.md)、[正式套件](verification.md)及[I9 实测](../../../docs/experiments/v0.5/v05-p7-formal-isolation-offline-20261226.md)。下文保留测前判断。
+
 本页先按演练时的实现列出现状，再设计正式接入。[I8e 环境修订](README.md#i8e-子进程环境修订)已收紧变量传递。下述逐格挂载、独立保管和完整接入仍待实现。V3 §3、§8–10、§16 将运行隔离、数据暴露、正确性和配对比较分开。V3 要求清理环境和独立进程，P7 另要求每次求解只能接触当前格。I8 测的是后者。任何隔离增强都要保留完整算法、不改变 Contract、Verification、Protocol、Safe Features、Decision 和调度，不由 host 选择机制或裁剪履历。
 
 ## 一、I8e 修订前的调用链

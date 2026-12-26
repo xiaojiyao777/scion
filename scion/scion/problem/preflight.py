@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable
 
+from scion.runtime.formal import FormalIsolationError
+
 
 @dataclass(frozen=True)
 class RuntimePreflightReport:
@@ -100,6 +102,8 @@ def run_research_environment_preflight(
         try:
             verification_preflight()
             checks.append("verification_environment")
+        except FormalIsolationError:
+            raise
         except Exception as exc:
             reasons.append(f"verification environment unavailable: {exc}")
 

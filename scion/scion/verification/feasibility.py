@@ -13,8 +13,13 @@ from scion.runtime.audit import (
     runtime_audit_failure_from_raw,
     runtime_audit_issue_blocks_execution,
 )
-from scion.runtime.runner import Runner, run_solver_with_surface
-from scion.verification.candidate_canary import CandidateCanaryExecution
+from scion.runtime.formal import FormalIsolationError, resolve_formal_input
+from scion.runtime.runner import Runner
+from scion.verification.candidate_canary import (
+    CandidateCanaryExecution,
+    load_canary_instance,
+    run_canary_solver,
+)
 from scion.verification.requirements import requires_adapter_for_runtime
 
 if TYPE_CHECKING:
@@ -35,16 +40,9 @@ def check_feasibility(
     """V6_feasibility: solver output must pass oracle.check_feasibility on the canary case."""
     t0 = time.monotonic_ns()
 
-    canary = (
-        canary_execution.case_path
-        if canary_execution is not None
-        else resolve_problem_path(problem_spec, problem_spec.canary_case_path)
-    )
-    if not canary:
-        return _cr(True, "heavy", "skipped: no canary_case_path configured", t0)
-
-    if not os.path.isfile(canary):
-        return _cr(True, "heavy", f"skipped: canary file not found: {canary}", t0)
+    canary, skip = verification_canary(problem_spec, runner, canary_execution)
+    if skip:
+        return _cr(True, "heavy", skip, t0)
 
     if canary_execution is not None:
         if canary_execution.raw_output is None:
@@ -58,7 +56,7 @@ def check_feasibility(
     else:
         # Standalone compatibility path; VerificationGate supplies a shared run.
         try:
-            result = run_solver_with_surface(
+            result = run_canary_solver(
                 runner,
                 workdir=candidate_workspace,
                 instance_path=canary,
@@ -67,6 +65,8 @@ def check_feasibility(
                 registry_path=_registry_path(candidate_workspace),
                 selected_surface=selected_surface,
             )
+        except FormalIsolationError:
+            raise
         except Exception as exc:
             return _cr(False, "heavy", f"runner error: {exc}", t0)
 
@@ -109,7 +109,7 @@ def check_feasibility(
 
     # --- Adapter-based path (v0.3+) ---
     if adapter is not None:
-        return _check_via_adapter(adapter, raw, canary, t0)
+        return _check_via_adapter(runner, adapter, raw, canary, t0)
 
     # --- Legacy path (direct oracle import) ---
     # The framework does not know how to reconstruct problem-native objects.
@@ -145,11 +145,14 @@ def check_feasibility(
 
 
 def _check_via_adapter(
+    runner: Runner,
     adapter: ProblemAdapter, raw: dict, canary: str, t0: int,
 ) -> CheckResult:
     try:
-        instance = adapter.load_instance(canary)
+        instance = load_canary_instance(adapter, runner, canary)
         artifact = adapter.deserialize_solver_output(raw, instance)
+    except FormalIsolationError:
+        raise
     except Exception as exc:
         return _cr(False, "heavy", f"adapter deserialize error: {exc}", t0)
 
@@ -186,6 +189,35 @@ def _registry_path(workspace: str) -> str:
     """Return registry path if it exists, else an empty string (solver uses defaults)."""
     rp = os.path.join(workspace, "registry.yaml")
     return rp if os.path.isfile(rp) else ""
+
+
+def verification_canary(
+    problem_spec: ProblemSpec,
+    runner: Runner,
+    execution: CandidateCanaryExecution | None = None,
+) -> tuple[str, str]:
+    """Return (path, skip detail). Only local compatibility checks may skip."""
+    configured = getattr(problem_spec, "canary_case_path", "")
+    if getattr(runner, "isolate_formal", False) is True:
+        path = resolve_formal_input(
+            configured,
+            workspace=problem_spec.root_dir,
+            data_roots=getattr(runner, "data_roots", ()),
+        )
+        if execution is not None and str(path) != execution.case_path:
+            raise FormalIsolationError("VERIFICATION_CANARY_CHANGED")
+        return str(path), ""
+
+    canary = (
+        execution.case_path
+        if execution is not None
+        else resolve_problem_path(problem_spec, configured)
+    )
+    if not canary:
+        return canary, "skipped: no canary_case_path configured"
+    if not os.path.isfile(canary):
+        return canary, f"skipped: canary file not found: {canary}"
+    return canary, ""
 
 
 def resolve_problem_path(problem_spec: ProblemSpec, path: str) -> str:

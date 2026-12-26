@@ -2,6 +2,8 @@
 
 2026-12-26 北京时间 · [测前方案、修订与验收](design.md) · [I9 正式接入建议](integration.md) · [前瞻抽样设计](../../../design/v0.5/v0.5-p7-prospective-isolation.md) · [原有 I1–I7](../../../docs/experiments/v0.5/v05-p7-prospective-offline-20261226.md)
 
+**后续 I9 已接入可选正式路径。** 见[求解与资源](formal.md)、[正式测试](verification.md)、[实测和限制](../../../docs/experiments/v0.5/v05-p7-formal-isolation-offline-20261226.md)。以下记录保留 I8 当时状态。两个新入口都需要显式指定 `--isolate-formal`，默认路径的冲突仍在。
+
 **默认正式及固定求解路径未通过本机逐格文件隔离检查。** 仅复制工作目录或把其他格的文件改成只读，仍能在相同主机账户下读取它们。环境传递已收紧，文件系统隔离尚未接入。该观察来自我们主动加入测试探针的公开开发小例。它不能说明某个旧候选曾读取过其它格，也不能证明真实私有数据发生过泄露。
 
 ## I8a–d 实测

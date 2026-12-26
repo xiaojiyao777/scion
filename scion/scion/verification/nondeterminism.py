@@ -32,9 +32,14 @@ from scion.runtime.audit import (
     runtime_audit_failure_from_raw,
     runtime_audit_issue_blocks_execution,
 )
-from scion.runtime.runner import Runner, run_solver_with_surface
-from scion.verification.candidate_canary import CandidateCanaryExecution
-from scion.verification.feasibility import _registry_path, resolve_problem_path
+from scion.runtime.formal import FormalIsolationError
+from scion.runtime.runner import Runner
+from scion.verification.candidate_canary import (
+    CandidateCanaryExecution,
+    load_canary_instance,
+    run_canary_solver,
+)
+from scion.verification.feasibility import _registry_path, verification_canary
 from scion.verification.requirements import (
     declared_objective_metric_names,
     requires_adapter_for_runtime,
@@ -67,23 +72,16 @@ def check_nondeterminism(
     """V8_nondeterminism: two same-seed runs must produce equivalent output."""
     t0 = time.monotonic_ns()
 
-    canary = (
-        first_execution.case_path
-        if first_execution is not None
-        else resolve_problem_path(problem_spec, problem_spec.canary_case_path)
-    )
-    if not canary:
-        return _cr(True, "skipped: no canary_case_path configured", t0)
-
-    if not os.path.isfile(canary):
-        return _cr(True, f"skipped: canary file not found: {canary}", t0)
+    canary, skip = verification_canary(problem_spec, runner, first_execution)
+    if skip:
+        return _cr(True, skip, t0)
 
     reg = _registry_path(candidate_workspace)
 
     def _run() -> tuple[dict | None, str]:
         """Returns (output_dict, stderr_snippet)."""
         try:
-            r = run_solver_with_surface(
+            r = run_canary_solver(
                 runner,
                 workdir=candidate_workspace,
                 instance_path=canary,
@@ -92,6 +90,8 @@ def check_nondeterminism(
                 registry_path=reg,
                 selected_surface=selected_surface,
             )
+        except FormalIsolationError:
+            raise
         except Exception as exc:
             return None, str(exc)
         if not r.success or r.output is None:
@@ -176,6 +176,7 @@ def check_nondeterminism(
 
     if adapter is not None:
         return _check_via_adapter(
+            runner=runner,
             adapter=adapter,
             raw1=raw1,
             raw2=raw2,
@@ -216,6 +217,7 @@ def check_nondeterminism(
 
 def _check_via_adapter(
     *,
+    runner: Runner,
     adapter: ProblemAdapter,
     raw1: dict,
     raw2: dict,
@@ -226,9 +228,11 @@ def _check_via_adapter(
     t0: int,
 ) -> CheckResult:
     try:
-        instance = adapter.load_instance(canary)
+        instance = load_canary_instance(adapter, runner, canary)
         artifact1 = adapter.deserialize_solver_output(raw1, instance)
         artifact2 = adapter.deserialize_solver_output(raw2, instance)
+    except FormalIsolationError:
+        raise
     except Exception as exc:
         return _failure_result(
             t0=t0,

@@ -32,6 +32,7 @@ from scion.core.models import (
     ProtocolResult,
 )
 from scion.core.runtime_budget_diagnostics import runtime_budget_diagnostic_reason_codes
+from scion.runtime.formal import FormalIsolationError
 
 logger = logging.getLogger(__name__)
 
@@ -366,6 +367,8 @@ def _execution_outcome_for_exception(
 ) -> tuple[ExecutionOutcome, str]:
     current: BaseException | None = exc
     while current is not None:
+        if isinstance(current, FormalIsolationError):
+            return ExecutionOutcome.BLOCKED_INFRA, current.code
         if isinstance(current, EvaluationProviderError):
             return ExecutionOutcome.BLOCKED_INFRA, "EVALUATION_PROVIDER_BLOCKED"
         if isinstance(current, EvaluationTransportError):

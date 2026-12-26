@@ -12,12 +12,17 @@ from scion.runtime.audit import (
     runtime_audit_failure_from_raw,
     runtime_audit_issue_blocks_execution,
 )
-from scion.runtime.runner import Runner, run_solver_with_surface
-from scion.verification.candidate_canary import CandidateCanaryExecution
+from scion.runtime.formal import FormalIsolationError
+from scion.runtime.runner import Runner
+from scion.verification.candidate_canary import (
+    CandidateCanaryExecution,
+    load_canary_instance,
+    run_canary_solver,
+)
 from scion.verification.feasibility import (
     _import_oracle,
     _registry_path,
-    resolve_problem_path,
+    verification_canary,
 )
 from scion.verification.requirements import (
     declared_objective_metric_names,
@@ -42,16 +47,9 @@ def check_objective(
     """V7_objective: oracle.recompute_objective must match solver-reported objective."""
     t0 = time.monotonic_ns()
 
-    canary = (
-        canary_execution.case_path
-        if canary_execution is not None
-        else resolve_problem_path(problem_spec, problem_spec.canary_case_path)
-    )
-    if not canary:
-        return _cr(True, "heavy", "skipped: no canary_case_path configured", t0)
-
-    if not os.path.isfile(canary):
-        return _cr(True, "heavy", f"skipped: canary file not found: {canary}", t0)
+    canary, skip = verification_canary(problem_spec, runner, canary_execution)
+    if skip:
+        return _cr(True, "heavy", skip, t0)
 
     if canary_execution is not None:
         if canary_execution.raw_output is None:
@@ -64,7 +62,7 @@ def check_objective(
         raw = dict(canary_execution.raw_output)
     else:
         try:
-            result = run_solver_with_surface(
+            result = run_canary_solver(
                 runner,
                 workdir=candidate_workspace,
                 instance_path=canary,
@@ -73,6 +71,8 @@ def check_objective(
                 registry_path=_registry_path(candidate_workspace),
                 selected_surface=selected_surface,
             )
+        except FormalIsolationError:
+            raise
         except Exception as exc:
             return _cr(False, "heavy", f"runner error: {exc}", t0)
 
@@ -113,7 +113,7 @@ def check_objective(
 
     # --- Adapter-based path (v0.3+) ---
     if adapter is not None:
-        return _check_via_adapter(adapter, raw, canary, t0, problem_spec)
+        return _check_via_adapter(runner, adapter, raw, canary, t0, problem_spec)
 
     # --- Legacy path (direct oracle import) ---
     # Legacy problems that do not use ProblemAdapter must provide a generic
@@ -165,6 +165,7 @@ def _objective_mapping(value: object) -> dict:
 
 
 def _check_via_adapter(
+    runner: Runner,
     adapter: ProblemAdapter,
     raw: dict,
     canary: str,
@@ -172,8 +173,10 @@ def _check_via_adapter(
     problem_spec: ProblemSpec,
 ) -> CheckResult:
     try:
-        instance = adapter.load_instance(canary)
+        instance = load_canary_instance(adapter, runner, canary)
         artifact = adapter.deserialize_solver_output(raw, instance)
+    except FormalIsolationError:
+        raise
     except Exception as exc:
         return _cr(False, "heavy", f"adapter deserialize error: {exc}", t0)
 

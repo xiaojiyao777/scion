@@ -4,8 +4,8 @@ Both checks are *light* (LLM-fixable):
   V3_unit_tests     — run unit test file (tests/test_operators.py by default)
   V4_regression_tests — run regression test file (tests/test_solver.py by default)
 
-Pytest is invoked as a subprocess with the candidate workspace on PYTHONPATH so
-that operator imports resolve to the candidate code rather than the champion.
+Isolated formal runs use a read-only projection of the candidate and the exact
+problem-owned test suite. Local runs keep their existing PYTHONPATH behavior.
 """
 from __future__ import annotations
 
@@ -18,21 +18,26 @@ import time
 from scion.config.problem import ProblemSpec
 from scion.core.models import CheckResult
 from scion.runtime.subprocess_runner import _build_clean_env
+from scion.verification.isolated_pytest import run_isolated_pytest
 
 
 def check_unit_tests(
     problem_spec: ProblemSpec,
-    runner: object,  # Runner (unused — kept for API symmetry with other checks)
+    runner: object,
     candidate_workspace: str,
 ) -> CheckResult:
     """V3_unit_tests: run unit tests inside candidate_workspace.
 
-    The test file is resolved as:
+    In local mode the test file is resolved as:
       1. problem_spec.unit_test_path (if set and absolute, use directly)
       2. problem_spec.unit_test_path relative to problem_spec.root_dir
       3. Fallback: <root_dir>/tests/test_operators.py
     """
     t0 = time.monotonic_ns()
+    if getattr(runner, "isolate_formal", False) is True:
+        return run_isolated_pytest(
+            problem_spec, runner, candidate_workspace, "V3_unit_tests", t0
+        )
     test_path = _resolve_test_path(
         problem_spec.unit_test_path if hasattr(problem_spec, "unit_test_path") else "",
         problem_spec.root_dir,
@@ -46,15 +51,19 @@ def check_unit_tests(
 
 def check_regression_tests(
     problem_spec: ProblemSpec,
-    runner: object,  # Runner (unused — kept for API symmetry)
+    runner: object,
     candidate_workspace: str,
 ) -> CheckResult:
     """V4_regression_tests: run regression/solver tests inside candidate_workspace.
 
-    The test file is resolved the same way as unit tests, using
+    In local mode the test file is resolved the same way as unit tests, using
     regression_test_path / fallback tests/test_solver.py.
     """
     t0 = time.monotonic_ns()
+    if getattr(runner, "isolate_formal", False) is True:
+        return run_isolated_pytest(
+            problem_spec, runner, candidate_workspace, "V4_regression_tests", t0
+        )
     test_path = _resolve_test_path(
         problem_spec.regression_test_path if hasattr(problem_spec, "regression_test_path") else "",
         problem_spec.root_dir,

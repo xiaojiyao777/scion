@@ -92,6 +92,23 @@ class WarehouseDeliveryAdapter:
     def spec(self) -> ProblemSpecV1:
         return self._spec
 
+    def formal_solver_spec(self):
+        from scion.runtime.formal import FormalSolverSpec
+
+        return FormalSolverSpec(
+            workspace_paths=("solver.py", "config.py", "greedy_init.py", "models.py",
+                             "oracle.py", "pool.py", "vns.py", "operators"),
+            runtime_paths=(),
+            dependencies=("yaml",),
+            case_suffixes=(".json",),
+            uses_registry=True,
+            regression_test_support=(
+                "data/instance_small_1.json", "data/instance_small_2.json",
+                "data/instance_small_3.json", "data/instance_medium_1.json",
+                "data/instance_medium_2.json",
+            ),
+        )
+
     def public_observation_provider(self) -> Any:
         from scion.problems.warehouse_delivery.public_observation import (
             WarehousePublicObservationProvider,

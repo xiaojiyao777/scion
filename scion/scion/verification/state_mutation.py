@@ -22,9 +22,14 @@ from scion.runtime.audit import (
     runtime_audit_failure_from_raw,
     runtime_audit_issue_blocks_execution,
 )
-from scion.runtime.runner import Runner, run_solver_with_surface
-from scion.verification.candidate_canary import CandidateCanaryExecution
-from scion.verification.feasibility import _registry_path, resolve_problem_path
+from scion.runtime.formal import FormalIsolationError
+from scion.runtime.runner import Runner
+from scion.verification.candidate_canary import (
+    CandidateCanaryExecution,
+    load_canary_instance,
+    run_canary_solver,
+)
+from scion.verification.feasibility import _registry_path, verification_canary
 from scion.verification.requirements import requires_adapter_for_runtime
 
 if TYPE_CHECKING:
@@ -49,16 +54,9 @@ def check_state_mutation(
     """V5_solution_consistency: output must be internally consistent."""
     t0 = time.monotonic_ns()
 
-    canary = (
-        canary_execution.case_path
-        if canary_execution is not None
-        else resolve_problem_path(problem_spec, problem_spec.canary_case_path)
-    )
-    if not canary:
-        return _cr(True, "skipped: no canary_case_path configured", t0)
-
-    if not os.path.isfile(canary):
-        return _cr(True, f"skipped: canary file not found: {canary}", t0)
+    canary, skip = verification_canary(problem_spec, runner, canary_execution)
+    if skip:
+        return _cr(True, skip, t0)
 
     if canary_execution is not None:
         if canary_execution.raw_output is None:
@@ -68,7 +66,7 @@ def check_state_mutation(
     else:
         reg = _registry_path(candidate_workspace)
         try:
-            result = run_solver_with_surface(
+            result = run_canary_solver(
                 runner,
                 workdir=candidate_workspace,
                 instance_path=canary,
@@ -77,6 +75,8 @@ def check_state_mutation(
                 registry_path=reg,
                 selected_surface=selected_surface,
             )
+        except FormalIsolationError:
+            raise
         except Exception as exc:
             return _cr(False, f"solver run failed: {exc}", t0, diagnosis="ENV")
 
@@ -115,20 +115,23 @@ def check_state_mutation(
         )
 
     if adapter is not None:
-        return _check_via_adapter(adapter, raw, canary, t0)
+        return _check_via_adapter(runner, adapter, raw, canary, t0)
 
     return _check_via_oracle(problem_spec, raw, canary, t0)
 
 
 def _check_via_adapter(
+    runner: Runner,
     adapter: "ProblemAdapter",
     raw: dict,
     canary: str,
     t0: int,
 ) -> CheckResult:
     try:
-        instance = adapter.load_instance(canary)
+        instance = load_canary_instance(adapter, runner, canary)
         artifact = adapter.deserialize_solver_output(raw, instance)
+    except FormalIsolationError:
+        raise
     except Exception as exc:
         return _cr(False, f"adapter deserialize error: {exc}", t0, diagnosis="CANDIDATE")
 

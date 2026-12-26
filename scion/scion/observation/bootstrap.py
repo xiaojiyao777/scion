@@ -9,13 +9,14 @@ import sys
 
 
 def main():
-    mode, target, result_fd, notice_fd, cpu, memory, output = sys.argv[1:]
+    mode, target, result_fd, notice_fd, cpu, memory, output, *options = sys.argv[1:]
     # Set hard ceilings before loading any problem/analysis code.
     resource.setrlimit(resource.RLIMIT_CPU, (int(cpu), int(cpu)))
     resource.setrlimit(resource.RLIMIT_AS, (int(memory), int(memory)))
     resource.setrlimit(resource.RLIMIT_FSIZE, (int(output), int(output)))
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
-    resource.setrlimit(resource.RLIMIT_NOFILE, (64, 64))
+    descriptors = min(64, int(options[0])) if options else 64
+    resource.setrlimit(resource.RLIMIT_NOFILE, (descriptors, descriptors))
     try:
         sec = ctypes.CDLL("libseccomp.so.2", use_errno=True)
         sec.seccomp_init.argtypes = [ctypes.c_uint32]

@@ -43,6 +43,7 @@ from scion.protocol.experiment.selection import (
     validate_case_path_resolution,
 )
 from scion.runtime.pool_manager import PoolManager, read_registry
+from scion.runtime.formal import FormalIsolationError, resolve_formal_input
 from scion.runtime.runner import ResourceLimits, resolve_offloaded
 from scion.runtime.subprocess_runner import LocalSubprocessRunner
 
@@ -477,7 +478,7 @@ def build_resource_envelope(
     )
 
 
-def _preparse_cases(prepared: Prepared) -> None:
+def _preparse_cases(prepared: Prepared, *, isolate_formal: bool = False) -> None:
     groups = (
         (
             [
@@ -495,6 +496,8 @@ def _preparse_cases(prepared: Prepared) -> None:
     )
     for cases, roots in groups:
         for case in cases:
+            if isolate_formal:
+                resolve_formal_input(case, workspace=prepared.baseline, data_roots=roots)
             resolution = resolve_case_path_details(
                 case,
                 workspace=str(prepared.baseline),
@@ -522,6 +525,7 @@ def prepare(
     outer_hardwall_sec: int,
     memory_mb: int,
     allow_stock_registry_export: bool = False,
+    isolate_formal: bool = False,
 ) -> Prepared:
     if not label.strip():
         raise PrepError("label must be non-empty")
@@ -594,7 +598,7 @@ def prepare(
         envelope=envelope,
         allow_stock_registry_export=allow_stock_registry_export,
     )
-    _preparse_cases(prepared)
+    _preparse_cases(prepared, isolate_formal=isolate_formal)
     return prepared
 
 
@@ -653,12 +657,13 @@ class FreshCopyRunner:
         self.envelope = envelope
         self.temp_root = output / "subject_workspaces"
         self.temp_root.mkdir()
-        self.delegate = delegate or LocalSubprocessRunner(
+        self.delegate = delegate if delegate is not None else LocalSubprocessRunner(
             ResourceLimits(
                 timeout_sec=(envelope.max_time_limit_sec + envelope.timeout_guard_sec),
                 memory_mb=envelope.memory_mb,
             )
         )
+        self.isolate_formal = getattr(self.delegate, "isolate_formal", False) is True
         self.calls = 0
         self.nominal_seconds = 0
         self.guarded_seconds = 0
@@ -697,6 +702,19 @@ class FreshCopyRunner:
         self.calls = next_calls
         self.nominal_seconds = next_nominal
         self.guarded_seconds = next_guarded
+
+        if self.isolate_formal:
+            # This backend itself makes a fresh private copy on every call.
+            # Keep the original paths for validation and evaluator records.
+            # Its streams are inline text, never host offload references.
+            return self.delegate.run_solver(
+                workdir=workdir,
+                instance_path=instance_path,
+                seed=seed,
+                time_limit_sec=limit,
+                registry_path=registry_path,
+                selected_surface=selected_surface,
+            )
 
         parent = Path(tempfile.mkdtemp(prefix="subject-", dir=self.temp_root))
         copied = parent / "workspace"
@@ -851,7 +869,12 @@ def execute(
     prepared: Prepared,
     output: Path,
     runner: FreshCopyRunner,
+    payload: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
+    # Keep completed decisions if the next dispatch cannot start or is stopped.
+    if payload is None:
+        payload = {}
+    payload.update(stop_stage="canary", stages=[])
     main, retained_protocol = _make_protocols(prepared, runner, output)
     canary = main.run_canary(
         str(prepared.candidate),
@@ -859,7 +882,7 @@ def execute(
         selected_surface=prepared.selected_surface,
         require_complete_pairs=True,
     )
-    payload: dict[str, Any] = {
+    payload.update({
         "label": prepared.label,
         "status": "completed",
         "terminal_type": "NOT_CONFIRMED",
@@ -868,8 +891,7 @@ def execute(
             "reason_codes": list(canary.reason_codes),
             "details": dict(canary.details),
         },
-        "stages": [],
-    }
+    })
     if not canary.passed:
         payload["stop_stage"] = "canary"
         if canary.failure_category == "incomplete_evidence":
@@ -916,6 +938,7 @@ def execute(
         cases,
         seeds,
     ) in enumerate(stages):
+        payload["stop_stage"] = name
         result = main.run_experiment(
             stage,
             str(prepared.candidate),
@@ -965,6 +988,7 @@ def execute(
             payload["counters"] = runner.counters()
             return payload
 
+    payload["stop_stage"] = "promotion"
     snapshot = output / "promoted_candidate"
     _copy_promoted_candidate(prepared.candidate, snapshot)
     payload["promotion"] = {
@@ -972,6 +996,7 @@ def execute(
         "source": str(snapshot),
     }
 
+    payload["stop_stage"] = "retained"
     retained_result = retained_protocol.run_experiment(
         ExperimentStage.FROZEN,
         str(snapshot),
@@ -1074,6 +1099,8 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--outer-hardwall-sec", required=True, type=int)
     parser.add_argument("--memory-mb", type=int, default=4096)
     parser.add_argument("--output-dir", required=True, type=Path)
+    parser.add_argument("--isolate-formal", action="store_true",
+                        help="Isolate each solver invocation, including retained comparisons")
     parser.add_argument("--check", action="store_true")
     return parser
 
@@ -1098,12 +1125,31 @@ def main(argv: list[str] | None = None) -> int:
             outer_hardwall_sec=args.outer_hardwall_sec,
             memory_mb=args.memory_mb,
             allow_stock_registry_export=args.allow_stock_registry_export,
+            isolate_formal=args.isolate_formal,
         )
     except Exception as exc:  # noqa: BLE001 - prep must stay before live output
         print(f"PREP_INVALID: {exc}", file=sys.stderr)
         return 2
+    isolation = {"isolate_formal": True} if args.isolate_formal else {}
+    if args.isolate_formal:
+        from scion.runtime.isolated_solver import IsolatedSolverRunner
+
+        try:
+            delegate = IsolatedSolverRunner(
+                prepared.adapter, args.output_dir.expanduser().resolve() / "formal_execution",
+                limits=ResourceLimits(
+                    timeout_sec=prepared.envelope.max_time_limit_sec + prepared.envelope.timeout_guard_sec,
+                    memory_mb=prepared.envelope.memory_mb,
+                ),
+                timeout_guard_sec=prepared.envelope.timeout_guard_sec,
+                data_roots=(*prepared.split_manifest.safe_data_roots,
+                            *prepared.retained_split_manifest.safe_data_roots),
+            )
+        except FormalIsolationError as exc:
+            print(f"PREP_INVALID: {exc.code}", file=sys.stderr)
+            return 2
     if args.check:
-        print(json.dumps({"status": "PREPARED", **prepared.input_record()}))
+        print(json.dumps({"status": "PREPARED", **prepared.input_record(), **isolation}))
         return 0
 
     output = args.output_dir.expanduser().resolve()
@@ -1118,6 +1164,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"OUTPUT_INVALID: {exc}", file=sys.stderr)
         return 2
     runner: FreshCopyRunner | None = None
+    progress: dict[str, Any] = {}
     try:
         with hardwall(prepared.envelope.outer_hardwall_sec):
             declared_sources = {
@@ -1125,14 +1172,15 @@ def main(argv: list[str] | None = None) -> int:
                 "candidate": str(prepared.candidate),
             }
             prepared = _snapshot_prepared_sources(prepared, output)
-            input_record = prepared.input_record()
+            input_record = {**prepared.input_record(), **isolation}
             input_record["declared_source_paths"] = declared_sources
             _atomic(output / "input.json", input_record)
             runner = FreshCopyRunner(
                 output,
                 prepared.envelope,
+                **({"delegate": delegate} if args.isolate_formal else {}),
             )
-            payload = execute(prepared, output, runner)
+            payload = execute(prepared, output, runner, progress)
         _atomic(output / "terminal.json", payload)
         return 0
     except Interrupted as exc:
@@ -1141,6 +1189,7 @@ def main(argv: list[str] | None = None) -> int:
         _atomic(
             output / "terminal.json",
             {
+                **progress,
                 "label": prepared.label,
                 "status": "interrupted",
                 "terminal_type": exc.code,
@@ -1152,13 +1201,14 @@ def main(argv: list[str] | None = None) -> int:
         if runner is not None:
             runner.terminate_active_processes(reason="terminal")
         code = (
-            exc.code if isinstance(exc, ScientificTerminal) else "UNHANDLED_EXCEPTION"
+            exc.code if isinstance(exc, (ScientificTerminal, FormalIsolationError)) else "UNHANDLED_EXCEPTION"
         )
         _atomic(
             output / "terminal.json",
             {
+                **progress,
                 "label": prepared.label,
-                "status": "failed",
+                "status": "blocked_infra" if isinstance(exc, FormalIsolationError) else "failed",
                 "terminal_type": code,
                 "message": str(exc),
                 "counters": runner.counters() if runner is not None else {},

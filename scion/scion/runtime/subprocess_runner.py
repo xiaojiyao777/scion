@@ -37,6 +37,35 @@ _ENV_FIXED = {"PYTHONHASHSEED": "0"}
 _SOLVER_OUTPUT_FRAMEWORK_FIELDS = frozenset({"objective", "feasible", "runtime"})
 
 
+def _inline_stream(output: str) -> str:
+    """Only the runner may produce an offload reference."""
+    return " " + output if output.startswith(_OFFLOAD_PREFIX) else output
+
+
+def _parse_solver_output(raw: Any) -> SolverOutput:
+    if not isinstance(raw, Mapping):
+        raise TypeError("solver output JSON must be an object")
+    objective = raw.get("objective", {})
+    runtime = raw.get("runtime", {})
+    feasible = raw.get("feasible", False)
+    if not isinstance(objective, Mapping):
+        raise TypeError("solver output objective must be an object")
+    if not isinstance(runtime, Mapping):
+        raise TypeError("solver output runtime must be an object")
+    if not isinstance(feasible, bool):
+        raise TypeError("solver output feasible must be a boolean")
+    return SolverOutput(
+        objective=dict(objective),
+        feasible=feasible,
+        runtime=dict(runtime),
+        solution_payload={
+            key: value
+            for key, value in raw.items()
+            if key not in _SOLVER_OUTPUT_FRAMEWORK_FIELDS
+        },
+    )
+
+
 def _build_clean_env(selected_surface: str | None = None) -> dict[str, str]:
     """Build the environment shared by solver and verification subprocesses."""
     env = {k: os.environ[k] for k in _ENV_PASSTHROUGH if k in os.environ}
@@ -294,27 +323,7 @@ class LocalSubprocessRunner:
                 try:
                     with open(out_path, "r", encoding="utf-8") as handle:
                         raw = json.load(handle)
-                    if not isinstance(raw, Mapping):
-                        raise TypeError("solver output JSON must be an object")
-                    objective = raw.get("objective", {})
-                    runtime = raw.get("runtime", {})
-                    feasible = raw.get("feasible", False)
-                    if not isinstance(objective, Mapping):
-                        raise TypeError("solver output objective must be an object")
-                    if not isinstance(runtime, Mapping):
-                        raise TypeError("solver output runtime must be an object")
-                    if not isinstance(feasible, bool):
-                        raise TypeError("solver output feasible must be a boolean")
-                    solver_output = SolverOutput(
-                        objective=dict(objective),
-                        feasible=feasible,
-                        runtime=dict(runtime),
-                        solution_payload={
-                            key: value
-                            for key, value in raw.items()
-                            if key not in _SOLVER_OUTPUT_FRAMEWORK_FIELDS
-                        },
-                    )
+                    solver_output = _parse_solver_output(raw)
                 except (OSError, UnicodeError, json.JSONDecodeError, TypeError) as exc:
                     success = False
                     error_category = "crash"
@@ -378,7 +387,7 @@ class LocalSubprocessRunner:
     def _maybe_offload(self, output: str, workspace: str, run_id: str) -> str:
         """If output exceeds MAX_INLINE_OUTPUT_BYTES, write to disk and return a reference."""
         if len(output.encode()) <= MAX_INLINE_OUTPUT_BYTES:
-            return output
+            return _inline_stream(output)
         artifact_dir = os.path.join(workspace, "artifacts")
         os.makedirs(artifact_dir, exist_ok=True)
         path = os.path.join(artifact_dir, f"run_{run_id}_output.json")

@@ -21,7 +21,8 @@ from scion.core.campaign_loop import (
 )
 from scion.core.code_research_limits import CodeResearchLimits
 from scion.core.evaluation_orchestrator import EvaluationExecutionResult
-from scion.core.execution_outcome import ExecutionOutcome
+from scion.core.execution_outcome import ExecutionOutcome, ExecutionOutcomeRecord
+from scion.runtime.formal import FormalIsolationError
 from scion.core.evidence_recording.common import reduced_measurement_readiness_payload
 from scion.core.evidence_recording.status import project_last_result
 from scion.core.models import (
@@ -168,6 +169,14 @@ class CampaignManager:
                 else "unhandled_exception"
             )
             current = self._terminal_run_result(self._requested_rounds)
+            if isinstance(exc, FormalIsolationError) and reason == "preflight_exception":
+                # There was no scheduled attempt to charge.
+                reason = "execution_blocked_infra"
+                current = replace(current, last_execution_outcome={
+                    "outcome": ExecutionOutcome.BLOCKED_INFRA.value,
+                    "reason_code": exc.code,
+                    "stage": "preflight",
+                })
             terminal = current.terminalized(
                 reason=reason,
                 exception=exc,
@@ -263,7 +272,19 @@ class CampaignManager:
             if self._formal_stage_limit and self._n_experiments >= self._formal_stage_limit:
                 raise RuntimeError("formal stage limit reached; no new work is allowed")
         self._run_research_environment_preflight()
-        result = self._run_scheduled_step()
+        try:
+            result = self._run_scheduled_step()
+        except FormalIsolationError as exc:
+            # Verification can fail before Protocol owns the evaluation.
+            self._seal_proposal_runtime("unresolved")
+            result = StepResult(
+                action="stopped", stopped=True, reason=exc.code,
+                failure_stage="verification", failure_category="blocked_infra",
+                execution_outcome=ExecutionOutcomeRecord(
+                    outcome=ExecutionOutcome.BLOCKED_INFRA, reason_code=exc.code,
+                    provenance={"stage": "verification"},
+                ),
+            )
         if (getattr(self, "_run_intent", "formal_target") == "investigation"
                 and result.execution_outcome is not None
                 and result.execution_outcome.outcome not in {ExecutionOutcome.EVALUATED, ExecutionOutcome.RESEARCH_REJECTED}

@@ -2,6 +2,8 @@
 
 [当前状态](../../status/current-state.md) · [机制复盘和下一次诊断](../../planning/v0.5/v05-research-review-and-p6-next-20261213.md)
 
+- [P6 跨条件交接、约束变化与平衡复测](v05-p6-transfer-checks-offline-20261226.md)与[两人两阶段校准](v05-p6-transfer-calibration-offline-20261226.md)完成 L12–L15 离线核验。112 次求解、96 次额外映射检查，16 个构造场景。与八槽模型行为及正式 E3 分开。
+- [P7 正式执行逐格隔离](v05-p7-formal-isolation-offline-20261226.md)在公开小例上核验显式隔离的 CLI、Verification、固定漏斗及 retained。独立保管与实际确认另验。
 - [P6 两题八槽终态与独立双评](v05-p6-loop-postrun-20261226.md)已按[预注册](v05-p6-loop-preregistration-20261226.md)核对。首次交付 7/8，本单有据送评 8/8，严格改判 0/8。另见[逐槽复核、同预算复测与交接检查](../../../experiments/v0.5/p6_loop_live/README.md)。
 - [P7 逐格权限演练与环境修订](../../../experiments/v0.5/p7_isolation_rehearsal/README.md)核对公开、正式与固定执行。默认后两条路径仍可读外部测试标记。未进行真实确认。
 - [P6 第二次判断的验收与历史校准](v05-p6-research-loop-offline-20261226.md)区分原件、实际收到的内容、改判和行动。两条实现分别见[公开结果交付](v05-p6-result-delivery-offline-20261226.md)与[跨 attempt 材料延续](v05-p6-continuity-offline-20261226.md)。四个新增选项均默认关闭。

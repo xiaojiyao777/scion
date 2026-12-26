@@ -49,8 +49,18 @@ class SandboxResult:
 class ObservationSandbox:
     """Only fixed prepared mounts enter this API; there is no host fallback."""
 
-    def __init__(self, *, bwrap: str = "/usr/bin/bwrap"):
+    ALLOWED_DEPENDENCIES = frozenset({
+        "pydantic", "pydantic_core", "annotated_types", "typing_extensions.py", "typing_inspection", "yaml",
+    })
+
+    def __init__(self, *, bwrap: str = "/usr/bin/bwrap", on_start=None, on_finish=None,
+                 file_descriptors: int = 64):
         self.bwrap = bwrap
+        self.on_start = on_start
+        self.on_finish = on_finish
+        if type(file_descriptors) is not int or not 1 <= file_descriptors <= 64:
+            raise ValueError("invalid descriptor limit")
+        self.file_descriptors = file_descriptors
 
     def run(self, *, subject: Path, runtime: Path, inputs: Path,
             module: str, mode: str, limits: RunLimits,
@@ -72,6 +82,8 @@ class ObservationSandbox:
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                 close_fds=True, pass_fds=(result_write, notice_write), start_new_session=True,
             )
+            if self.on_start is not None:
+                self.on_start(proc.pid)
             os.close(result_write)
             result_write = -1
             os.close(notice_write)
@@ -118,7 +130,11 @@ class ObservationSandbox:
                     reason = "PROCESS_ERROR"
         except (OSError, ValueError):
             reason = "ISOLATION_UNAVAILABLE" if proc is None else "INTERNAL_ERROR"
-        except KeyboardInterrupt:
+        except KeyboardInterrupt as exc:
+            # Campaign signal exceptions carry the stop reason and exit code.
+            # Let their owner finalize the run after reaping this child.
+            if type(exc) is not KeyboardInterrupt:
+                raise
             reason = "USER_INTERRUPTED"
         except BaseException:
             if proc is not None:
@@ -142,6 +158,8 @@ class ObservationSandbox:
             if proc is not None:
                 proc.stdout.close()
                 proc.stderr.close()
+                if self.on_finish is not None:
+                    self.on_finish(proc.pid)
         return SandboxResult(
             reason, returncode, entered, *(bytes(raw[k]) for k in ("stdout", "stderr", "result")),
             time.monotonic() - start,
@@ -172,10 +190,9 @@ class ObservationSandbox:
             masked = "/python/lib/" + str(site.relative_to(prefix / "lib"))
             argv += ["--tmpfs", masked, "--remount-ro", masked]
         site = prefix / "lib" / f"python{sys.version_info.major}.{sys.version_info.minor}" / "site-packages"
-        allowed = {"pydantic", "pydantic_core", "annotated_types", "typing_extensions.py", "typing_inspection", "yaml"}
         argv += ["--dir", "/deps"]
         for name in dependencies:
-            if name not in allowed or not (site / name).exists():
+            if name not in self.ALLOWED_DEPENDENCIES or not (site / name).exists():
                 raise ValueError("unsupported public dependency")
             argv += ["--ro-bind", str(site / name), "/deps/" + name]
         argv += ["--ro-bind", str(subject.resolve()), "/subject",
@@ -189,4 +206,6 @@ class ObservationSandbox:
                  "/python/bin/python", "-I", "-S", "-B", "/runtime/bootstrap.py",
                  mode, module, str(result_fd), str(notice_fd), str(limits.cpu_seconds),
                  str(limits.memory_bytes), str(limits.output_bytes)]
+        if self.file_descriptors != 64:
+            argv.append(str(self.file_descriptors))
         return argv

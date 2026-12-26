@@ -21,6 +21,7 @@ from scion.cli.commands.data_roots import (
     with_declared_problem_data_roots,
 )
 from scion.problem.contracts import ProblemAdapter
+from scion.runtime.formal import FormalIsolationError
 
 logger = logging.getLogger(__name__)
 
@@ -312,6 +313,10 @@ def _campaign_start_message(
 def register_run_command(app: typer.Typer) -> None:
     @app.command()
     def run(
+        isolate_formal: bool = typer.Option(
+            False, "--isolate-formal",
+            help="Run Verification and formal solvers in per-invocation sandboxes.",
+        ),
         mock_llm: bool = typer.Option(
             False,
             "--mock-llm",
@@ -603,7 +608,18 @@ def register_run_command(app: typer.Typer) -> None:
             raise typer.Exit(code=1)
 
         metrics_dir = str(campaign_path / "metrics")
-        runner = LocalSubprocessRunner()
+        if isolate_formal:
+            from scion.runtime.isolated_solver import IsolatedSolverRunner
+            try:
+                runner = IsolatedSolverRunner(
+                    adapter, campaign_path / "formal_execution",
+                    data_roots=(spec.root_dir, *split_manifest.safe_data_roots),
+                )
+            except FormalIsolationError as exc:
+                typer.echo(f"ERROR: blocked_infra: {exc.code}", err=True)
+                raise typer.Exit(code=_INCOMPLETE_INFRA_STOP_EXIT_STATUS)
+        else:
+            runner = LocalSubprocessRunner()
         split_manager = SplitManager(split_manifest)
         seed_ledger_obj = SeedLedger(seed_ledger)
         effective_time_limit = (
@@ -721,6 +737,9 @@ def register_run_command(app: typer.Typer) -> None:
             typer.echo(f"  experiments  : {state_data['n_experiments']}")
             typer.echo(f"  champion ver : {state_data['champion_version']}")
             typer.echo(f"  active branches: {state_data['n_active_branches']}")
+        except FormalIsolationError as exc:
+            typer.echo(f"ERROR: blocked_infra: {exc.code}", err=True)
+            raise typer.Exit(code=_INCOMPLETE_INFRA_STOP_EXIT_STATUS)
         except PublicResearchStop as exc:
             typer.echo(f"ERROR: {exc.record.outcome.value}: {exc.record.reason_code}", err=True)
             raise typer.Exit(code=1)

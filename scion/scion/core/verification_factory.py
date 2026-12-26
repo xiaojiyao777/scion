@@ -39,7 +39,11 @@ class CampaignVerificationFactory:
             experiment_protocol=experiment_protocol,
             runtime_cfg=runtime_cfg,
         )
+        runner = protocol_runner(experiment_protocol)
         if verification_gate is not None:
+            if (getattr(runner, "isolate_formal", False) is True
+                    and getattr(verification_gate, "_runner", None) is not runner):
+                raise ValueError("isolated Verification and Protocol must share the formal runner")
             if not isinstance(verification_gate, VerificationGate):
                 raise ValueError(
                     "custom verification_gate is outside the direct-V3 boundary"
@@ -50,8 +54,6 @@ class CampaignVerificationFactory:
                 runtime_time_limit_sec=runtime_time_limit_sec,
             )
             return verification_gate
-
-        runner = protocol_runner(experiment_protocol)
 
         return VerificationGate(
             runner=runner,

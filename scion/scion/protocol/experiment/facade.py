@@ -242,6 +242,13 @@ class ExperimentProtocol:
         *,
         workspace: str,
     ) -> CasePathResolution:
+        if getattr(self.runner, "isolate_formal", False) is True:
+            from scion.runtime.formal import resolve_formal_input
+
+            resolve_formal_input(
+                instance_path, workspace=workspace,
+                data_roots=self.split_manager.safe_data_roots(),
+            )
         resolution = resolve_case_path_details(
             instance_path,
             workspace=workspace,

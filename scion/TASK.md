@@ -12,8 +12,8 @@
 
 [两题八槽与两阶段双评](docs/experiments/v0.5/v05-p6-loop-postrun-20261226.md)已经完成。[终态复算](experiments/v0.5/p6_loop_live/README.md)含全部八个送筛版本、失败与事后公开复测。最初检查交付 7/8，本单有据送评 8/8。严格改判 0/8，外部前序实质继承 0/4。06 有自然后继 H，但前一个 C 对接口限制的判断只留在审计区。不要重派本批。
 
-1. P6 先按[跨条件选择与验收](design/v0.5/v0.5-p6-transfer-decision.md)完成 L12–L15。现有[交接与权限说明](design/v0.5/v0.5-p6-handoff-clarity.md)和七种公开条件已作初步离线核对。接下来要把同人遭遇反证的正例、原计划和普通印证交给独立评审校准，并在每题每条件内平衡基线与草稿的实测顺序。前序诊断与原正式 E3 三臂分开。没有新冻结或派发。
-2. P7 对照 [I8 权限冲突](experiments/v0.5/p7_isolation_rehearsal/README.md)推进 [I9 正式逐格隔离](experiments/v0.5/p7_isolation_rehearsal/integration.md)。先核完整两题和实际选定的算法，再核 Verification、配对求解与固定漏斗故障路由。独立抽样沿用[全批锁定后的前瞻设计](design/v0.5/v0.5-p7-prospective-isolation.md)，另外验证真实保管、外部随机输入与全程曝光。
+1. P6 [L12、L13、L15](docs/experiments/v0.5/v05-p6-transfer-checks-offline-20261226.md)与 [L14 双评校准](docs/experiments/v0.5/v05-p6-transfer-calibration-offline-20261226.md)已通过离线检查。13 次 H 实测没有一次把请求、状态、检查三件一起交到 C。56 对平衡复测有 1 次退化，28 组换序重复有 3 组胜平负变化。下一项按[跨条件设计](design/v0.5/v0.5-p6-transfer-decision.md)验收新输入生成与完整留存，分别记录旧解适用性、重跑效果和是否真因新证据而改判。保留无反证和无产物，先冻结新诊断的分组、计费与停批回放。外库配对与正式 E3 三臂分开。没有启动新批。
+2. P7 [I9 正式执行](docs/experiments/v0.5/v05-p7-formal-isolation-offline-20261226.md)已在两题公开小例核验。研究 CLI 与固定漏斗都须显式指定 `--isolate-formal` 才走此路径。默认路径仍有 [I8 文件可读问题](experiments/v0.5/p7_isolation_rehearsal/README.md)。下一项联验研究侧曝光清单和评测侧实际保管。提前核对正式输入、测试依赖、可见投影、文件权限和访问记录是否逐次齐备。按[前瞻设计](design/v0.5/v0.5-p7-prospective-isolation.md)在全批锁定后才可取得外部随机输入。I9e 和 E4 尚未完成。
 3. [旧 P7 全分配复核](experiments/v0.5/p7_renewal_audit/postrun.md)的 4、10、11、12 保持未运行，5、6 不补位。268 条原始来源缺口只能按旧合同用当时原件或可关联副本补证。不能为旧批换面板。
 
 ## 已封存的机制诊断
