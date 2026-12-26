@@ -85,7 +85,7 @@ class ResearchContinuity:
         copier.copy(root, ref, target)
         return target / ref
 
-    def _publish(self, entries, root, *, scope, imported=False):
+    def _publish(self, entries, root, *, scope, imported=False, handoff=None):
         """Copy one closed set, then publish all rows; failed copies stay unindexed."""
         staging = Path(tempfile.mkdtemp(prefix=".materials-", dir=self.root))
         name = f"set-{len(tuple((self.root / 'files').iterdir())) + 1:06d}"
@@ -93,6 +93,8 @@ class ResearchContinuity:
         rows = []
         existing = {row["ref"] for row in self.rows}
         def mapped(ref):
+            if handoff and ref in handoff:
+                return handoff[ref]
             if not imported and ref.startswith("continuity/") and ref[len("continuity/"):] in existing:
                 return ref[len("continuity/"):]
             return mapping.get(ref, self.local_refs.get(ref, f"missing/{scope}/{ref}") if not imported else f"missing/{scope}/{ref}")
@@ -195,6 +197,49 @@ class ResearchContinuity:
                 row[key] = ["continuity/" + ref for ref in row.get(key, [])]
         return rows
 
+    def _handoff_links(self, session, entries):
+        """Resolve only C's actual handoff references to the preceding H publication."""
+        if session.phase != "code" or not session.handoff_entries:
+            return {}
+        used = {ref for e in entries for ref in e.get("dependencies", [])}
+        used.update(e["supersedes_ref"] for e in entries if "supersedes_ref" in e)
+        originals = {e["origin_ref"]: e for e in self.rows
+                     if e["origin_scope"] == f"session-{session.ordinal - 1:06d}"
+                     and e["phase"] == "hypothesis" and e["branch"] == session.branch
+                     and e["availability"] == "available"}
+        links = {}
+        for item in session.handoff_entries:
+            if (item["ref"] not in used or not relative(item["ref"])
+                    or not item["ref"].startswith("handoff-")):
+                continue
+            original = originals.get(item["origin_ref"])
+            if not original or any(item[k] != original[k] for k in ("kind", "bytes", "source_condition")):
+                continue
+            refs = item["ref"], original["origin_ref"], "continuity/" + original["ref"]
+            if self._same_material(refs, original["bytes"]):
+                links[item["ref"]] = original["ref"]
+        return links
+
+    def _same_material(self, refs, size):
+        materials = self.service.materials
+        if size > self.service.budget.max_source_bytes:
+            return False
+        expected = None
+        for ref in refs:
+            try:
+                path = materials._file(ref, refs)
+            except ObservationError as error:
+                path = materials.root / ref
+                if not path.exists() and not path.is_symlink():
+                    return False
+                raise ObservationError("PUBLIC_CLOSURE_INVALID") from error
+            with path.open("rb") as stream:
+                data = stream.read(size + 1)
+            if len(data) != size or (expected is not None and data != expected):
+                return False
+            expected = data
+        return True
+
     def publish_session(self, session):
         # Historical and imported fixtures are readable but are not new inputs.
         # Their projected refs differ from the original local fixture refs.
@@ -203,7 +248,8 @@ class ResearchContinuity:
         for entry in entries:
             entry.update(branch=session.branch, session=session.ordinal)
         if entries:
-            self._publish(entries, self.service.materials.root, scope=f"session-{session.ordinal:06d}")
+            self._publish(entries, self.service.materials.root, scope=f"session-{session.ordinal:06d}",
+                          handoff=self._handoff_links(session, entries))
 
     def retain_source(self, root, *, branch="campaign", kind="current"):
         """Save actual complete bytes privately; expose only declared workspace files."""
