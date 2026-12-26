@@ -1,6 +1,6 @@
 # Scion 当前状态
 
-2026-12-26 北京时间 · `codex/v0.5-dev` · [任务](../../TASK.md) · [阶段复盘](../planning/v0.5/v05-research-review-and-p6-next-20261213.md) · [设计索引](../../design/v0.5/README.md)
+2026-12-27 北京时间 · `codex/v0.5-dev` · [任务](../../TASK.md) · [阶段复盘](../planning/v0.5/v05-research-review-and-p6-next-20261213.md) · [设计索引](../../design/v0.5/README.md)
 
 ## 当前验收
 
@@ -15,7 +15,7 @@ v0.4 机制阶段已收官，`v0.4` 指向 `eb339d32`，经 `6befa390` 合入 `m
 
 ## 当前准备与待证事项
 
-[四个自然前序与八个新条件后继](../experiments/v0.5/v05-p6-transfer-pilot-preparation-20261226.md)已按[固定分配](../../experiments/v0.5/p6_transfer_pilot/README.md)完成离线复验和准备。运行版 `bb51440c` 的 [P4 M13](../../design/v0.5/v0.5-p4-material-continuity.md)修复了 C 分析交接副本后的依赖断链。新版脚本核对 248 轮、36 次公开求解与独立检查、12 次交接分析和 246 份指定导入。另用两题各一个工程候选核对 76 次正式隔离求解。已冻结的模型诊断仍为 **prepared**，没有真实请求、探针或双评结论。下一步先验真实进程管理和停批。
+[四个自然前序与八个新条件后继](../experiments/v0.5/v05-p6-transfer-pilot-preparation-20261226.md)已按[原表启动](../experiments/v0.5/v05-p6-transfer-pilot-launch-20261227.md)。运行版 `bb51440c` 修复 [P4 交接依赖](../../design/v0.5/v0.5-p4-material-continuity.md)。两题演练核回 248 轮脚本、246 份导入和另两槽的 76 次正式隔离求解。最终版串行执行器通过 12 槽脚本演练和 284 项相关回归。12 月 27 日 00:02:48 开始真实批次，00:03:26 的启动快照确认探针成功、第 01 槽 4 条成功轨迹，尚无槽结算。[查询当前进度与终态](../../experiments/v0.5/p6_transfer_live/README.md)，不要从准备快照推断未运行。尚无双评结论。
 
 [P7 逐项核对](../../experiments/v0.5/p7_research_custody/README.md)只能核当前可见的原件、路径和投影。正式原件同账户可写，逐次套件挂载及独立角色访问记录仍缺。I9e 为 `unverified`。本次 P6 诊断不提名、不抽取确认数据。E3、E4 沿用上表。
 

@@ -1,6 +1,6 @@
 # Scion v0.5 当前任务
 
-2026-12-26 北京时间 · [当前证据](docs/status/current-state.md) · [机制复盘和验证设计](docs/planning/v0.5/v05-research-review-and-p6-next-20261213.md) · [分层验收](design/v0.5/v0.5-research-mechanism-acceptance.md)
+2026-12-27 北京时间 · [当前证据](docs/status/current-state.md) · [机制复盘和验证设计](docs/planning/v0.5/v05-research-review-and-p6-next-20261213.md) · [分层验收](design/v0.5/v0.5-research-mechanism-acceptance.md)
 
 **让 agent 围绕一个持续的算法问题，自主观察、实验、修正解释，再提交正式 H/C。** 有证据的无候选结论同样保留。长期目标是完整算法在独立问题人口上保有相对于明确基线的改进。CVRP 原 B0 目标仍待证。
 
@@ -12,7 +12,7 @@
 
 [两题八槽与两阶段双评](docs/experiments/v0.5/v05-p6-loop-postrun-20261226.md)已经完成。[终态复算](experiments/v0.5/p6_loop_live/README.md)含全部八个送筛版本、失败与事后公开复测。最初检查交付 7/8，本单有据送评 8/8。严格改判 0/8，外部前序实质继承 0/4。06 有自然后继 H，但前一个 C 对接口限制的判断只留在审计区。不要重派本批。
 
-1. [P6 四前序、八后继](docs/experiments/v0.5/v05-p6-transfer-pilot-preparation-20261226.md)已经完成新输入和离线联验，[计划和预算](experiments/v0.5/p6_transfer_pilot/README.md)已冻结为 prepared。运行源码 `bb51440c`，研究方案 `90b68b9c`。真实派发 0，未做探针。先复核原分配，不能重新生成或套用旧启动器。下一项接入真实进程管理，用替身验证共享截止、磁盘、信号、代理故障、闭库及全分配留存。真实开跑前核对当次授权与供给。后续双评区分本槽和外部继承、条件判断、印证与同一人因反证改变行动。外库配对不计正式 E3。
+1. [P6 四前序、八后继](docs/experiments/v0.5/v05-p6-transfer-pilot-launch-20261227.md)于 12 月 27 日 00:02:48 按[原分配](docs/experiments/v0.5/v05-p6-transfer-pilot-preparation-20261226.md)启动。运行源码 `bb51440c`，研究方案 `90b68b9c`，执行器 `7b8787d2`。探针和首批真实研究请求成功。[只读查进度](experiments/v0.5/p6_transfer_live/README.md)，不要再运行准备或启动命令。批次结束后核回全部 12 项、原生结算、留存与缺口，再按[既定设计](experiments/v0.5/p6_transfer_pilot/design.md)独立双评。区分本槽和外部继承、跨条件判断、印证与同一人因反证改变行动。外库配对不计正式 E3。
 2. [P7 I9 正式隔离](docs/experiments/v0.5/v05-p7-formal-isolation-offline-20261226.md)与[研究侧保管核对](experiments/v0.5/p7_research_custody/README.md)已实际复核。两个入口须显式 `--isolate-formal`，默认路径仍有 [I8 缺口](experiments/v0.5/p7_isolation_rehearsal/README.md)。新版 76 个正式输入原件仍由同一账户持有且可写。下一项验证独立保管账户、逐次正式套件与输入挂载和全时段访问记录。此诊断没有 P7 提名和确认额度。按[前瞻设计](design/v0.5/v0.5-p7-prospective-isolation.md)另行锁定确认研究后才可获得外部随机输入。I9e、E4 尚未完成。
 3. [旧 P7 全分配复核](experiments/v0.5/p7_renewal_audit/postrun.md)的 4、10、11、12 保持未运行，5、6 不补位。268 条原始来源缺口只能按旧合同用当时原件或可关联副本补证。不能为旧批换面板。
 
