@@ -4,6 +4,8 @@
 
 2026-12-26 北京时间 · [项目入口](../../../AGENTS.md) · [当前状态](../status/current-state.md) · [实验索引](../experiments/v0.5/README.md)
 
+[四前序八后继](../experiments/v0.5/v05-p6-transfer-pilot-preparation-20261226.md)使用[专用准备检查](../../experiments/v0.5/p6_transfer_pilot/README.md)和[逐项审计](../../experiments/v0.5/p7_research_custody/README.md)。已有 prepared 目录只读复算用 `freeze.py --check`，不得覆盖或再次准备。合成演练器不负责真实监控。研究进程尚需验证终止、全批余时、授权与供给、闭库和证据保全。每个已启动槽都要记录实际经过，停批后仍保留剩余的全部位置。该批零确认额度。
+
 新计划若使用 [I9 逐格隔离](../experiments/v0.5/v05-p7-formal-isolation-offline-20261226.md)，在研究 `run` 和独立评测 `run_fixed_candidate_funnel.py` 各自的命令中明确 `--isolate-formal`。默认命令仍走本机路径。固定入口 `--check` 只核准备，不代表隔离可用。预先用合成标记和公开数据验证权限、限制和故障停止。按调用逐项核对私有 `formal_execution/` 的请求、原始输入、文件清单、资源和结果状态，另保留正式套件及其数据、两侧完整树和指标。隔离缺失、额度或留存失败，保留中断前的处置及未运行项，按注册规则停止。勿关闭开关后重试，勿把审计目录导入研究。未核研究全程曝光、抽样和独立保管前，不得宣称独立性。
 
 1. 从对应研究的预注册确认目标、实际源码、环境、模型和调用策略、问题权限、输入隔离、命令、停止顺序与预算。核对当前 Git、进程、存储、账户与生成路径，避免在输出中披露凭据。开发助手的型号与研究模型分开。模型列表和短探针各自只能证明当时的有限事实。
@@ -16,7 +18,7 @@
 
 [终态与两阶段双评](../experiments/v0.5/v05-p6-loop-postrun-20261226.md)已完成。按[预注册](../experiments/v0.5/v05-p6-loop-preregistration-20261226.md)封存，禁止续跑。用[只读复算](../../experiments/v0.5/p6_loop_live/README.md#终态复算)核回原件、票和公开复测。运行树额外生成的字节码须按冻结源码复核。A 组亦有公开研究，查实启与检查点，勿把载体默认的零当成实耗。
 
-新批准备时另查 [P7 逐格权限冲突](../../experiments/v0.5/p7_isolation_rehearsal/README.md)和[正式接入要求](../../experiments/v0.5/p7_isolation_rehearsal/integration.md)。本机和固定执行环境变量已收紧，文件隔离仍待验。不能以工作区复制、只读权限或公开沙箱结果推断正式执行独立。
+新批准备时另查 [P7 逐格权限冲突](../../experiments/v0.5/p7_isolation_rehearsal/README.md)和[正式接入要求](../../experiments/v0.5/p7_isolation_rehearsal/integration.md)。显式隔离路径已在公开小例和研究侧脚本验过，默认本机路径仍有文件可见范围问题。不能以工作区复制、只读权限或公开沙箱结果推断正式执行独立。
 
 ## 公开结果与材料延续
 

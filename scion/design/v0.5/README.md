@@ -6,6 +6,8 @@
 
 ## 本轮离线设计与验收
 
+- [自然前序和新条件配对设计](../../experiments/v0.5/p6_transfer_pilot/design.md)与[联合准备结果](../../docs/experiments/v0.5/v05-p6-transfer-pilot-preparation-20261226.md)覆盖 P4 交接原件、研究分配、故障回放和正式求解留存。[I9e 保管核对](../../experiments/v0.5/p7_research_custody/README.md)仍缺独立权限证据。
+
 - [P6 平衡复测和交付](../../docs/experiments/v0.5/v05-p6-transfer-checks-offline-20261226.md)、[L14 校准](../../docs/experiments/v0.5/v05-p6-transfer-calibration-offline-20261226.md)及 [P7 正式执行隔离](../../docs/experiments/v0.5/v05-p7-formal-isolation-offline-20261226.md)已有离线结果。联合实证需另核新样本、全程保管和运行成本。
 - [P6 跨条件选择与验收](v0.5-p6-transfer-decision.md)承接[八槽双评](../../docs/experiments/v0.5/v05-p6-loop-postrun-20261226.md)。[交接声明与权限](v0.5-p6-handoff-clarity.md)已离线核验，区分公开材料和仅供审计的放弃原因。
 - [P7 逐格权限实测](../../experiments/v0.5/p7_isolation_rehearsal/README.md)发现默认路径文件隔离缺口。[I9 正式接入设计](../../experiments/v0.5/p7_isolation_rehearsal/integration.md)列出完整依赖、配对执行及故障验收。
