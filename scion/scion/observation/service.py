@@ -68,11 +68,13 @@ class ObservationBudget:
 class ObservationService:
     def __init__(self, *, provider, problem_root: Path, framework_root: Path,
                  output_root: Path, forbidden_files: tuple[Path, ...], budget: ObservationBudget,
-                 sandbox: ObservationSandbox | None = None):
+                 sandbox: ObservationSandbox | None = None,
+                 bounded_subject_diagnostics: bool = False):
         self.provider, self.spec = provider, provider.describe()
         self.problem_root, self.framework_root = problem_root, framework_root
         self.forbidden_files, self.budget = forbidden_files, budget
         self.sandbox = sandbox or ObservationSandbox()
+        self.bounded_subject_diagnostics = bounded_subject_diagnostics
         self.materials = ResearchMaterials(output_root, max_storage_bytes=budget.max_storage_bytes,
             max_read_bytes=budget.max_read_bytes, max_search_matches=budget.max_search_matches,
             max_search_scan_bytes=budget.max_search_scan_bytes)
@@ -211,9 +213,9 @@ class ObservationService:
             raise ReservationUnavailable(mode, violations)
 
     def observe(self, *, binding: SourceBinding, raw_input: bytes, public_args: dict,
-                seed: int, limits: RunLimits):
+                seed: int, limits: RunLimits, include_checker_bytes=False):
         return self._observe(binding=binding, raw_input=raw_input, public_args=public_args,
-                             seed=seed, limits=limits, analysis=None)
+                             seed=seed, limits=limits, analysis=None, include_checker_bytes=include_checker_bytes)
 
     def analyze(self, *, binding: SourceBinding, script: str, inputs: dict, limits: RunLimits):
         # P3 resolves allowed refs into detached values before this host-only call.
@@ -224,7 +226,8 @@ class ObservationService:
         with self.account_host_work():
             return self._execute_observation(start=self._action_started or time.monotonic(), **kwargs)
 
-    def _execute_observation(self, *, start, binding, raw_input, public_args, seed, limits, analysis):
+    def _execute_observation(self, *, start, binding, raw_input, public_args, seed, limits, analysis,
+                             include_checker_bytes=False):
         self._action()
         mode = "analysis" if analysis is not None else "subject_run"
         self._reserve(mode, limits)
@@ -275,6 +278,9 @@ class ObservationService:
                 raise ObservationError("SOURCE_UNAVAILABLE") from None
             request = {"schema_version": 1, "instance": instance, "seed": seed,
                        "public_args": args, "source_config": config}
+            reserved_wall, reserved_cpu, reserved_output = self._reserved(mode)
+            if analysis is None and self.bounded_subject_diagnostics:
+                request["subject_output_bytes"] = limits.output_bytes - reserved_output
             input_dir = staging / "input"
             input_dir.mkdir()
             self._json(input_dir / "request.json", request)
@@ -286,7 +292,6 @@ class ObservationService:
             setup_elapsed = time.monotonic() - start
             if setup_elapsed > self.budget.preparation_wall_seconds:
                 raise ObservationError("WALL_LIMIT")
-            reserved_wall, reserved_cpu, reserved_output = self._reserved(mode)
             active = replace(limits, wall_seconds=limits.wall_seconds - reserved_wall,
                 cpu_seconds=limits.cpu_seconds - reserved_cpu, output_bytes=limits.output_bytes - reserved_output)
             self._run("analysis" if analysis is not None else "subject", runs, staging,
@@ -374,6 +379,8 @@ class ObservationService:
         response["ref"] = f"{destination.name}/record.json"
         response["output_refs"] = [f"{destination.name}/{name}.{stream}" for name in runs for stream in ("stdout", "stderr", "result")]
         response["payload"], response["check"] = payload, check
+        if include_checker_bytes and response["data"] == "valid":
+            response["checker_bytes"] = runs["checker"].result
         return response
 
     def _run(self, stage, runs, staging, *, inputs, limits, analysis=False):

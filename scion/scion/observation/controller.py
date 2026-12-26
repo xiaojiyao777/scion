@@ -34,6 +34,9 @@ class PublicResearchController:
         self.group_source_rows = False
         self.code_evidence_guidance = False
         self.early_code_abandon = False
+        self.checker_readback = False
+        self.script_readback = False
+        self.read_research_set = False
         self.continuity = None
         self.failure_reason = None
 
@@ -197,7 +200,8 @@ def compose_public_research(*, configuration, adapter, problem_spec, split_manif
         spec = getattr(problem_spec, "spec_v1", problem_spec)
         service = ObservationService(provider=provider, problem_root=Path(spec.root_dir),
             framework_root=Path(__file__).resolve().parents[1], output_root=Path(output_root),
-            forbidden_files=(), budget=config.budget)
+            forbidden_files=(), budget=config.budget,
+            bounded_subject_diagnostics=config.bounded_subject_diagnostics)
         controller = PublicResearchController(service=service, problem_spec=problem_spec,
             split_manifest=split_manifest, source_roots=(initial_source_root, source_root),
             configuration_files=configuration_files, materializer=materializer,
@@ -207,6 +211,9 @@ def compose_public_research(*, configuration, adapter, problem_spec, split_manif
         controller.group_source_rows = config.group_source_rows
         controller.code_evidence_guidance = config.code_evidence_guidance
         controller.early_code_abandon = config.early_code_abandon
+        controller.checker_readback = config.checker_readback
+        controller.script_readback = config.script_readback
+        controller.read_research_set = config.read_research_set
         controller.validate_initial_closure(initial_source_root)
         # Snapshot paths too: copying a file cannot erase its formal-path exclusion.
         with tempfile.TemporaryDirectory(prefix=".closure-", dir=service.materials.root) as directory:

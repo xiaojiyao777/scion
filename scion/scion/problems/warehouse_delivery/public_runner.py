@@ -32,10 +32,12 @@ def main():
         emit({"schema_version": 1, "outcome": "returned", "solution": payload,
               "reported_objective": asdict(solution.objective) if solution.objective else {},
               "diagnostics": {"config": asdict(cfg), "operator_selection": mode,
-                              "runtime": getattr(solution, "_scion_runtime", {})}})
+                              "runtime": getattr(solution, "_scion_runtime", {})}},
+             subject_output_bytes=request.get("subject_output_bytes"))
     except Exception as error:
         emit({"schema_version": 1, "outcome": "algorithm_error", "solution": None,
-              "reported_objective": {}, "diagnostics": {"exception_kind": type(error).__name__}})
+              "reported_objective": {}, "diagnostics": {"exception_kind": type(error).__name__}},
+             subject_output_bytes=request.get("subject_output_bytes"))
 
 
 if __name__ == "__main__":

@@ -43,6 +43,10 @@ class PublicResearchConfig:
     group_source_rows: bool = False
     code_evidence_guidance: bool = False
     early_code_abandon: bool = False
+    bounded_subject_diagnostics: bool = False
+    checker_readback: bool = False
+    script_readback: bool = False
+    read_research_set: bool = False
 
     def __post_init__(self):
         if (type(self.public_observation_enabled) is not bool
@@ -51,8 +55,15 @@ class PublicResearchConfig:
                 or type(self.group_source_rows) is not bool
                 or type(self.code_evidence_guidance) is not bool
                 or type(self.early_code_abandon) is not bool
-                or ((self.code_evidence_guidance or self.early_code_abandon) and not self.public_observation_enabled)
-                or ((self.link_research_notes or self.group_source_rows) and not self.research_materials_enabled)
+                or type(self.bounded_subject_diagnostics) is not bool
+                or type(self.checker_readback) is not bool
+                or type(self.script_readback) is not bool
+                or type(self.read_research_set) is not bool
+                or ((self.code_evidence_guidance or self.early_code_abandon
+                     or self.bounded_subject_diagnostics or self.checker_readback or self.script_readback)
+                    and not self.public_observation_enabled)
+                or ((self.link_research_notes or self.group_source_rows or self.read_research_set)
+                    and not self.research_materials_enabled)
                 or ((self.public_observation_enabled or self.research_materials_enabled) and type(self.budget) is not ObservationBudget)
                 or (not (self.public_observation_enabled or self.research_materials_enabled) and self.budget is not None)):
             raise PublicResearchStop("OBS_CONFIG_INVALID")
@@ -68,6 +79,8 @@ def normalize_public_research(value):
             raise ValueError()
         required = set(value) - {
             "link_research_notes", "group_source_rows", "code_evidence_guidance", "early_code_abandon",
+            "bounded_subject_diagnostics", "checker_readback", "script_readback",
+            "read_research_set",
         }
         if required not in (
             {"public_observation_enabled", "research_materials_enabled"},

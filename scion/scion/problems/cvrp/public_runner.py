@@ -21,10 +21,12 @@ def main():
     if solution is None:
         outcome = "invalid_solution" if audit.get("solver_algorithm_stop_reason") in {"invalid_solution", "invalid_output"} else "algorithm_error"
         emit({"schema_version": 1, "outcome": outcome, "solution": None,
-              "reported_objective": {}, "diagnostics": audit})
+              "reported_objective": {}, "diagnostics": audit},
+             subject_output_bytes=request.get("subject_output_bytes"))
         return
     emit({"schema_version": 1, "outcome": "returned", "solution": {"routes": [list(route) for route in solution.routes]},
-          "reported_objective": {}, "diagnostics": audit})
+          "reported_objective": {}, "diagnostics": audit},
+         subject_output_bytes=request.get("subject_output_bytes"))
 
 
 if __name__ == "__main__":

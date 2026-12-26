@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import tempfile
 
+from scion.observation import research_set
 from scion.observation.config import PublicResearchStop, TERMINAL_REASONS
 from scion.observation.material_prompt import render_public_data
 from scion.observation.sandbox import RunLimits
@@ -140,6 +141,11 @@ class PublicResearchSession:
         return (self.phase == "hypothesis" and self.controller.continuity is not None
                 and self.controller.link_research_notes)
 
+    @property
+    def _read_research_set(self):
+        return (self.phase == "hypothesis" and self.controller.continuity is not None
+                and self.controller.read_research_set)
+
     def _note_dependencies(self, content, refs):
         # A citation is not a read. Check visibility without opening the targets.
         budget = self.service.budget
@@ -183,6 +189,12 @@ class PublicResearchSession:
             reason = result.get("reason_code")
             if reason in TERMINAL_REASONS:
                 raise PublicResearchStop(reason, phase=self.phase)
+            expected = result.pop("_checker_bytes", None)
+            if expected is not None or raw.get("read_script"):
+                result["readback"] = self._readback(raw, result, expected, draft_revision)
+                # Shared exhaustion can first become visible when the read scope closes.
+                if self.service.stopped:
+                    raise PublicResearchStop("GLOBAL_RESEARCH_LIMIT", phase=self.phase)
             return result
         except (ReservationUnavailable, AnalysisInputTooLarge) as error:
             return {"action": "observe", "ok": False, "mode": error.mode, "execution": "not_started",
@@ -200,6 +212,45 @@ class PublicResearchSession:
         except Exception:
             raise PublicResearchStop("INTERNAL_ERROR", phase=self.phase) from None
 
+    def _readback(self, raw, result, expected, draft_revision):
+        """Charge a normal material read after persistence, without another turn."""
+        via = "read_script" if raw.get("read_script") else "read_checker"
+        try:
+            with self.service.action_scope():
+                if via == "read_script":
+                    return self._read_own_page(result["ref"], "script", self.source_condition,
+                                               raw["content"].encode("utf-8"), via)
+                role = raw["source_role"]
+                condition = {"role": role, "source_ref": f"session-{self.ordinal:06d}/{role}"}
+                if role == "draft":
+                    if type(draft_revision) is not int or draft_revision <= 0:
+                        raise ObservationError("REF_NOT_VISIBLE")
+                    condition["draft_revision"] = draft_revision
+                ref = result["ref"].removesuffix("public.json") + "checker.result"
+                if (result["source_condition"] != condition or ref not in result["output_refs"]
+                        or result["usage"]["started_checkers"] != 1):
+                    raise ObservationError("REF_NOT_VISIBLE")
+                return self._read_own_page(ref, "output", condition, expected, via)
+        except ObservationError as error:
+            if error.reason_code in TERMINAL_REASONS:
+                raise
+            return {"action": "read_research", "ok": False, "via": via, "reason_code": error.reason_code}
+
+    def _read_own_page(self, ref, kind, condition, expected, via):
+        entry = self._entry(ref, kind)
+        if (ref not in self.own_refs or entry["phase"] != self.phase or "origin_scope" in entry
+                or entry["source_condition"] != condition):
+            raise ObservationError("REF_NOT_VISIBLE")
+        length = min(4096, self.service.budget.max_read_bytes)
+        page = self.service.read_material(ref, visible=self.visible, offset=0, length=length)
+        body = base64.b64decode(page["data"], validate=True)
+        if (entry["bytes"] != len(expected) or page["total_bytes"] != len(expected)
+                or body != expected[:length]):
+            raise ObservationError("MATERIAL_UNAVAILABLE")
+        if via == "read_checker" and page["complete"]:
+            page["text"] = body.decode("utf-8")
+        return {"action": "read_research", "ok": True, "via": via, **page}
+
     def persist_index(self):
         self.service._json(self.service.materials.root / f"session-{self.ordinal:06d}-index.json",
             {"phase": self.phase, "entries": self.entries, "usage": deepcopy(self.service.usage)})
@@ -211,7 +262,11 @@ class PublicResearchSession:
             optional = {"supersedes_ref"}
             if self._linked_notes and raw.get("kind") == "note":
                 optional.add("evidence_refs")
+            if self.controller.script_readback and raw.get("kind") == "script":
+                optional.add("read_script")
             _keys(raw, {"action", "kind", "content"}, optional)
+            if type(raw.get("read_script", False)) is not bool:
+                raise ObservationError("REQUEST_INVALID")
             if type(raw["kind"]) is not str or raw["kind"] not in {"note", "script", "input"}:
                 raise ObservationError("REQUEST_INVALID")
             if "supersedes_ref" in raw:
@@ -223,6 +278,9 @@ class PublicResearchSession:
             return {"action": action, "ok": True, **self._add(
                 ref, raw["kind"], supersedes=raw.get("supersedes_ref"), dependencies=links)}
         if action == "read_research":
+            if self._read_research_set and "pages" in raw:
+                _keys(raw, {"action", "pages"})
+                return {"action": action, "ok": True, "pages": research_set.read_pages(self, raw["pages"])}
             _keys(raw, {"action", "ref", "offset", "length"})
             self._entry(raw["ref"])
             return {"action": action, "ok": True, **svc.read_material(raw["ref"], visible=self.visible,
@@ -234,7 +292,10 @@ class PublicResearchSession:
         if action != "observe" or not self.controller.observation_enabled:
             raise ObservationError("REQUEST_INVALID")
         if raw.get("mode") == "subject_run":
-            _keys(raw, {"action", "mode", "source_role", "input_ref", "seed", "public_args", "limits"})
+            optional = {"read_checker"} if self.controller.checker_readback else set()
+            _keys(raw, {"action", "mode", "source_role", "input_ref", "seed", "public_args", "limits"}, optional)
+            if type(raw.get("read_checker", False)) is not bool:
+                raise ObservationError("REQUEST_INVALID")
             roles = {"current"} if self.phase == "hypothesis" else {"base", "draft"}
             if type(raw["source_role"]) is not str or raw["source_role"] not in roles:
                 raise ObservationError("REQUEST_INVALID")
@@ -259,7 +320,8 @@ class PublicResearchSession:
         with self.controller.selected_source(self, role, patch=draft) as binding:
             if raw["mode"] == "subject_run":
                 result = svc.observe(binding=binding, raw_input=inputs, public_args=raw["public_args"],
-                                     seed=raw["seed"], limits=limits)
+                                     seed=raw["seed"], limits=limits,
+                                     include_checker_bytes=raw.get("read_checker", False))
             else:
                 result = svc.analyze(binding=binding, script=script, inputs=inputs, limits=limits)
         condition = deepcopy(result["source_condition"])
@@ -302,9 +364,19 @@ class PublicResearchSession:
             dependencies = ([raw["input_ref"]] if raw["mode"] == "subject_run" else
                             [raw["script_ref"], *raw["input_refs"]])
             next(e for e in self.entries if e["ref"] == observation_entry["ref"])["dependencies"] = [request_ref, *view["output_refs"], *dependencies, *paths]
-        return {"action": action, "ok": True, **view}
+        output = {"action": action, "ok": True, **view}
+        if (raw.get("read_checker") and view["execution"] == "completed" and view["capture"] == "complete"
+                and view["data"] == "valid" and view["reason_code"] == "COMPLETED"):
+            output["_checker_bytes"] = result["checker_bytes"]
+        return output
 
     def record_result(self, budget, result):
+        if "readback" in result:
+            result = dict(result)
+            page = result.pop("readback")
+            self.record_result(budget, result)
+            self.record_result(budget, page)
+            return
         budget.record_result(result)
         self.results.append(deepcopy(result))
         # Existing state renderer is system text. New tool data belongs only in
@@ -426,9 +498,18 @@ class PublicResearchSession:
         context = snapshot.structured_context
         context.update(extra)
         tool = deepcopy(snapshot.provider_tool)
+        set_guide = ""
+        if actions and self._read_research_set:
+            set_guide = research_set.GUIDE
+            # Navigation is user data derived from this validated H snapshot only.
+            extra = dict(extra, research_material_navigation=research_set.navigation(
+                extra["research_material_index"]))
+            tool["input_schema"]["oneOf"].append(research_set.read_schema(svc.budget))
         if actions:
             max_links = svc.budget.max_collection_items if self._linked_notes else None
-            tool["input_schema"]["oneOf"].extend(s for s in action_schemas(self.phase, max_links=max_links)
+            schemas = action_schemas(self.phase, max_links=max_links,
+                checker_readback=self.controller.checker_readback, script_readback=self.controller.script_readback)
+            tool["input_schema"]["oneOf"].extend(s for s in schemas
                 if self.controller.observation_enabled or s["properties"]["action"]["enum"] != ["observe"])
             if self.phase == "hypothesis":
                 if not self.formal_submission_allowed:
@@ -457,6 +538,7 @@ class PublicResearchSession:
                "request and actual outputs before treating results as comparable. Links do not establish "
                "that results were read or correct. A handoff of a note does not include its links. "
                if actions and self._linked_notes else "")
+            + set_guide
             + ("In investigation mode an open H may conclude_research without a candidate, source read or history-frontier review. "
                "This ends the campaign, not a scientific judgment. Zero formal capacity forbids hypothesis export/staging/selection. "
                if self.investigation and self.phase == "hypothesis" else "")
@@ -467,6 +549,17 @@ class PublicResearchSession:
                "including repeats) and encoded_input_bytes (JSON map with full refs and Base64, one key per ref). "
                "Size rejections report the exceeded measure in limit_violations with requested and maximum bytes. "
                if self.controller.observation_enabled else "")
+            + ("Large diagnostics in subject.result may use diagnostics.transport with zlib+base64 "
+               "for all JSON bytes or base64 with an explicit missing_range for an incomplete prefix. "
+               if actions and svc.bounded_subject_diagnostics else "")
+            + ("On subject_run, optional read_checker=true reads the first page of this run's valid "
+               "checker.result for one more public action (up to 4096 bytes and max_read_bytes). "
+               "A complete page also shows the original text. "
+               if actions and self.controller.checker_readback else "")
+            + ("On write_research for a script, optional read_script=true reads its first page "
+               "for one more public action (up to 4096 bytes and max_read_bytes). "
+               "You still select every analysis input explicitly. "
+               if actions and self.controller.script_readback else "")
             + "handoff_refs selects only this H's files at finalization; C cannot browse history. "
             "Analysis scripts can import read_request and emit from scion.observation.wire; "
             "read_request()['instance'] maps each selected ref to {encoding: base64, data: ...}. "
@@ -480,7 +573,7 @@ class PublicResearchSession:
             code_options + render_public_data(extra, group_source_rows=self.controller.group_source_rows))
 
 
-def action_schemas(phase, *, max_links=None):
+def action_schemas(phase, *, max_links=None, checker_readback=False, script_readback=False):
     text = {"type": "string", "minLength": 1}
     integer = {"type": "integer", "minimum": 1}
     def action(name, required, optional=None):
@@ -498,6 +591,10 @@ def action_schemas(phase, *, max_links=None):
         writes.append(action("write_research", {"kind": {"enum": ["note"]}, "content": {"type": "string"}},
             {"supersedes_ref": text, "evidence_refs": {"type": "array", "items": text,
                 "uniqueItems": True, "maxItems": max_links}}))
+    if script_readback:
+        kinds.remove("script")
+        writes.append(action("write_research", {"kind": {"enum": ["script"]}, "content": {"type": "string"}},
+            {"supersedes_ref": text, "read_script": {"type": "boolean"}}))
     return [
         *writes,
         action("write_research", {"kind": {"enum": kinds}, "content": {"type": "string"}}, {"supersedes_ref": text}),
@@ -506,7 +603,8 @@ def action_schemas(phase, *, max_links=None):
             "required": ["ref", "byte_offset"], "properties": {"ref": text, "byte_offset": {"type": "integer", "minimum": 0}}}}),
         action("observe", {"mode": {"enum": ["subject_run"]}, "source_role": {"enum": ["current"] if phase == "hypothesis" else ["base", "draft"]},
             "input_ref": text, "seed": {"type": "integer", "minimum": 0, "maximum": 2**63-1},
-            "public_args": {"type": "object"}, "limits": limits}),
+            "public_args": {"type": "object"}, "limits": limits},
+            {"read_checker": {"type": "boolean"}} if checker_readback else None),
         action("observe", {"mode": {"enum": ["analysis"]}, "script_ref": text,
             "input_refs": {"type": "array", "items": text}, "limits": limits}),
     ]
