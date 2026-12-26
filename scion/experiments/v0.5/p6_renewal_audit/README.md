@@ -2,11 +2,22 @@
 
 [预注册](../../../docs/experiments/v0.5/v05-p6-formal-renewal-preregistration-20261214.md) · [手册](../../../docs/operations/experiment-runbook.zh.md#12-月-14-日两项-p6-研究) · [P7 预留核验](../p7_renewal_audit/README.md)
 
+**12 月 19 日 13:43:30 起，原队列已人工收尾。** 两段均已执行结束，见[终态](../p6_segment/terminal.md)和[逐次失败复核](../p6_segment/review.md)。下文保留交接前的历史读数和原定等待时间。
+
 在仓库根运行以下只读检查。不启动探针，不查看未结算槽的候选质量，不写研究目录。核对运行进程时按手册同时检查 tmux 和批次时钟。切换槽位期间若读到更新中的处置或轨迹，请以随后完整的现场记录为准。只对本批有效。
 
 ~~~bash
 /home/clawd/miniconda3/envs/claw/bin/python -B scion/experiments/v0.5/p6_renewal_audit/health.py
 ~~~
+
+## 第 56 组等待与代理鉴权修复
+
+北京时间 2026-12-19 13:30:31 [现场核对与离线复算](/home/clawd/research/scion-experiments/v05-p6-renewal-operator-checks-20261219/oauth-refresh-and-gate.json)。原进程存活，已结算 165/300，149 槽达到请求轮数，16 槽单槽调用耗尽。累计 5,597 次研究派发、627 次正式评价，已结算记录含 14 条 provider 错误，无整批终态。第 166 槽只有[首次额度记录](/home/clawd/research/scion-experiments/v05-p6-formal-renewal-sol62-20261214/operator/execution/166.quota-1.json)，没有准入、存储记录或实际派发。
+
+- 12 月 16 日 23:38:29 组前检查读取 23:35:42 的代理缓存，主窗口余量 14%，低于 15%。[原等待循环](../p6_renewal/pacing.py)已固定在 12 月 22 日 07:37:03 再查。账户额度变化不会提前唤醒进程。批次墙钟持续计时。
+- 用户报告额度类型变更后，操作侧单独核验代理。上游用量查询曾返回 `401 token_expired`。通过本机代理刷新原账户授权一次，12 月 19 日 13:29:21 用量接口返回 HTTP 200，七天主窗口余量 100%，允许使用，下次重置显示 12 月 26 日 13:12:49，未给副窗口。此次查询未写回研究准入所读的响应缓存，未调用模型。旧缓存的 14% 与上游即时余量分列。用量查询成功不能证明下一次模型生成成功。
+- 16 份执行依赖和 64 份冻结文件与部署记录一致。用原始读数离线代入准入函数，若缓存不变，到点前一秒仍须等待，到点可通过额度检查。按[原规则](../p6_renewal/pacing.md)，随后一组必须看到更新的缓存时间。未重启、改写等待时刻或增加生成探针。组准入需 25 GiB，现场可用 35.34 GiB。到点预计剩 198.23 小时，135 槽的单槽墙钟上限合计 171 小时，额外等待和组间操作仍计时。
+- 159 槽已冷存，6 个预留在线。7,370 次正式实例解析核对通过。31 处原始捕获缺口中 28 处对应放弃，另 3 处在第 79、80、149 槽，均有 `continue_explore` 后同分支继续的记录，仍列待核。见[逐槽核对](/home/clawd/research/scion-experiments/v05-p6-renewal-operator-checks-20261219/132142.json)。不据索引推定源码已恢复。
 
 ## 首十组现场记录
 

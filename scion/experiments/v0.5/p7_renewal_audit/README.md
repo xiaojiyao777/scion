@@ -2,6 +2,8 @@
 
 2026-12-15 北京时间 · [第三批预注册](../../../docs/experiments/v0.5/v05-p6-formal-renewal-preregistration-20261214.md) · [P7 人口及预算](../../../docs/experiments/v0.5/v05-p7-private-confirmation-freeze-20261201.md) · [提名规则](../../../design/v0.5/v0.5-p7-independent-confirmation-design.md) · [逐槽复核原件][audit]
 
+12 月 26 日更新见[全量交接、历史复核与四项未运行处置](postrun.md)。以下保留 12 月 15 日的现场记录。
+
 ## 已结算的预留行
 
 从[原始分配][plan]复算每题第一个开放组，六行与[预留清单][reserved]逐项一致。只读取这六行的结算和评测证据。P6 其余行和过程双评尚待全批收尾。未调用模型、求解器、确认面板或固定漏斗，没有检验算法收益。
