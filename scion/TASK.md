@@ -1,12 +1,24 @@
 # Scion v0.5 当前任务
 
-2026-12-15 北京时间 · [当前证据](docs/status/current-state.md) · [机制复盘和验证设计](docs/planning/v0.5/v05-research-review-and-p6-next-20261213.md) · [分层验收](design/v0.5/v0.5-research-mechanism-acceptance.md)
+2026-12-26 北京时间 · [当前证据](docs/status/current-state.md) · [机制复盘和验证设计](docs/planning/v0.5/v05-research-review-and-p6-next-20261213.md) · [分层验收](design/v0.5/v0.5-research-mechanism-acceptance.md)
 
 **让 agent 围绕一个持续的算法问题，自主观察、实验、修正解释，再提交正式 H/C。** 有证据的无候选结论同样保留。长期目标是完整算法在独立问题人口上保有相对于明确基线的改进。CVRP 原 B0 目标仍待证。
 
 ## 下一项可证伪工作
 
-[给定前序四对八槽](docs/experiments/v0.5/v05-p6-transfer-postrun-20261213.md)和[自然前序六槽](docs/experiments/v0.5/v05-p6-continuation-postrun-20261213.md)均已独立结算。后一批两题都交付和实际分析了前序，空白侧也独立答对。两条迁移有不同类型的行动分歧，后续严格修正链 0/4，跨会话修正链 0/2。两项原正式 E3 仍不完整。此前的六槽和八槽均不续跑。
+[第三批分段双评和原生分析](docs/experiments/v0.5/v05-p6-formal-renewal-postrun-20261226.md)已封存。A、B、C 各 100 槽，分别 66、73、74 槽获得共同支持。仅凭最早判断无法识别后续研究的改进，213 条中 194 条已在首个 H 会话表达。原人工中断继续使 E3 两项 `incomplete`。不要重新派发本批。
+
+本轮已按设计完成[实测交付](docs/experiments/v0.5/v05-p6-result-delivery-offline-20261226.md)、[历史材料延续](docs/experiments/v0.5/v05-p6-continuity-offline-20261226.md)、[同人改判验收](docs/experiments/v0.5/v05-p6-research-loop-offline-20261226.md)和[P7 离线检查](docs/experiments/v0.5/v05-p7-prospective-offline-20261226.md)。三个 CVRP 截断均可在原限额以内避免。64 号脚本在原七轮内实收两侧相同目标，实际多用两个公开动作。两题后续 H 能复核旧件。四个新选项默认关闭。
+
+[两题八槽与两阶段双评](docs/experiments/v0.5/v05-p6-loop-postrun-20261226.md)已经完成。[终态复算](experiments/v0.5/p6_loop_live/README.md)含全部八个送筛版本、失败与事后公开复测。最初检查交付 7/8，本单有据送评 8/8。严格改判 0/8，外部前序实质继承 0/4。06 有自然后继 H，但前一个 C 对接口限制的判断只留在审计区。不要重派本批。
+
+1. P6 先按[跨条件选择与验收](design/v0.5/v0.5-p6-transfer-decision.md)完成 L12–L15。现有[交接与权限说明](design/v0.5/v0.5-p6-handoff-clarity.md)和七种公开条件已作初步离线核对。接下来要把同人遭遇反证的正例、原计划和普通印证交给独立评审校准，并在每题每条件内平衡基线与草稿的实测顺序。前序诊断与原正式 E3 三臂分开。没有新冻结或派发。
+2. P7 对照 [I8 权限冲突](experiments/v0.5/p7_isolation_rehearsal/README.md)推进 [I9 正式逐格隔离](experiments/v0.5/p7_isolation_rehearsal/integration.md)。先核完整两题和实际选定的算法，再核 Verification、配对求解与固定漏斗故障路由。独立抽样沿用[全批锁定后的前瞻设计](design/v0.5/v0.5-p7-prospective-isolation.md)，另外验证真实保管、外部随机输入与全程曝光。
+3. [旧 P7 全分配复核](experiments/v0.5/p7_renewal_audit/postrun.md)的 4、10、11、12 保持未运行，5、6 不补位。268 条原始来源缺口只能按旧合同用当时原件或可关联副本补证。不能为旧批换面板。
+
+## 已封存的机制诊断
+
+[给定前序四对八槽](docs/experiments/v0.5/v05-p6-transfer-postrun-20261213.md)和[自然前序六槽](docs/experiments/v0.5/v05-p6-continuation-postrun-20261213.md)均已独立结算。后一批两题都交付和实际分析了前序，空白侧也独立答对。两条迁移有不同类型的行动分歧，后续严格修正链 0/4，跨会话修正链 0/2。此前的六槽和八槽均不续跑。
 
 [两项离线核对](docs/experiments/v0.5/v05-p6-inquiry-offline-20261213.md)已完成。评测者在已曝光条件下验证了可继续追问的算法现象。原请求回放证明索引可以无损缩短，原生交接验证了闭库后可沿笔记引用找到原始输入与实测。两个开关默认关闭。
 
@@ -21,9 +33,7 @@
 > 前序研究能否帮助 agent 自主提出和实现改法，在陌生公开订单的原预算下取得净改善，或者更早发现不适用的条件？
 
 1. [两题新单对照与两阶段双评](docs/experiments/v0.5/v05-p6-handoff-postrun-20261214.md)已完成。有库两槽均继承，四槽均正式送筛，全部未过。三个 C 实跑草稿，两个在决定前读到目标，零个自跑基线。没有达到[预注册](docs/experiments/v0.5/v05-p6-handoff-preregistration-20261214.md)的同 C 实施链或严格改判。不要续跑本批。
-2. [四槽真实诊断及两阶段双评](docs/experiments/v0.5/v05-p6-choice-postrun-20261215.md)已封存。最早 C 决定见证 0/4。配送有跨尝试实质接续及同版公开改善，缺少决定前完整实收和外显依据。装载两槽已达本单下界，主动结束有据。下一项[离线优化](docs/planning/v0.5/v05-p6-choice-readback-20261215.md)已核对原轨迹。若接入可选回读，脚本与 checker 分开验证，不改变在跑的对照。
-3. [正式 P6 第三批](docs/experiments/v0.5/v05-p6-formal-renewal-preregistration-20261214.md)已自动启动。沿用冻结的 100 组三臂。按[只读检查](experiments/v0.5/p6_renewal_audit/README.md)和[手册](docs/operations/experiment-runbook.zh.md#12-月-14-日两项-p6-研究)核对准入、额度、失败及留存。不得重复派发。终态后先还原评审原件，独立双评，分别报告 B−A、C−B 及敏感性。保留早两批和诊断的独立结果。
-4. [P7 六个预留槽](experiments/v0.5/p7_renewal_audit/README.md)均已核查。四项有正式晋升，两项无晋升。待 P6 终态后锁定全分配交接、核对实际曝光及独立性。历史 268 条路径仍缺原候选侧字节，不能以比较侧替代。按预留顺序和同槽完整起点准备固定确认，不补位。未启动 P7。
+2. [四槽真实诊断及两阶段双评](docs/experiments/v0.5/v05-p6-choice-postrun-20261215.md)已封存。最早 C 决定见证 0/4。配送有跨尝试实质接续及同版公开改善，缺少决定前完整实收和外显依据。装载两槽已达本单下界，主动结束有据。下一项[离线优化](docs/planning/v0.5/v05-p6-choice-readback-20261215.md)已核对原轨迹。若接入可选回读，脚本与 checker 分开验证，不改变已封存对照。
 
 ## 何时收官
 

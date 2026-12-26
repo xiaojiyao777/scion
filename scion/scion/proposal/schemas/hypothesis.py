@@ -4,33 +4,13 @@ from __future__ import annotations
 
 from typing import Any, Dict, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class HypothesisProposalInput(BaseModel):
     """The one live provider-output contract for hypothesis generation."""
 
-    model_config = ConfigDict(
-        extra="forbid",
-        json_schema_extra={
-            "allOf": [
-                {
-                    "if": {
-                        "properties": {
-                            "action": {"enum": ["modify", "create_new", "remove"]},
-                        },
-                        "required": ["action"],
-                    },
-                    "then": {
-                        "required": ["target_file"],
-                        "properties": {
-                            "target_file": {"type": "string", "minLength": 1},
-                        },
-                    },
-                }
-            ]
-        },
-    )
+    model_config = ConfigDict(extra="forbid")
 
     hypothesis_text: str = Field(
         min_length=1,
@@ -62,8 +42,8 @@ class HypothesisProposalInput(BaseModel):
             "effect expected; retained for lineage and never used by Decision."
         ),
     )
-    target_file: str | None = Field(
-        default=None,
+    target_file: str = Field(
+        min_length=1,
         description=(
             "Required for every action. This is the primary mechanism-owner "
             "anchor, not a limit on the complete patch; the code proposal may "
@@ -80,20 +60,13 @@ class HypothesisProposalInput(BaseModel):
         "hypothesis_text",
         "change_locus",
         "target_weakness",
+        "target_file",
     )
     @classmethod
     def must_not_be_empty(cls, value: str) -> str:
         if not value or not value.strip():
             raise ValueError("field must not be empty")
         return value
-
-    @model_validator(mode="after")
-    def action_requires_target_file(self) -> "HypothesisProposalInput":
-        if not (self.target_file and self.target_file.strip()):
-            raise ValueError("target_file is required for every action")
-        if self.target_file is not None and not self.target_file.strip():
-            raise ValueError("target_file must be non-empty when provided")
-        return self
 
 
 HYPOTHESIS_PROPOSAL_SCHEMA: Dict[str, Any] = (

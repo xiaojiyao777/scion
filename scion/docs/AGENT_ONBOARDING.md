@@ -8,6 +8,7 @@
 
 - **研究侧。** H 可读取完整安全源码和允许的历史。显式开启 O 后能在公开输入上观察，subject、分析脚本、独立 checker 各自隔离。开启 M 后 H 能按索引读已关闭会话的公开材料及显式导入。材料不完整应显式暴露缺失。fresh import 仅带材料，预算、调度和终态均不恢复。
 - **代码侧。** H Contract 通过后才给 C 绑定 base、获批假设及本 H 选定的合法交接。C 能调查自己的草稿、测试、修订和读自身材料，无通用历史浏览。观察结果不能解除 exact-falsifier veto。成功的 ready 立即导出，导出后不可修补。符合条件的 investigation 可分别开启[证据提示与普通轮放弃](operations/experiment-runbook.zh.md#c-的研究选择)，默认均关闭。C 放弃只结束本次 attempt。
+- **证据交付。** [可选公开回读和导航](operations/experiment-runbook.zh.md#公开结果与材料延续)均默认关闭。原始输出、成功请求里收到的正文、研究者据此改变解释和行动分别核对。后续 H 取得的旧材料不能追溯成先前会话已读。
 - **正式评价。** Contract 限定提案，Verification 检查正确性与可行性，Protocol 在指定 split 和 seed 上评测同一候选，Safe Features 进入确定性 Decision。研究材料、诊断评价、候选晋升、独立保留收益分别记账。held-out 输入、指标细节、参考答案及私有评审不得回流 H/C。
 - **资源和停止。** 默认 formal_target 的 rounds 统计正式评价段。请求、attempt、候选和阶段分别计数。显式 investigation 下未导出 H 的获配 H 可 conclude_research。结论须完成发布，不能覆盖故障、资源停止或中断。普通 abstain、abandon、测试失败和调用耗尽各自记录。按实际 typed outcome 区分局部拒绝与整批停止。
 

@@ -2,7 +2,7 @@
 
 ## v0.5 运行与恢复
 
-2026-12-14 北京时间 · [项目入口](../../../AGENTS.md) · [当前状态](../status/current-state.md) · [实验索引](../experiments/v0.5/README.md)
+2026-12-26 北京时间 · [项目入口](../../../AGENTS.md) · [当前状态](../status/current-state.md) · [实验索引](../experiments/v0.5/README.md)
 
 1. 从对应研究的预注册确认目标、实际源码、环境、模型和调用策略、问题权限、输入隔离、命令、停止顺序与预算。核对当前 Git、进程、存储、账户与生成路径，避免在输出中披露凭据。开发助手的型号与研究模型分开。模型列表和短探针各自只能证明当时的有限事实。
 2. H/C 正式入口仍为仓库根目录设置 `PYTHONPATH=scion:.` 后调用 `python -m scion.cli.main run`。明确 formal_target 或 investigation、O/M、物理调用与外层墙钟。按注册的实际命令逐行执行，不从旧示例复制上限。共享代理的停批选项和零重试须在冻结命令中逐项核对。[共享代理工具](../../tools/p6_shared_proxy.py)
@@ -10,9 +10,43 @@
 4. 复算优先用原始分配和封存清单，避免以在线文件数代替分母。12 月 8 日批次有三种不同的保留方式，详见[副本及双评包](../experiments/v0.5/v05-p6-replication-postrun-20261212.md#12-月-12-日留存整理)和[故障原件](../experiments/v0.5/v05-p6-replication-postrun-20261212.md#故障原件冷存与恢复)。全量轨迹或曝光采集前先复原对应路径。原生评审审计、原生分析和新材料诊断可以直接在现状下运行。
 5. [旧版详细手册](experiment-runbook-v04.zh.md)保留 direct-v3 实例、H/C 到 Decision 排查和历史操作。v0.5 扩展按 [V3](../../design/scion-architecture-v3.md)、实际代码和具体冻结件核对。
 
+## 12 月 26 日 P6 两题八槽
+
+[终态与两阶段双评](../experiments/v0.5/v05-p6-loop-postrun-20261226.md)已完成。按[预注册](../experiments/v0.5/v05-p6-loop-preregistration-20261226.md)封存，禁止续跑。用[只读复算](../../experiments/v0.5/p6_loop_live/README.md#终态复算)核回原件、票和公开复测。运行树额外生成的字节码须按冻结源码复核。A 组亦有公开研究，查实启与检查点，勿把载体默认的零当成实耗。
+
+新批准备时另查 [P7 逐格权限冲突](../../experiments/v0.5/p7_isolation_rehearsal/README.md)和[正式接入要求](../../experiments/v0.5/p7_isolation_rehearsal/integration.md)。本机和固定执行环境变量已收紧，文件隔离仍待验。不能以工作区复制、只读权限或公开沙箱结果推断正式执行独立。
+
+## 公开结果与材料延续
+
+仅适用于另行设计的新配置，旧批冻结件不变。[公开研究配置](../../scion/observation/config.py)新增四个独立布尔选项，省略均为 false。启用时沿用原公开研究预算。保持其余开关、可见文件、调用数与外层预算一致，逐个改变待测选项。
+
+|选项|前提与请求|计数和失败|
+|---|---|---|
+|`bounded_subject_diagnostics`|O 开启。完整解和 checker 不变。仅超限时先压缩诊断，仍过大则保留有边界的前缀和缺失区间|主体进程原输出上限照常执行。解和最小说明也装不下时仍可 OUTPUT_LIMIT。不能把省略诊断当完整遥测|
+|`checker_readback`|O 开启。H 或 C 在自己的 subject_run 选择 `read_checker=true`|有效结果可另读该次 checker 首页。检查 `via`、ref、可行性及是否收全，不能仅看 valid|
+|`script_readback`|O 开启。本人写 script 时选择 `read_script=true`|只读该次脚本首页。与 checker 各自最多 4,096 字节且不超过单读限制，另计一个公开动作、读成本和提示成本，不加模型轮次|
+|`read_research_set`|M 开启。仅 H 获得顺序导航，可用 `read_research` 的 `pages` 选择原可见页|至多 8 页，受集合、文件和单读总字节限制。整组一项动作，坏页整组失败。目录过长退回完整索引，不为 C 扩权|
+
+核对同一条记录要看原动作、对应版本和 checker、同会话实际成功收到的用户数据块，再看修正和下一行动。读失败不消除已完成的实测，耗尽不补发。依次参考[交付演练](../experiments/v0.5/v05-p6-result-delivery-offline-20261226.md)、[跨会话复算](../experiments/v0.5/v05-p6-continuity-offline-20261226.md)及[原件验收命令](../experiments/v0.5/v05-p6-research-loop-offline-20261226.md#复算方式)。评审、对账表和独立面板禁止进研究侧。
+
+[P7 新方案](../../design/v0.5/v0.5-p7-prospective-isolation.md)只对新研究适用。须在研究开始前确定抽样规则，在全批终态、双评、提名、比较器和预算锁定后才获取独立随机输入。两块确认数据同时封存后才能考虑首次求解。[离线工具和权限探针](../experiments/v0.5/v05-p7-prospective-offline-20261226.md)仅验证合成记录和局部边界。任何历史或当前缺证按各自合同留档，不能据此启动确认。
+
+## 12 月 19 日 P6 独立后段
+
+第三批原进程已人工收尾。后段沿用原第 166–300 槽，原段终态不能代表后段进度。先读[分段规则](../../experiments/v0.5/p6_segment/amendment.md)和[现场记录](../../experiments/v0.5/p6_segment/README.md)。以下命令只读。
+
+~~~bash
+tmux list-panes -t scion-v05-p6-segment-20261219 -F 'dead=#{pane_dead} status=#{pane_dead_status} pid=#{pane_pid}'
+/home/clawd/miniconda3/envs/claw/bin/python -B scion/experiments/v0.5/p6_segment/health_segment.py
+~~~
+
+原批的第 166 槽对应后段第 1 槽。后段独立使用[执行目录](/home/clawd/research/scion-experiments/v05-p6-renewal-segment-sol62-20261219/operator/execution)，按段内序号记录准入、停止、冷存和终态。两段均已结束，禁止重启或再次派发。下节的命令仅用于前段历史核对。
+
+[两段终态](../../experiments/v0.5/p6_segment/terminal.md)已包含冷存卷与公开评审树核对。按[分段评审复算](../../experiments/v0.5/p6_segment/review.md)核对共同原件根下各槽真实目录，保留原中断和后段处置。只读前段会错记 135 个未运行槽。过程记录、独立双评和 [P7 全分配交接](../../experiments/v0.5/p7_renewal_audit/postrun.md)分别验证。仅能通过固定入口预检的候选仍需核对全部历史曝光，不能把缺证行剔除。
+
 ## 12 月 14 日两项 P6 研究
 
-先查[四槽 C 证据提示对照](../experiments/v0.5/v05-p6-choice-preregistration-20261214.md)与[正式第三批](../experiments/v0.5/v05-p6-formal-renewal-preregistration-20261214.md)。两项各有自己的冻结件、时钟、探针和双评，串行运行。四槽已结案，[双评和复算](../../experiments/v0.5/p6_choice_review/README.md)已封存。正式批已自动启动，可用[只读现场检查](../../experiments/v0.5/p6_renewal_audit/README.md)区分未结算槽、配额等待与已结算成本。不要另开监听、重启或手动跳过准入。运行中保持冻结的载体和依赖原样。下列检查只读，不发请求。
+先查[四槽 C 证据提示对照](../experiments/v0.5/v05-p6-choice-preregistration-20261214.md)与[正式第三批](../experiments/v0.5/v05-p6-formal-renewal-preregistration-20261214.md)。两项各有自己的冻结件、时钟、探针和双评，串行运行。四槽已结案，[双评和复算](../../experiments/v0.5/p6_choice_review/README.md)已封存。正式批两段都已结束。前段运行期间曾用[只读现场检查](../../experiments/v0.5/p6_renewal_audit/README.md)区分未结算槽、配额等待与已结算成本。不要另开监听、重启或手动跳过准入。运行中保持冻结的载体和依赖原样。下列检查只读，不发请求。
 
 ```bash
 PY=/home/clawd/miniconda3/envs/claw/bin/python

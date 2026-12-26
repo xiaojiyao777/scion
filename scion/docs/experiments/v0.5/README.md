@@ -2,7 +2,11 @@
 
 [当前状态](../../status/current-state.md) · [机制复盘和下一次诊断](../../planning/v0.5/v05-research-review-and-p6-next-20261213.md)
 
-- [P6 第三批首十组运行检查](../../../experiments/v0.5/p6_renewal_audit/README.md)和[P7 六个预留槽核验](../../../experiments/v0.5/p7_renewal_audit/README.md)记录现场留存、四项可提名来源和 268 条历史缺证。继续运行，尚无整批效果或独立确认。
+- [P6 两题八槽终态与独立双评](v05-p6-loop-postrun-20261226.md)已按[预注册](v05-p6-loop-preregistration-20261226.md)核对。首次交付 7/8，本单有据送评 8/8，严格改判 0/8。另见[逐槽复核、同预算复测与交接检查](../../../experiments/v0.5/p6_loop_live/README.md)。
+- [P7 逐格权限演练与环境修订](../../../experiments/v0.5/p7_isolation_rehearsal/README.md)核对公开、正式与固定执行。默认后两条路径仍可读外部测试标记。未进行真实确认。
+- [P6 第二次判断的验收与历史校准](v05-p6-research-loop-offline-20261226.md)区分原件、实际收到的内容、改判和行动。两条实现分别见[公开结果交付](v05-p6-result-delivery-offline-20261226.md)与[跨 attempt 材料延续](v05-p6-continuity-offline-20261226.md)。四个新增选项均默认关闭。
+- [P7 前瞻抽样与隔离离线验收](v05-p7-prospective-offline-20261226.md)涵盖两题合成重放与临时哨兵权限实测。旧缺证、真实确认和独立效果另计。
+- [P6 第三批两段终态](../../../experiments/v0.5/p6_segment/terminal.md)合计 300 行均已执行。前段人工中断保留，[独立双评和原生分析](v05-p6-formal-renewal-postrun-20261226.md)完成，213 槽共同支持，B−A +7、C−B +1 个百分点。两项最终均为 `incomplete`。另见[公开观察、同版对照和材料回读](../../../experiments/v0.5/p6_segment/observations.md)与[P7 全分配交接及独立性](../../../experiments/v0.5/p7_renewal_audit/postrun.md)。四项预留提名均因历史曝光缺证未启动。
 - [P6 两题四槽 C 证据提示终态和独立双评](v05-p6-choice-postrun-20261215.md)记录 347 次派发、9 次尝试、两次有据结案、两个后续提交、公开与正式效果分解及[离线回读试验](../../planning/v0.5/v05-p6-choice-readback-20261215.md)。
 - [正式 P6 第三批预注册](v05-p6-formal-renewal-preregistration-20261214.md)固定两题四层各 25 组 A/B/C，独立检验当前观察和跨 attempt 材料效果。[启动与恢复](../../operations/experiment-runbook.zh.md#12-月-14-日两项-p6-研究)区分排队、真实派发、组间等待和存储核验。
 - [P6 四槽 C 证据提示对照](v05-p6-choice-preregistration-20261214.md)在云汀配送、青岚各配一对。两臂均可提前放弃，[双评](../../../experiments/v0.5/p6_choice_live/rubric.md)核对 C 获得的基线、草稿和实际决定。独立于正式三臂样本。

@@ -466,8 +466,13 @@ class PublicResearchSession:
             tool["input_schema"]["oneOf"].append(code_abandon_schema("action"))
             text += (
                 "You may abandon with a reason now. This ends only this attempt without a "
-                "code submission. "
+                "code submission. The abandon reason is for audit only. "
             )
+            if self.controller.continuity is not None:
+                text += (
+                    "Before ending, you can optionally use write_research to leave a "
+                    "separate public note for a later H session. "
+                )
         return text
 
     def _augment(self, snapshot, *, actions=True):
@@ -525,7 +530,14 @@ class PublicResearchSession:
                                           "uniqueItems": True, "items": {"type": "string"}}}})
                 for schema in tool["input_schema"]["oneOf"]:
                     if schema["properties"]["action"].get("enum", [None])[0] in {"finalize_hypothesis", "select_hypothesis_candidate"}:
-                        schema["properties"]["handoff_refs"] = {"type": "array", "items": {"type": "string"}}
+                        schema["properties"]["handoff_refs"] = {
+                            "type": "array", "items": {"type": "string"}, "uniqueItems": True,
+                            "description": (
+                                "Optional. Select distinct non-source refs created in this H session. "
+                                "C already sees shared inputs (phase public without origin_scope). "
+                                "Exclude shared inputs and prior sessions' refs. One ineligible ref rejects the whole selection."
+                            ),
+                        }
         code_options = self._code_options(tool, extra["public_observation"]) if actions else ""
         return replace(snapshot, provider_tool=tool, structured_context_json=_json(context),
             user_prompt=snapshot.user_prompt + "\nInvestigate the continuing algorithm question; use ordinary notes for explanations, predictions, source/input conditions and uncertainties. "

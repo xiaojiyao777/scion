@@ -1,8 +1,18 @@
 # Scion v0.5 持续算法研究设计
 
-2026-12-14 · [状态与原件](../../docs/status/current-state.md) · [下一步工作](../../TASK.md) · [机制复盘](../../docs/planning/v0.5/v05-research-review-and-p6-next-20261213.md)
+2026-12-26 · [状态与原件](../../docs/status/current-state.md) · [下一步工作](../../TASK.md) · [机制复盘](../../docs/planning/v0.5/v05-research-review-and-p6-next-20261213.md)
 
 **围绕持续算法问题，自主观察、实验、修正解释，再决定是否提交正式 H/C。** P0–P4 和 P5c 已接入，O/M 默认关闭。P5 已取得 E2 见证。P6 和 P7 具备评测工具，正式机制效果和独立算法收益尚未验收。下列设计保留起草时的假设与约束，进度以当前证据为准。
+
+## 本轮离线设计与验收
+
+- [P6 跨条件选择与验收](v0.5-p6-transfer-decision.md)承接[八槽双评](../../docs/experiments/v0.5/v05-p6-loop-postrun-20261226.md)。[交接声明与权限](v0.5-p6-handoff-clarity.md)已离线核验，区分公开材料和仅供审计的放弃原因。
+- [P7 逐格权限实测](../../experiments/v0.5/p7_isolation_rehearsal/README.md)发现默认路径文件隔离缺口。[I9 正式接入设计](../../experiments/v0.5/p7_isolation_rehearsal/integration.md)列出完整依赖、配对执行及故障验收。
+
+- [P6 研究闭环与评价](v0.5-p6-research-loop.md)将实测、实收、适用性判断、修正和实际行动分别定位，保留原主终点。另见[校准与反例](../../docs/experiments/v0.5/v05-p6-research-loop-offline-20261226.md)。
+- [实测结果交付](v0.5-p6-result-delivery.md)规定公开诊断传输、checker 和脚本回读。两项回读分别配置，须由 agent 主动选择。
+- [跨 attempt 原件延续](v0.5-p6-continuity-evidence.md)规定 H 可选的全索引导航和多页读取，按原作用域追溯测量及当前输入。
+- [P7 前瞻隔离](v0.5-p7-prospective-isolation.md)限定未来研究全批锁定后的独立抽样和物理权限核对，不适用于补救旧批。见[离线实测](../../docs/experiments/v0.5/v05-p7-prospective-offline-20261226.md)。
 
 ## 能力设计与验收
 

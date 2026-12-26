@@ -1,6 +1,6 @@
 # Scion 当前状态
 
-2026-12-15 北京时间 · `codex/v0.5-dev` · [任务](../../TASK.md) · [阶段复盘](../planning/v0.5/v05-research-review-and-p6-next-20261213.md) · [设计索引](../../design/v0.5/README.md)
+2026-12-26 北京时间 · `codex/v0.5-dev` · [任务](../../TASK.md) · [阶段复盘](../planning/v0.5/v05-research-review-and-p6-next-20261213.md) · [设计索引](../../design/v0.5/README.md)
 
 ## 当前验收
 
@@ -10,13 +10,28 @@ v0.4 机制阶段已收官，`v0.4` 指向 `eb339d32`，经 `6befa390` 合入 `m
 |---|---|---|
 |E1 工程|P0–P4、P5c 已实现并有离线验证|O/M 默认关闭。两问题已有 runner、checker、隔离、计量、角色权限、清理前保留、fresh import、调查主动结束及对应测试。[模块与源码](../planning/v0.5/v05-research-review-and-p6-next-20261213.md#逐模块核对)|
 |E2 能力|[12 月 3 日八槽](../experiments/v0.5/v05-p5-e2-role-completion-postrun-20261203.md)满足原合同|Warehouse 有实测后修正解释并改变行动的同链双评。三条条件复用含两条导入、一条自然后续 H。无正式 H/C 导出。早期失败、分歧和无收益保留在[实验索引](../experiments/v0.5/README.md)|
-|E3 机制效果|前两批两项对照均为 `incomplete`，第三批运行中|[同模型公开试点](../experiments/v0.5/v05-p6-public-pilot-sol62-20261203.md)已结算。[第三批](../experiments/v0.5/v05-p6-formal-renewal-preregistration-20261214.md)独立分配，旧批不补跑、不合并|
-|E4 独立算法收益|P7 提名与曝光核验已有实现，独立性 `unverified`|[第二批 300 行交接](../experiments/v0.5/v05-p6-replication-postrun-20261212.md#正式晋升与-p7-交接复核)。六个预留中仅 Warehouse 11、12 有提名。首批 [268 条历史实际路径](/home/clawd/research/scion-experiments/v05-p6-formal-sol62-20261206/private/p7-exposure-postrun/unresolved-endpoint-proof-audit.json)仍缺证。第三批[六个预留槽中有四项可提名](../../experiments/v0.5/p7_renewal_audit/README.md)。零独立确认|
+|E3 机制效果|前两批中断。[第三批分段复盘](../experiments/v0.5/v05-p6-formal-renewal-postrun-20261226.md)已完成 300 槽独立双评，B−A +7、C−B +1 个百分点，两项原生最终分类均为 `incomplete`|共同支持 213 槽，51 槽争议。两评都识别全部处理臂。原中断及账户供给变化保留，无一项证实预定增益|
+|E4 独立算法收益|[第三批全量交接与曝光核对](../../experiments/v0.5/p7_renewal_audit/postrun.md)完成，四个预留提名的独立性均为 `unverified`，零次确认|109 个其他提名无确认额度，5、6 槽无候选。第二批 749 项归档引用均已核回，首批 268 个原候选侧路径仍缺证。CVRP 原 B0 目标仍待证|
+
+## 12 月 26 日的 P6 真实诊断与 P7 隔离
+
+[两题八槽终态与独立双评](../experiments/v0.5/v05-p6-loop-postrun-20261226.md)已结算。13:38:28 至 15:10:23，532/1,152 次研究派发，另一次探针。8/8 进入一次正式筛选，零未运行。首次完整检查送达 7/8，本单有据送评 8/8。4/4 外库槽读到前序，实质继承 0/4。唯一自然后续 H 收到旧笔记和脚本，未收到只供审计的 C 放弃理由。严格同人改判和自发新对照各 0/8。正式首筛装载 4 过，配送 1 待扩筛、3 未过，零晋升。评测者另做 28 对已曝光公开复测，19 胜 9 平。无新增 E3 或 E4 证据。[复算入口](../../experiments/v0.5/p6_loop_live/README.md)
+
+[P6 交接说明校正](../../design/v0.5/v0.5-p6-handoff-clarity.md)已经离线核验。原 5 次 H 拒绝不改写。[下次研究设计](../../design/v0.5/v0.5-p6-transfer-decision.md)先区分有无迁移机会、反例、有效改判和后续行动。尚未冻结或启动新批。
+
+[P7 逐格权限演练](../../experiments/v0.5/p7_isolation_rehearsal/README.md)发现默认正式和固定执行路径的 8/8 个子进程能读取本格之外的临时标记。已收紧环境继承，文件隔离仍未通过。公开主体、checker 和单格隔离测试委托共拒绝 96 次外部访问。演练仅用公开开发例及合成标记，未证实真实泄露。正式入口须另验 [I9](../../experiments/v0.5/p7_isolation_rehearsal/integration.md)。旧提名不补测。
+
+## 12 月 26 日的离线验收
+
+- [P6 实测交付](../experiments/v0.5/v05-p6-result-delivery-offline-20261226.md)在原预算复现 3 次 CVRP 截断，开启有界诊断后 3/3 获得可行解，独立核距均 15。Warehouse 64 脚本在七轮内收到两侧 (0, 800)，公开动作 3→5。原 C 决定前两侧均未读。
+- [P6 历史继承](../experiments/v0.5/v05-p6-continuity-offline-20261226.md)两题均通过自然关闭和 fresh import 的脚本核对。六处历史正文共 7,881 字节核回。新增导航使六份用户提示合计增加 15,037 字节。[四项开关](../operations/experiment-runbook.zh.md#公开结果与材料延续)均默认关闭。
+- [P6 改判验收](../experiments/v0.5/v05-p6-research-loop-offline-20261226.md)区分实测、实收、同人修正、继承和同链行动。已回放第三批五个指定槽与原 E2 开放例。两位评审在四段校准中分别识别一段继承及另一段实测后提出并实跑新对照。没有同链或明确反证改判。这项离线校准未调用研究模型，旧批不重评。
+- [P7 新隔离方案](../../design/v0.5/v0.5-p7-prospective-isolation.md)将全历史可证与锁定候选后的前瞻抽样分开。[合成复算与局部权限测试](../experiments/v0.5/v05-p7-prospective-offline-20261226.md)已通过，覆盖公开分析沙箱内临时哨兵的 16 次拒绝。未检验真实评测全程或实际随机来源，无新确认。
 
 ## P6 研究与存储
 
-- 正式 P6 第三批于 12 月 14 日 22:50:54 北京时间[自动启动](/home/clawd/research/scion-experiments/v05-p6-formal-renewal-sol62-20261214/operator/execution/batch-clock.json)。[12 月 15 日 08:07 现场检查](../../experiments/v0.5/p6_renewal_audit/README.md)已结算 30/300，第 31 槽在运行。已结算槽累计 928 次派发、118 个正式阶段，2 次单槽调用耗尽，无共享停止。存储可用 38.15 GiB，代理主窗口当时显示余量 98%。24 槽按组冷存，6 槽预留在线。8 个已放弃的候选工作区在捕获时缺失。1,438 次正式实例解析核对通过。按[手册](../operations/experiment-runbook.zh.md#12-月-14-日两项-p6-研究)查现场，不重启、不提前判定效果。
-- [P7 预留审计](../../experiments/v0.5/p7_renewal_audit/README.md)核对 24 份原生指标及 326 次实例解析。第 4、10、11、12 槽起点及正式晋升均已核对，5、6 无晋升，不补位。历史 268 条缺失路径涉及 52 份指标、322 次使用。全分配交接、原始曝光和 P6 双评仍待完成。
+- [第三批分段执行终态](../../experiments/v0.5/p6_segment/terminal.md)于 12 月 21 日 04:32:58 北京时间确认后段结束。前段 165 槽、后段 135 槽无重复或遗漏，保留前段人工中断。10,022 次研究调用、1,143 次正式评价，269 槽达四阶段，31 个诊断槽调用耗尽。113 槽有正式晋升。公开评审树已复原，60 槽的 61 处中间候选捕获缺口保留。[评审原件复核](../../experiments/v0.5/p6_segment/review.md)通过 3,612 处引文。诊断 149/150、开放 64/150 有共同判断。194 条共同判断出现在首个 H 会话。[过程诊断](../../experiments/v0.5/p6_segment/observations.md)记录唯一一次同预算公开基线与草稿对照、CVRP 三次输出截断和六个旧笔记或输出回读。
+- [P7 预留审计](../../experiments/v0.5/p7_renewal_audit/README.md)与[全分配复算](../../experiments/v0.5/p7_renewal_audit/postrun.md)确认 113 个提名。原 4、10、11、12 槽与各自完整起点均通过固定入口预检。已核范围内无冲突，首批 15 个 Warehouse 工作区缺失记录涉及 52 份指标及 322 次使用。冻结全局检查覆盖两题，四项均未启动，不补位。
 - [四槽 C 证据提示对照与独立双评](../experiments/v0.5/v05-p6-choice-postrun-20261215.md)12 月 14 日 22:50:47 结束，347 次派发，另计 1 次探针。首 C 完整决策见证 0/4，云汀两槽首 C 都在决定前失败，后续均提交且未过筛，青岚两槽由 H 有据结束。一次同版公开实测 718→707，做决定的 C 没读到两侧分数。无共同确认的同人严格改判。独立于正式 E3。另有[脚本与 checker 离线回读](../planning/v0.5/v05-p6-choice-readback-20261215.md)，未改变运行时。
 - [C 提交或放弃的离线核验](../experiments/v0.5/v05-p6-code-choice-offline-20261214.md)已完成。原四槽都收到基线描述，均未收到 H 同次观察的完整三件。旧接口只在常规轮用尽后提供明确放弃。新增[证据提示和提前放弃](../operations/experiment-runbook.zh.md#c-的研究选择)两个独立选项，默认关闭。复放 219 份请求，脚本在两题完成原件交接、同预算比较、放弃与后继 H 回读。6 次公开主体和 6 次独立检查均有效。没有新增真实模型调用，尚不能判断对研究决策的效果。
 - [新订单的 H/C 对照与独立双评](../experiments/v0.5/v05-p6-handoff-postrun-20261214.md)于 12 月 14 日 21:02:43 北京时间结束。219/576 次研究调用，另计一次探针。有库 H 实质继承 2/2。四槽均实现并正式提交，三槽运行了本单草稿，两槽在决定前读到草稿目标。C 自跑基线 0/4，同 C 实施链和严格修正均 0/4。正式 64 对有效，四槽均未过筛。无后续 attempt 或有据放弃可判。保留[冻结口径](../experiments/v0.5/v05-p6-handoff-preregistration-20261214.md)，不追加运行。
