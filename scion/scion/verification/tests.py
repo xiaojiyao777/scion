@@ -17,6 +17,7 @@ import time
 
 from scion.config.problem import ProblemSpec
 from scion.core.models import CheckResult
+from scion.runtime.subprocess_runner import _build_clean_env
 
 
 def check_unit_tests(
@@ -132,7 +133,8 @@ def _run_pytest(test_path: str, workspace: str, check_name: str, t0: int) -> Che
     prepended to PYTHONPATH so that 'import operators' resolves from the candidate
     code rather than from the installed surrogate package.
     """
-    env = dict(os.environ)
+    env = _build_clean_env()
+    env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
     # Prepend candidate_workspace so operator imports resolve there first.
     existing_pp = env.get("PYTHONPATH", "")
     env["PYTHONPATH"] = (

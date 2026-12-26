@@ -30,38 +30,32 @@ _SOLVER_WALL_CLOCK_GRACE_SEC = 15
 _POST_KILL_DRAIN_GRACE_SEC = 1
 
 
-# Environment variables passed through to the subprocess (whitelist).
-#
-# Problem adapters may define their own SCION_* runtime variables. The runner
-# keeps the framework problem-agnostic by allowing the SCION_ namespace instead
-# of naming individual research-object variables here.
+# Solver and verification children share the authenticated controller's parent
+# process. Only the problem data-root convention is inherited from SCION_*.
 _ENV_PASSTHROUGH = {"PATH", "PYTHONPATH"}
-_ENV_PREFIX_PASSTHROUGH = ("SCION_",)
 _ENV_FIXED = {"PYTHONHASHSEED": "0"}
 _SOLVER_OUTPUT_FRAMEWORK_FIELDS = frozenset({"objective", "feasible", "runtime"})
 
 
-def _build_clean_env() -> dict[str, str]:
-    """Return a sanitized environment containing only whitelisted variables."""
-    env = {
-        k: v
-        for k, v in os.environ.items()
-        if k in _ENV_PASSTHROUGH
-        or any(k.startswith(prefix) for prefix in _ENV_PREFIX_PASSTHROUGH)
-    }
+def _build_clean_env(selected_surface: str | None = None) -> dict[str, str]:
+    """Build the environment shared by solver and verification subprocesses."""
+    env = {k: os.environ[k] for k in _ENV_PASSTHROUGH if k in os.environ}
+    env.update(_effective_scion_env(selected_surface))
     env.update(_ENV_FIXED)
     return env
 
 
 def _effective_scion_env(selected_surface: str | None = None) -> dict[str, str]:
     """Return the effective SCION_* environment passed to solver subprocesses."""
-    env = _build_clean_env()
+    env = {
+        k: os.environ[k]
+        for k in os.environ
+        if k.startswith("SCION_") and k.endswith("_DATA_ROOT")
+    }
     surface = str(selected_surface or "").strip()
     if surface:
         env["SCION_SELECTED_SURFACE"] = surface
-    else:
-        env.pop("SCION_SELECTED_SURFACE", None)
-    return {k: v for k, v in env.items() if k.startswith("SCION_")}
+    return env
 
 
 def _pythonpath_for_child_cwd(value: str, *, parent_cwd: Path) -> str:
@@ -204,11 +198,8 @@ class LocalSubprocessRunner:
                 "--output", out_path,
             ]
 
-            env = _build_clean_env()
-            surface = str(selected_surface or "").strip()
-            env.update(_effective_scion_env(surface or None))
-            if not surface:
-                env.pop("SCION_SELECTED_SURFACE", None)
+            env = _build_clean_env(selected_surface)
+            surface = env.get("SCION_SELECTED_SURFACE")
             existing_pp = _pythonpath_for_child_cwd(
                 env.get("PYTHONPATH", ""),
                 parent_cwd=Path.cwd(),
