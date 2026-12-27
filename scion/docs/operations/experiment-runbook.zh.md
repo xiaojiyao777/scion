@@ -4,7 +4,9 @@
 
 2026-12-27 北京时间 · [项目入口](../../../AGENTS.md) · [当前状态](../status/current-state.md) · [实验索引](../experiments/v0.5/README.md)
 
-[P6 三项新选项](../../design/v0.5/v0.5-p6-controlled-inquiry.md)只完成[离线验收](../experiments/v0.5/v05-p6-controlled-inquiry-offline-20261227.md)，默认关闭。以后如另行冻结研究，逐项核对 `matched_observations`、`public_abandon_note`、`counterevidence_guidance` 及各自前提。保留每次原响应、展开请求、公开状态、输入、执行树、原检查、交接副本及其索引、P4 原件和实际后继请求。审计 reason 留在评测侧，禁止把轨迹、校准样例或参考答案打包进研究材料。启用配对时完整留存来源各侧，避免清理后只能证明单侧执行。不得将脚本校准视为真实研究授权。
+[P6 四前序十二后继](../experiments/v0.5/v05-p6-inquiry-launch-20261227.md)按[单项分配](../../experiments/v0.5/p6_inquiry_live/design.md)和[资源停批](../../experiments/v0.5/p6_inquiry_live/limits.md)执行。只读状态用 `bash scion/experiments/v0.5/p6_inquiry_live/driver.sh --status`。终态核全部 16 行后按[评测入口](../../experiments/v0.5/p6_inquiry_live/README.md)做独立双评。禁止重探针、补位、换模型或续跑。
+
+[P6 三项新选项](../../design/v0.5/v0.5-p6-controlled-inquiry.md)已完成[离线验收](../experiments/v0.5/v05-p6-controlled-inquiry-offline-20261227.md)，默认关闭。逐项核对 `matched_observations`、`public_abandon_note`、`counterevidence_guidance` 及各自前提。保留每次原响应、展开请求、公开状态、输入、执行树、原检查、交接副本及其索引、P4 原件和实际后继请求。审计 reason 留在评测侧，禁止把轨迹、校准样例或参考答案打包进研究材料。启用配对时完整留存来源各侧，避免清理后只能证明单侧执行。不得将脚本校准视为真实研究授权。
 
 [四前序八后继终态与双评](../experiments/v0.5/v05-p6-transfer-pilot-postrun-20261227.md)已完成。冻结日目录名为 20261226，北京时间 12 月 27 日结束。按[只读复算入口](../../experiments/v0.5/p6_transfer_review/README.md)核终态、预留副本、P4、隔离原件、实收、交接、草稿与四份独立评审记录。准备快照保持 prepared。不要调用启动、制包、封卷或复测运行命令。公开复测只按[原说明与脚本副本](../../experiments/v0.5/p6_transfer_review/replay.md#只读复核)核回结果。该批不续跑，零确认额度。
 
