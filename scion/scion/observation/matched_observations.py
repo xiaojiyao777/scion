@@ -1,9 +1,11 @@
 """Reuse one explicitly selected public measurement within the existing H/C permissions."""
 
+import base64
 import json
 from dataclasses import dataclass, replace
 from hashlib import sha256
 
+from scion.observation import research_set
 from scion.observation.source import ObservationError
 
 GUIDE = (
@@ -21,6 +23,13 @@ HANDOFF_GUIDE = (
     "Optional. handoff_observations selects this H's completed subject_run observation refs "
     "with a valid checker. Each selects public.json, public_request.json, checker.result and "
     "the input if created here. Shared inputs stay visible. Historical inputs cannot be handed over. "
+)
+
+READ_GUIDE = (
+    "You may use read_research with handoff_observation set to one current H handoff "
+    "observation ref to read its public record, request and checker together. "
+    "All three must fit max_read_bytes. The pages use your refs. Names inside each "
+    "record belong to H. This does not run a solver. "
 )
 
 _KINDS = ("observation", "request", "output", "input")
@@ -134,6 +143,50 @@ def expand_request(session, raw):
     original = json.loads(bodies["request"])
     current = {key: original[key] for key in ("seed", "public_args", "limits")}
     return {**raw, **current, "input_ref": item.refs[-1]}, bodies["input"]
+
+
+def offers_handoff_read(session):
+    return (
+        session.phase == "code"
+        and session.controller.handoff_readback
+        and session.controller.matched_observations
+        and any(m.origins for m in session.measurements.values())
+    )
+
+
+def read_handoff(session, ref):
+    """One explicit read of three already visible copies. Never follow H paths."""
+    if not offers_handoff_read(session) or type(ref) is not str or not ref:
+        raise ObservationError("REQUEST_INVALID")
+    item = session.measurements.get(ref)
+    if not item or not item.origins or item.branch != session.branch:
+        raise ObservationError("REF_NOT_VISIBLE")
+    budget = session.service.budget
+    selected = item.content[:3]
+    if (
+        research_set.page_limit(budget) < 3
+        or sum(n for n, _ in selected) > budget.max_read_bytes
+    ):
+        raise ObservationError("REQUEST_INVALID")
+    _verify(session, ref)
+    pages = research_set.read_pages(
+        session,
+        [
+            {"ref": name, "offset": 0, "length": n}
+            for name, (n, _) in zip(item.refs[:3], selected, strict=True)
+        ],
+    )
+    for page, (n, expected) in zip(pages, selected, strict=True):
+        body = base64.b64decode(page["data"], validate=True)
+        if (
+            not page["complete"]
+            or page["total_bytes"] != n
+            or len(body) != n
+            or sha256(body).digest() != expected
+        ):
+            raise ObservationError("MATERIAL_UNAVAILABLE")
+        page["text"] = body.decode("utf-8")
+    return pages
 
 
 def expand_selection(session, refs, groups):

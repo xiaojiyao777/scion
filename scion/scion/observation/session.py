@@ -204,7 +204,7 @@ class PublicResearchSession:
             if reason in TERMINAL_REASONS:
                 raise PublicResearchStop(reason, phase=self.phase)
             expected = result.pop("_checker_bytes", None)
-            if expected is not None or raw.get("read_script"):
+            if expected is not None or raw.get("read_script") or raw.get("read_note"):
                 result["readback"] = self._readback(raw, result, expected, draft_revision)
                 # Shared exhaustion can first become visible when the read scope closes.
                 if self.service.stopped:
@@ -228,11 +228,11 @@ class PublicResearchSession:
 
     def _readback(self, raw, result, expected, draft_revision):
         """Charge a normal material read after persistence, without another turn."""
-        via = "read_script" if raw.get("read_script") else "read_checker"
+        via = "read_checker" if expected is not None else "read_" + raw["kind"]
         try:
             with self.service.action_scope():
-                if via == "read_script":
-                    return self._read_own_page(result["ref"], "script", self.source_condition,
+                if via in ("read_script", "read_note"):
+                    return self._read_own_page(result["ref"], raw["kind"], self.source_condition,
                                                raw["content"].encode("utf-8"), via)
                 role = raw["source_role"]
                 condition = {"role": role, "source_ref": f"session-{self.ordinal:06d}/{role}"}
@@ -261,7 +261,7 @@ class PublicResearchSession:
         if (entry["bytes"] != len(expected) or page["total_bytes"] != len(expected)
                 or body != expected[:length]):
             raise ObservationError("MATERIAL_UNAVAILABLE")
-        if via == "read_checker" and page["complete"]:
+        if via in ("read_checker", "read_note") and page["complete"]:
             page["text"] = body.decode("utf-8")
         return {"action": "read_research", "ok": True, "via": via, **page}
 
@@ -276,10 +276,12 @@ class PublicResearchSession:
             optional = {"supersedes_ref"}
             if self._linked_notes and raw.get("kind") == "note":
                 optional.add("evidence_refs")
+            if self.controller.note_readback and raw.get("kind") == "note":
+                optional.add("read_note")
             if self.controller.script_readback and raw.get("kind") == "script":
                 optional.add("read_script")
             _keys(raw, {"action", "kind", "content"}, optional)
-            if type(raw.get("read_script", False)) is not bool:
+            if type(raw.get("read_script", False)) is not bool or type(raw.get("read_note", False)) is not bool:
                 raise ObservationError("REQUEST_INVALID")
             if type(raw["kind"]) is not str or raw["kind"] not in {"note", "script", "input"}:
                 raise ObservationError("REQUEST_INVALID")
@@ -292,6 +294,10 @@ class PublicResearchSession:
             return {"action": action, "ok": True, **self._add(
                 ref, raw["kind"], supersedes=raw.get("supersedes_ref"), dependencies=links)}
         if action == "read_research":
+            if "handoff_observation" in raw:
+                _keys(raw, {"action", "handoff_observation"})
+                pages = matched_observations.read_handoff(self, raw["handoff_observation"])
+                return {"action": action, "ok": True, "pages": pages}
             if self._read_research_set and "pages" in raw:
                 _keys(raw, {"action", "pages"})
                 return {"action": action, "ok": True, "pages": research_set.read_pages(self, raw["pages"])}
@@ -582,7 +588,8 @@ class PublicResearchSession:
         if actions:
             max_links = svc.budget.max_collection_items if self._linked_notes else None
             schemas = action_schemas(self.phase, max_links=max_links, allow_match=self.controller.matched_observations,
-                checker_readback=self.controller.checker_readback, script_readback=self.controller.script_readback)
+                checker_readback=self.controller.checker_readback, script_readback=self.controller.script_readback,
+                note_readback=self.controller.note_readback)
             tool["input_schema"]["oneOf"].extend(s for s in schemas
                 if self.controller.observation_enabled or s["properties"]["action"]["enum"] != ["observe"])
             if self.phase == "hypothesis":
@@ -618,6 +625,16 @@ class PublicResearchSession:
             match_guide = matched_observations.GUIDE
             if self.phase == "code":
                 match_guide += matched_observations.CODE_GUIDE
+                if matched_observations.offers_handoff_read(self):
+                    match_guide += matched_observations.READ_GUIDE
+                    tool["input_schema"]["oneOf"].append({
+                        "type": "object", "additionalProperties": False,
+                        "required": ["action", "handoff_observation"],
+                        "properties": {
+                            "action": {"type": "string", "enum": ["read_research"]},
+                            "handoff_observation": {"type": "string", "minLength": 1},
+                        },
+                    })
             elif self.formal_submission_allowed:
                 match_guide += matched_observations.HANDOFF_GUIDE
         code_options = self._code_options(tool, extra["public_observation"], actions=actions)
@@ -656,6 +673,12 @@ class PublicResearchSession:
                "for one more public action (up to 4096 bytes and max_read_bytes). "
                "You still select every analysis input explicitly. "
                if actions and self.controller.script_readback else "")
+            + ("On write_research for a note, optional read_note=true costs one extra public action. "
+               "Its first page (up to 4096 bytes and max_read_bytes) stays in this session's tool "
+               "results, using context each turn. Only a complete page includes the original text. "
+               "You can record a tentative view or an open question and later use supersedes_ref "
+               "to revise it. Earlier notes keep their original scope. "
+               if actions and self.controller.note_readback else "")
             + "handoff_refs selects only this H's files at finalization; C cannot browse history. "
             "Analysis scripts can import read_request and emit from scion.observation.wire; "
             "read_request()['instance'] maps each selected ref to {encoding: base64, data: ...}. "
@@ -669,7 +692,8 @@ class PublicResearchSession:
             code_options + render_public_data(extra, group_source_rows=self.controller.group_source_rows))
 
 
-def action_schemas(phase, *, max_links=None, checker_readback=False, script_readback=False, allow_match=False):
+def action_schemas(phase, *, max_links=None, checker_readback=False, script_readback=False,
+                   note_readback=False, allow_match=False):
     text = {"type": "string", "minLength": 1}
     integer = {"type": "integer", "minimum": 1}
     def action(name, required, optional=None):
@@ -682,11 +706,16 @@ def action_schemas(phase, *, max_links=None, checker_readback=False, script_read
                        "cpu_seconds": integer, "memory_bytes": integer, "output_bytes": integer}}
     writes = []
     kinds = ["note", "script", "input"]
-    if phase == "hypothesis" and max_links is not None:
-        kinds = ["script", "input"]
+    if note_readback or (phase == "hypothesis" and max_links is not None):
+        kinds.remove("note")
+        note_options = {"supersedes_ref": text}
+        if phase == "hypothesis" and max_links is not None:
+            note_options["evidence_refs"] = {"type": "array", "items": text,
+                "uniqueItems": True, "maxItems": max_links}
+        if note_readback:
+            note_options["read_note"] = {"type": "boolean"}
         writes.append(action("write_research", {"kind": {"enum": ["note"]}, "content": {"type": "string"}},
-            {"supersedes_ref": text, "evidence_refs": {"type": "array", "items": text,
-                "uniqueItems": True, "maxItems": max_links}}))
+            note_options))
     if script_readback:
         kinds.remove("script")
         writes.append(action("write_research", {"kind": {"enum": ["script"]}, "content": {"type": "string"}},

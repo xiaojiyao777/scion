@@ -61,7 +61,7 @@ def test_u1_modes_before_dispatch(flags, intent, limit):
 
 
 def test_u1_disk_compatibility_and_explicit_opt_in(tmp_path):
-    legacy = {k: v for k, v in options().items() if k not in FLAGS}
+    legacy = {k: v for k, v in options().items() if k not in (*FLAGS, "note_readback", "handoff_readback")}
     with pytest.raises(PublicResearchStop, match="OBS_CONFIG_INVALID"):
         normalize_public_research(legacy | {"match_observations": True})
     assert not any(getattr(normalize_public_research(legacy), f) for f in FLAGS)

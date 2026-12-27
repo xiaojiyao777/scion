@@ -7,18 +7,18 @@ from scion.observation.source import ObservationError
 
 _MAX_TEXT_CHARS = 2000
 GUIDE = (
-    "On abandon you may separately author public_judgment "
-    "for a later H to read. This costs one public write in this turn. Explain why "
-    "you are setting the proposal aside. You may include a claim, its scope or "
-    "uncertainties, and distinct evidence_refs from your current material index. "
-    "A citation does not read or verify the material. "
+    "On abandon, optional public_judgment costs one public write. A short why can "
+    "share a limit or open question with a later H without repeating your private "
+    "reason. Prior public notes remain available. You can omit this field or add "
+    "only what's new and cite visible notes in evidence_refs. Citations do not "
+    "read or verify. "
 )
 
 
 def judgment_schema(budget):
     return {
         "type": "object",
-        "description": "Optional public note. Use nonempty trimmed text for each text field.",
+        "description": "Optional. Only why is needed. Use nonempty trimmed text.",
         "additionalProperties": False,
         "required": ["why"],
         "properties": {

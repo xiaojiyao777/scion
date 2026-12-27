@@ -35,6 +35,7 @@ TERMINAL_REASONS = frozenset({
 
 
 INQUIRY_OPTIONS = ("matched_observations", "public_abandon_note", "counterevidence_guidance")
+READ_OPTIONS = ("note_readback", "handoff_readback")
 
 
 @dataclass(frozen=True)
@@ -53,10 +54,13 @@ class PublicResearchConfig:
     matched_observations: bool = False
     public_abandon_note: bool = False
     counterevidence_guidance: bool = False
+    note_readback: bool = False
+    handoff_readback: bool = False
 
     def __post_init__(self):
         if (any(type(getattr(self, f.name)) is not bool for f in fields(self) if f.name != "budget")
-                or ((self.code_evidence_guidance or self.early_code_abandon
+                or (self.handoff_readback and not self.matched_observations)
+                or ((self.code_evidence_guidance or self.early_code_abandon or self.note_readback
                      or self.matched_observations or self.counterevidence_guidance
                      or self.bounded_subject_diagnostics or self.checker_readback or self.script_readback)
                     and not self.public_observation_enabled)
@@ -70,6 +74,9 @@ class PublicResearchConfig:
     def recorded_options(self):
         # The configuration file itself consumes storage and affects the next prompt.
         options = asdict(self)
+        for key in READ_OPTIONS:
+            if not options[key]:
+                del options[key]
         if not any(options[k] for k in INQUIRY_OPTIONS):
             for key in INQUIRY_OPTIONS:
                 del options[key]
@@ -87,7 +94,7 @@ def normalize_public_research(value):
         required = set(value) - {
             "link_research_notes", "group_source_rows", "code_evidence_guidance", "early_code_abandon",
             "bounded_subject_diagnostics", "checker_readback", "script_readback",
-            "read_research_set", *INQUIRY_OPTIONS,
+            "read_research_set", *INQUIRY_OPTIONS, *READ_OPTIONS,
         }
         if required not in (
             {"public_observation_enabled", "research_materials_enabled"},

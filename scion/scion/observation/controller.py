@@ -40,6 +40,8 @@ class PublicResearchController:
         self.matched_observations = False
         self.public_abandon_note = False
         self.counterevidence_guidance = False
+        self.note_readback = False
+        self.handoff_readback = False
         self.continuity = None
         self.failure_reason = None
 
@@ -220,6 +222,8 @@ def compose_public_research(*, configuration, adapter, problem_spec, split_manif
         controller.matched_observations = config.matched_observations
         controller.public_abandon_note = config.public_abandon_note
         controller.counterevidence_guidance = config.counterevidence_guidance
+        controller.note_readback = config.note_readback
+        controller.handoff_readback = config.handoff_readback
         controller.validate_initial_closure(initial_source_root)
         # Snapshot paths too: copying a file cannot erase its formal-path exclusion.
         with tempfile.TemporaryDirectory(prefix=".closure-", dir=service.materials.root) as directory:
