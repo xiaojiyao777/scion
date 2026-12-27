@@ -28,3 +28,9 @@
 第二轮 carrier02 于北京时间 16:42:08 结束。13、14 按资格未执行，15、16 继续完成。实跑 14 场、148 轮脚本、2 次隔离正式阶段、28 次公开检查、6 次导入合计 381 项、76 份正式执行原件和 18 棵 P4 树，均已复算。原固定 16 位汇总的 `allocation_incomplete_or_reordered` 保留，实停原因为空，条件排程完整。演练没有真实生成。第一轮末尾跳过和第二轮中间跳过均未转借预算。
 
 [联合回归](/home/clawd/research/scion-experiments/v05-p6-falsification-check-20261227/prelaunch-regression.log)共 383 项通过，包含资格缺失、超额、证据缺口、改写、错误分配、越权、进程回收、留存和双评时序。四张新单的内容键各异，已对列名历史、上一批正式与演练公开单、本次落选草案、16 份题包支持、25 + 47 份研究侧正式输入做比对。历史 268 个证据缺口和 P7 独立保管缺口仍保留。
+
+## 已启动
+
+预注册提交为 `efee22c35ff70bc423ae2266701610b8954a87e2`。启动前对 136 份设计与程序、4 张订单、完整工作树、模型、研究预算、全部命令及 16 个位置的正式隔离路径做复核。准备快照的零派发只对应当时。北京时间 12 月 27 日 16:44:33 开始共享时钟，最晚 12 月 28 日 01:44:33 停止派发。启动时可用 13.82 GiB。路由检查零生成，唯一一次工具探针于 16:44:40 成功。01 号于 16:44:41 启动，已见真实 H 成功请求。请求模型为 gpt-6.2-sol，high，后端修订未知。此处不判断自主研究结果。
+
+[研究根](/home/clawd/research/scion-experiments/v05-p6-falsification-sol62-20261227)和[执行记录](/home/clawd/research/scion-experiments/v05-p6-falsification-sol62-20261227/operator/execution)原地保留。tmux 会话为 `scion-v05-p6-falsification-20261227`。按[只读入口](../../../experiments/v0.5/p6_falsification_live/README.md)核对，不重派、不重探针、不续跑。评审材料另存于同级 v05-p6-falsification-review-20261227。
