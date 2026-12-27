@@ -4,7 +4,7 @@
 
 2026-12-27 北京时间 · [项目入口](../../../AGENTS.md) · [当前状态](../status/current-state.md) · [实验索引](../experiments/v0.5/README.md)
 
-[P6 自主反证与接收对照](../experiments/v0.5/v05-p6-falsification-launch-20261227.md)已启动。只用[本批只读入口](../../experiments/v0.5/p6_falsification_live/README.md)查进度和终态，不重探针、准备、补位或续跑。先核 execution_stop 和 conditional_schedule_complete，再核 16 位原表以及资格未满足的原因。不可用旧汇总器的全表标志替代条件排程核验。保留每次未运行的原位置。两份初票同时封存后才发来源卷。
+[P6 自主反证与接收对照](../experiments/v0.5/v05-p6-falsification-postrun-20261227.md)已按条件排程结束，双评封存。按[只读复算](../../experiments/v0.5/p6_falsification_review/README.md)重核 execution_stop、conditional_schedule_complete、16 位原表、选材、实际交付、计量及原始票。09–16 全部为 no_eligible_publication，保留全表 incomplete，不能补派或算作复用失败。禁止重探针、准备、续跑或重建评审阶段。
 
 [P6 离线校准](../experiments/v0.5/v05-p6-evidence-calibration-20261227.md)仅按分项入口复算[五卷原票](../../experiments/v0.5/p6_revision_calibration/README.md)、[两题及交付](../../experiments/v0.5/p6_discrimination/README.md)和[判断传播](../../experiments/v0.5/p6_note_reception/README.md)。保留中止目录，区分 checker、完整解和整件诊断。不能用评测侧原件回填研究者的实收。
 

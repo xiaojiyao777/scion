@@ -2,7 +2,7 @@
 
 [当前状态](../../status/current-state.md) · [机制复盘和下一次诊断](../../planning/v0.5/v05-research-review-and-p6-next-20261213.md)
 
-- [P6 新订单自主反证和同一判断的接收对照](v05-p6-falsification-launch-20261227.md)固定八场作者研究和最多四对后继。记录两轮演练与真实启动。
+- [P6 新订单自主反证双评](v05-p6-falsification-postrun-20261227.md)及[冻结与启动](v05-p6-falsification-launch-20261227.md)。8 位作者中 1 位自选实验区分两说，严格同链 0/8。1 次自然放弃未发表，4 对后继资格不满足。[逐槽与复算](../../../experiments/v0.5/p6_falsification_review/README.md)保留真实失败与两阶段原票。
 - [P6 实现诊断、可反驳问题与公开判断传播](v05-p6-evidence-calibration-20261227.md)核回 5 卷新双评、两类公开求解和 3 例自然放弃。保留对照不稳定、交付失败及修复判读分歧。
 - [P6 四前序十二后继双评和对照结果](v05-p6-inquiry-postrun-20261227.md)及[冻结启动](v05-p6-inquiry-launch-20261227.md)。后继先说明旧判断再行动 6/12，严格同 C 配对 1/4 对 0/4，前序无 C 放弃，自建区分实验 0/16。保留[逐卷见证](../../../experiments/v0.5/p6_inquiry_review/witnesses.md)及[复算](../../../experiments/v0.5/p6_inquiry_review/README.md)。
 - [P6 自选对照、公开判断与反例实验的离线验收](v05-p6-controlled-inquiry-offline-20261227.md)核对两题同预算实跑、跨 attempt 判断和放弃原因、模型无关的正反条件。[校准原件](../../../experiments/v0.5/p6_counterevidence/README.md)仅供评测，不充当真实研究样本。
