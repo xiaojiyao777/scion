@@ -2,6 +2,7 @@
 
 [当前状态](../../status/current-state.md) · [机制复盘和下一次诊断](../../planning/v0.5/v05-research-review-and-p6-next-20261213.md)
 
+- [P6 自选对照、公开判断与反例实验的离线验收](v05-p6-controlled-inquiry-offline-20261227.md)核对两题同预算实跑、跨 attempt 判断和放弃原因、模型无关的正反条件。[校准原件](../../../experiments/v0.5/p6_counterevidence/README.md)仅供评测，真实研究尚未启动。
 - [P6 四前序八后继终态与独立双评](v05-p6-transfer-pilot-postrun-20261227.md)已完成。12/12 有据处置，8/8 后继跨条件选择，外部继承先说明再行动 1/4，严格改判 0/12。[逐票复算](../../../experiments/v0.5/p6_transfer_review/README.md)与[68 对公开复测](../../../experiments/v0.5/p6_transfer_review/replay.md)分列。
 - [P6 执行器验收与真实启动](v05-p6-transfer-pilot-launch-20261227.md)记录 284 项回归、停批和进程回收、候选源码预留、12 槽脚本演练、真实探针与首槽启动。
 - [P6 新条件配对诊断与 P7 正式留存联验](v05-p6-transfer-pilot-preparation-20261226.md)含 P4 交接断链修复、12 槽脚本与两题隔离首筛。另见[保管复核](../../../experiments/v0.5/p7_research_custody/README.md)。

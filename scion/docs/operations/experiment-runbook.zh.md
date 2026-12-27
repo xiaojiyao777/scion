@@ -4,6 +4,8 @@
 
 2026-12-27 北京时间 · [项目入口](../../../AGENTS.md) · [当前状态](../status/current-state.md) · [实验索引](../experiments/v0.5/README.md)
 
+[P6 三项新选项](../../design/v0.5/v0.5-p6-controlled-inquiry.md)只完成[离线验收](../experiments/v0.5/v05-p6-controlled-inquiry-offline-20261227.md)，默认关闭。以后如另行冻结研究，逐项核对 `matched_observations`、`public_abandon_note`、`counterevidence_guidance` 及各自前提。保留每次原响应、展开请求、公开状态、输入、执行树、原检查、交接副本及其索引、P4 原件和实际后继请求。审计 reason 留在评测侧，禁止把轨迹、校准样例或参考答案打包进研究材料。启用配对时完整留存来源各侧，避免清理后只能证明单侧执行。不得将脚本校准视为真实研究授权。
+
 [四前序八后继终态与双评](../experiments/v0.5/v05-p6-transfer-pilot-postrun-20261227.md)已完成。冻结日目录名为 20261226，北京时间 12 月 27 日结束。按[只读复算入口](../../experiments/v0.5/p6_transfer_review/README.md)核终态、预留副本、P4、隔离原件、实收、交接、草稿与四份独立评审记录。准备快照保持 prepared。不要调用启动、制包、封卷或复测运行命令。公开复测只按[原说明与脚本副本](../../experiments/v0.5/p6_transfer_review/replay.md#只读复核)核回结果。该批不续跑，零确认额度。
 
 新计划若使用 [I9 逐格隔离](../experiments/v0.5/v05-p7-formal-isolation-offline-20261226.md)，在研究 `run` 和独立评测 `run_fixed_candidate_funnel.py` 各自的命令中明确 `--isolate-formal`。默认命令仍走本机路径。固定入口 `--check` 只核准备，不代表隔离可用。预先用合成标记和公开数据验证权限、限制和故障停止。按调用逐项核对私有 `formal_execution/` 的请求、原始输入、文件清单、资源和结果状态，另保留正式套件及其数据、两侧完整树和指标。隔离缺失、额度或留存失败，保留中断前的处置及未运行项，按注册规则停止。勿关闭开关后重试，勿把审计目录导入研究。未核研究全程曝光、抽样和独立保管前，不得宣称独立性。
@@ -22,10 +24,13 @@
 
 ## 公开结果与材料延续
 
-仅适用于另行设计的新配置，旧批冻结件不变。[公开研究配置](../../scion/observation/config.py)新增四个独立布尔选项，省略均为 false。启用时沿用原公开研究预算。保持其余开关、可见文件、调用数与外层预算一致，逐个改变待测选项。
+仅适用于另行设计的新配置，旧批冻结件不变。[公开研究配置](../../scion/observation/config.py)包括以下独立布尔选项，省略均为 false。启用时沿用原公开研究预算。保持其余开关、可见文件、调用数与外层预算一致，逐个改变待测选项。
 
 |选项|前提与请求|计数和失败|
 |---|---|---|
+|`matched_observations`|O 开启。H 在获准导出或选择时可用 `handoff_observations` 选本次实测组。H 或 C 的 subject_run 用 `match_ref` 和 `source_role` 选择条件和版本，不可再填输入、种子、求解参数或限额|一次实跑。C 用完整交接副本或自己的实测。前侧需独立读取，选组不证明已读。不可见、缺件或原条件余量不足不自动换条件|
+|`counterevidence_guidance`|O 开启且为 investigation。H 可在零正式额度使用。普通轮介绍自建输入、竞争解释、普通笔记和实测|只有用户文字，未强制预测、复测或改判。是否读过原检查须另查|
+|`public_abandon_note`|M 开启，investigation 的正式额度为正。C 在已有放弃动作中可另附 `public_judgment`|发表计一次写入。普通轮另需提前放弃和 O，终选可仅开 M。审计 reason 不自动发布|
 |`bounded_subject_diagnostics`|O 开启。完整解和 checker 不变。仅超限时先压缩诊断，仍过大则保留有边界的前缀和缺失区间|主体进程原输出上限照常执行。解和最小说明也装不下时仍可 OUTPUT_LIMIT。不能把省略诊断当完整遥测|
 |`checker_readback`|O 开启。H 或 C 在自己的 subject_run 选择 `read_checker=true`|有效结果可另读该次 checker 首页。检查 `via`、ref、可行性及是否收全，不能仅看 valid|
 |`script_readback`|O 开启。本人写 script 时选择 `read_script=true`|只读该次脚本首页。与 checker 各自最多 4,096 字节且不超过单读限制，另计一个公开动作、读成本和提示成本，不加模型轮次|
@@ -97,7 +102,9 @@ df -i .
 采用[代码决定扩展](../planning/v0.5/v05-p6-code-choice-design-20261214.md)时，在 `--public-research` 指向的配置内分别记录下列布尔值。省略均为 false。启用任一要求 `public_observation_enabled=true`、`--run-intent investigation` 和正的 `--formal-stage-limit`。M 独立。类型错误、缺少 O 或运行模式不合适会在派发前报 `OBS_CONFIG_INVALID`。旧批按其原配置复核。
 
 - `code_evidence_guidance` 给 C 普通轮增加一段用户提示，说明证据来源、可比较的条件与提交时刻。没有自动交接或读取。按原权限，H 可在导出时选择同一次观察的 `public_request.json`、`public.json`、`checker.result`。C 按交接副本的新 ref 自主取用，亦可亲跑 base。对比时另查实收内容、源树、实际条件及草稿版本。
-- `early_code_abandon` 允许 C 在普通轮用 `{"action":"abandon","reason":"…"}` 放弃此 attempt。理由 1–2000 字符，无首尾空白，无其他字段。沿用原动作和调用上限。记 `RESEARCH_REJECTED / CODE_RESEARCH_ABANDONED`，不再请求终选，不进入正式阶段。理由不会自动变成给下一 H 的笔记。需要延续的内容可以在放弃前另写普通 note，并按 M 的可见规则核对。
+- `early_code_abandon` 允许 C 在普通轮用 `{"action":"abandon","reason":"…"}` 放弃此 attempt。理由 1–2000 字符，无首尾空白。未开公开判断时无其他字段。沿用原动作和调用上限。记 `RESEARCH_REJECTED / CODE_RESEARCH_ABANDONED`，不再请求终选，不进入正式阶段。理由不会自动变成给下一 H 的笔记。需要延续的内容可以在放弃前另写普通 note，并按 M 的可见规则核对。
+
+另行启用[公开判断](../../design/v0.5/v0.5-p6-judgment-continuity.md)时，只在放弃分支可另写 `public_judgment.why`，可选 `claim`、`scope` 及当前可见的 `evidence_refs`。原 `reason` 必填。坏引用或错误格式不能降级为普通放弃。普通轮可在余量内修正，终选不加轮次。关闭后按 P4 的新地址逐件回溯。发表、下一 H 取得机会、实际回读、适用性判断及后续行动分列。
 
 轮次用尽后的 `finalize_code_research` 仍用 `outcome`。成功 `ready` 仍直接导出，最新稿与反例 veto 不变。核算时分别记局部放弃、H 的 `conclude_research`、调用耗尽和故障。用[两题演练与四槽复核](../experiments/v0.5/v05-p6-code-choice-offline-20261214.md)检查原始处置，不以没有提交推断主动停止。
 
