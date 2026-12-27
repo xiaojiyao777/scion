@@ -4,7 +4,7 @@
 
 |任务|从这里开始|何时继续深入|
 |---|---|---|
-|P6 三项开关与新订单|[四前序十二后继](experiments/v0.5/v05-p6-inquiry-launch-20261227.md)、[分项配对](../experiments/v0.5/p6_inquiry_live/design.md)、[双评规则](../experiments/v0.5/p6_inquiry_live/rubric.md)|按[执行与复算](../experiments/v0.5/p6_inquiry_live/README.md)核每组三个后继是否使用同一份库，区分没有机会、收到后不采用、印证与自主改判。保留完整分配和两份独立判断|
+|P6 三项开关与新订单|[双评和三项比较](experiments/v0.5/v05-p6-inquiry-postrun-20261227.md)、[分项配对](../experiments/v0.5/p6_inquiry_live/design.md)、[双评规则](../experiments/v0.5/p6_inquiry_live/rubric.md)|按[复算入口](../experiments/v0.5/p6_inquiry_review/README.md)及[逐卷见证](../experiments/v0.5/p6_inquiry_review/witnesses.md)区分交接、读到、亲自同限额实测和根据冲突改变行为。保留 06、08、16 和分歧，不续跑|
 |P6 同预算、放弃判断与可证伪实验|[合用与分项设计](../design/v0.5/v0.5-p6-controlled-inquiry.md)、[离线验收及失败](experiments/v0.5/v05-p6-controlled-inquiry-offline-20261227.md)|对照[开发侧校准](../experiments/v0.5/p6_counterevidence/README.md)和[实际联测](../scion/tests/test_controlled_inquiry_outer.py)区分公开复测、实收、先前判断和自主改判。严禁向研究者给出校准答案|
 |P6 四前序与八后继|[两阶段双评与终态](experiments/v0.5/v05-p6-transfer-pilot-postrun-20261227.md)、[实收、交接与票据](../experiments/v0.5/p6_transfer_review/README.md)、[平衡复测](../experiments/v0.5/p6_transfer_review/replay.md)|按[原分配](../experiments/v0.5/p6_transfer_pilot/README.md)区分本人实测、评测侧复测和独立确认。禁止重派|
 |P6 跨条件研究验收|[交接、约束与平衡复测](experiments/v0.5/v05-p6-transfer-checks-offline-20261226.md)、[双评校准](experiments/v0.5/v05-p6-transfer-calibration-offline-20261226.md)|核对实际交付和限时波动。脚本举证、事后复测和模型行为分别记账|
