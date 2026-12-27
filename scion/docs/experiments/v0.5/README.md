@@ -2,6 +2,7 @@
 
 [当前状态](../../status/current-state.md) · [机制复盘和下一次诊断](../../planning/v0.5/v05-research-review-and-p6-next-20261213.md)
 
+- [P6 实现诊断、可反驳问题与公开判断传播](v05-p6-evidence-calibration-20261227.md)核回 5 卷新双评、两类公开求解和 3 例自然放弃。保留对照不稳定、交付失败及修复判读分歧。
 - [P6 四前序十二后继双评和对照结果](v05-p6-inquiry-postrun-20261227.md)及[冻结启动](v05-p6-inquiry-launch-20261227.md)。后继先说明旧判断再行动 6/12，严格同 C 配对 1/4 对 0/4，前序无 C 放弃，自建区分实验 0/16。保留[逐卷见证](../../../experiments/v0.5/p6_inquiry_review/witnesses.md)及[复算](../../../experiments/v0.5/p6_inquiry_review/README.md)。
 - [P6 自选对照、公开判断与反例实验的离线验收](v05-p6-controlled-inquiry-offline-20261227.md)核对两题同预算实跑、跨 attempt 判断和放弃原因、模型无关的正反条件。[校准原件](../../../experiments/v0.5/p6_counterevidence/README.md)仅供评测，不充当真实研究样本。
 - [P6 四前序八后继终态与独立双评](v05-p6-transfer-pilot-postrun-20261227.md)已完成。12/12 有据处置，8/8 后继跨条件选择，外部继承先说明再行动 1/4，严格改判 0/12。[逐票复算](../../../experiments/v0.5/p6_transfer_review/README.md)与[68 对公开复测](../../../experiments/v0.5/p6_transfer_review/replay.md)分列。

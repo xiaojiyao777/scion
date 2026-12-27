@@ -4,6 +4,8 @@
 
 2026-12-27 北京时间 · [项目入口](../../../AGENTS.md) · [当前状态](../status/current-state.md) · [实验索引](../experiments/v0.5/README.md)
 
+[P6 离线校准](../experiments/v0.5/v05-p6-evidence-calibration-20261227.md)仅按分项入口复算[五卷原票](../../experiments/v0.5/p6_revision_calibration/README.md)、[两题及交付](../../experiments/v0.5/p6_discrimination/README.md)和[判断传播](../../experiments/v0.5/p6_note_reception/README.md)。保留中止目录，区分 checker、完整解和整件诊断。不能用评测侧原件回填研究者的实收。
+
 [P6 四前序十二后继](../experiments/v0.5/v05-p6-inquiry-launch-20261227.md)按[单项分配](../../experiments/v0.5/p6_inquiry_live/design.md)和[资源停批](../../experiments/v0.5/p6_inquiry_live/limits.md)执行完毕。[两轮双评](../experiments/v0.5/v05-p6-inquiry-postrun-20261227.md)已封存。仅按[只读复算入口](../../experiments/v0.5/p6_inquiry_review/README.md)核原始终态、权限、源码、交接副本、完整票和正式结果。禁止重探针、补位、换模型、重建评审阶段或续跑。
 
 [P6 三项新选项](../../design/v0.5/v0.5-p6-controlled-inquiry.md)已完成[离线验收](../experiments/v0.5/v05-p6-controlled-inquiry-offline-20261227.md)，默认关闭。逐项核对 `matched_observations`、`public_abandon_note`、`counterevidence_guidance` 及各自前提。保留每次原响应、展开请求、公开状态、输入、执行树、原检查、交接副本及其索引、P4 原件和实际后继请求。审计 reason 留在评测侧，禁止把轨迹、校准样例或参考答案打包进研究材料。启用配对时完整留存来源各侧，避免清理后只能证明单侧执行。不得将脚本校准视为真实研究授权。
