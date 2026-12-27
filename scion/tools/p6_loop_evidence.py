@@ -8,6 +8,9 @@ from pathlib import Path
 
 from scion.observation.material_prompt import render_public_data
 from scion.observation.research_set import navigation
+from scion.proposal.context_manager.manager import _hypothesis_projection
+from scion.proposal.engine.exceptions import ProposalValidationError
+from scion.proposal.engine.parsing import _parse_hypothesis
 
 
 def require(condition, message):
@@ -77,6 +80,8 @@ class Turn:
     public_delta: list
     state_delta: list
     ok: bool
+    handoff: tuple
+    options: set
 
 
 @dataclass
@@ -275,6 +280,8 @@ def timeline(campaign):
             results[len(old_public) :],
             history[len(old_state) :],
             trace["ok"] is True,
+            tuple(ctx.get("research_handoff", ())),
+            schema,
         )
         require(state["turn_index"] or not (results or history), "history before session")
         for page in _pages(turn, prev, public["limits"], options):
@@ -292,15 +299,16 @@ class Measurement:
     source: str
     checker_ref: str
     receipt: int | None
-    objective: dict
+    objective: dict | None
     condition: dict
     budgets: dict
     subject: dict
     runner: dict
     checker: dict
+    request: dict
 
 
-def measure(log, number):
+def _physical(log, number, *, reference=False):
     """Physical comparison is separate from the timestamp of actual delivery."""
     turn = log.at(number)
     request = turn.response
@@ -310,10 +318,26 @@ def measure(log, number):
     require(re.fullmatch(r"observation-\d{6}/public.json", result["ref"]), "observation path")
     folder = path(log.public, result["ref"].split("/")[0])
     view = read(folder, "public.json")
+    stored = read(folder, "public_request.json")
+    if "match_ref" in request:
+        fields = {"input_ref", "seed", "public_args", "limits"}
+        require(
+            "match_ref" in turn.options
+            and set(request) - {"read_checker"} == {"action", "mode", "source_role", "match_ref"}
+            and type(request["match_ref"]) is str
+            and view.get("match_ref") == request["match_ref"]
+            and type(request.get("read_checker", False)) is bool
+            and ("read_checker" not in request or "read_checker" in turn.options)
+            and fields <= stored.keys(),
+            "invalid short request",
+        )
+        request = dict(request, **{key: stored[key] for key in fields})
     require(
         same(result, dict(view, action="observe", ok=True))
+        and view["ref"] == folder.name + "/public.json"
         and view["request_ref"] == folder.name + "/public_request.json"
-        and same(read(folder, "public_request.json"), request),
+        and ("match_ref" in view) == ("match_ref" in request)
+        and same(stored, request),
         "observation request or view",
     )
     record = read(folder, "record.json")
@@ -400,6 +424,33 @@ def measure(log, number):
     args = read(folder, "input/request.json")
     if "subject_output_bytes" in args:
         require(same(args["subject_output_bytes"], expect["output_bytes"]), "diagnostics budget")
+    if reference or "match_ref" in turn.options:
+        require("match_ref" in turn.options, "matching not offered for this reference")
+        allowed = {"schema_version", "instance", "seed", "public_args", "source_config"}
+        require(
+            set(args) - {"subject_output_bytes"} == allowed and same(args["schema_version"], 1),
+            "unexpected solver request",
+        )
+        budgets["diagnostics"] = args.get("subject_output_bytes")
+        require(
+            same(view["usage"]["started_subjects"], 1) and same(view["usage"]["started_checkers"], 1),
+            "missing public execution",
+        )
+        for ref, kind in (
+            (view["ref"], "observation"),
+            (view["request_ref"], "request"),
+            (checker_ref, "output"),
+        ):
+            item = nxt.index[ref]
+            require(
+                item["kind"] == kind
+                and item["phase"] == turn.phase
+                and "origin_ref" not in item
+                and "origin_scope" not in item
+                and same(item["source_condition"], condition)
+                and same(item["bytes"], len(binary(log.public, ref))),
+                "measurement material mismatch",
+            )
     expected = {
         "instance": instance,
         "seed": request["seed"],
@@ -407,7 +458,8 @@ def measure(log, number):
         "source_config": args["source_config"],
     }
     require(
-        type(request["seed"]) is int and all(same(args[k], v) for k, v in expected.items()), "solver binding"
+        type(request["seed"]) is int and all(same(args[k], v) for k, v in expected.items()),
+        "solver binding",
     )
     solution = read(folder, "subject.result")
     check = read(folder, "checker.result")
@@ -417,10 +469,24 @@ def measure(log, number):
             read(folder, "checker_input/request.json"),
             {"instance": instance, "solution": solution["solution"]},
         )
-        and check["consistency"] == check["feasibility"] == "pass"
-        and check["recomputed_objective"],
+        and (
+            reference
+            or (check["consistency"] == check["feasibility"] == "pass" and check["recomputed_objective"])
+        ),
         "checker mismatch",
     )
+    if reference or "match_ref" in turn.options:
+        # A valid negative check can supply run conditions, never a successful objective.
+        require(
+            set(check)
+            == {"schema_version", "consistency", "feasibility", "recomputed_objective", "reason_codes"}
+            and same(check["schema_version"], 1)
+            and all(check[k] in ("pass", "fail", "not_evaluated") for k in ("consistency", "feasibility"))
+            and (check["recomputed_objective"] is None or type(check["recomputed_objective"]) is dict)
+            and type(check["reason_codes"]) is list
+            and all(type(code) is str for code in check["reason_codes"]),
+            "invalid checker response",
+        )
     subject = tree(folder, "subject")
     require(sorted(subject) == sorted(read(folder, "source_files.json")), "source inventory")
     return Measurement(
@@ -435,4 +501,153 @@ def measure(log, number):
         subject,
         tree(folder, "runner"),
         tree(folder, "checker"),
+        request,
     )
+
+
+def approved_projection(export):
+    """Use the same defaults and omission of empty fields as the actual C context."""
+    raw = export.response
+    approved = raw.get("hypothesis")
+    if raw.get("action") == "select_hypothesis_candidate":
+        require(
+            "slot" in export.options
+            and type(raw["slot"]) is int
+            and set(raw) - {"handoff_refs", "handoff_observations"} == {"action", "slot"},
+            "invalid candidate selection",
+        )
+        candidates = export.state["candidate_bank"]["staged_candidates"]
+        (selected,) = [c for c in candidates if same(c["slot"], raw["slot"])]
+        approved = selected["hypothesis"]
+    require(type(approved) is dict, "missing H proposal")
+    try:
+        return _hypothesis_projection(_parse_hypothesis(approved))
+    except ProposalValidationError:
+        raise ValueError("invalid H handoff") from None
+
+
+def handoff_copies(log, turn, original):
+    """Verify C's visible copies against the last H action and the archived originals."""
+    first = next(t for t in log.turns.values() if t.session == turn.session)
+    export = log.at(first.number - 1)
+    raw = export.response
+    require(
+        turn.phase == "code"
+        and export.phase == "hypothesis"
+        and export.question == turn.question
+        and raw.get("action") in ("finalize_hypothesis", "select_hypothesis_candidate")
+        and first.handoff == turn.handoff
+        and first.approved
+        and same(approved_projection(export), first.approved),
+        "missing approved H handoff",
+    )
+    groups = raw.get("handoff_observations", [])
+    refs = raw.get("handoff_refs", [])
+    require(
+        type(groups) is list
+        and type(refs) is list
+        and len(groups) <= export.limits["max_collection_items"]
+        and (not groups or "handoff_observations" in export.options),
+        "invalid H selection",
+    )
+    selected = dict.fromkeys(refs)
+    for ref in groups:
+        require(export.index[ref]["kind"] == "observation", "invalid H observation")
+        require(re.fullmatch(r"observation-\d{6}/public.json", ref), "invalid H group")
+        folder = ref.split("/")[0]
+        request = folder + "/public_request.json"
+        selected.update(dict.fromkeys([ref, request, folder + "/checker.result"]))
+        source = read(log.public, request)["input_ref"]
+        require("origin_scope" not in export.index[source], "historical handoff input")
+        if export.index[source]["phase"] != "public":
+            selected[source] = None
+    copies = {first.index[ref]["origin_ref"]: ref for ref in first.handoff}
+    require(
+        len(groups) == len(set(groups))
+        and len(refs) == len(set(refs))
+        and len(copies) == len(first.handoff)
+        and list(copies) == list(selected)
+        and original in copies,
+        "incomplete or unselected handoff",
+    )
+    folder = copies[original].split("/")[0]
+    require(re.fullmatch(r"handoff-\d{6}", folder), "invalid handoff scope")
+    require(
+        same(read(log.public, folder + "/index.json"), [first.index[ref] for ref in first.handoff]),
+        "changed handoff index",
+    )
+    for i, (origin, ref) in enumerate(copies.items()):
+        row = export.index[origin]
+        require(ref == f"{folder}/{i:06d}.bin", "unexpected copy path")
+        copy = binary(log.public, ref)
+        require(
+            row["phase"] == "hypothesis"
+            and "origin_scope" not in row
+            and row["kind"] != "source"
+            and turn.index[ref]["origin_ref"] == origin
+            and all(same(row[k], turn.index[ref][k]) for k in ("phase", "bytes", "kind", "source_condition"))
+            and len(copy) == row["bytes"]
+            and binary(log.public, origin) == copy,
+            "wrong handoff copy",
+        )
+    return copies
+
+
+def _matched_parent(log, current):
+    turn = current.turn
+    ref = current.request["match_ref"]
+    row = turn.index[ref]
+    require(row["kind"] == "observation" and "origin_scope" not in row, "ineligible observation")
+    original = row.get("origin_ref", ref)
+    copies = {} if original == ref else handoff_copies(log, turn, original)
+    # Resolve by the earlier successful response and its actual delivery, never by filename alone.
+    source_session = turn.session - 1 if copies else turn.session
+    hits = [
+        t
+        for t in log.turns.values()
+        if t.number <= turn.number
+        and t.session == source_session
+        and t.public_delta
+        and t.public_delta[0].get("ref") == original
+        and t.public_delta[0].get("action") == "observe"
+    ]
+    require(len(hits) == 1, "missing or ambiguous match source")
+    parent = _physical(log, hits[0].number - 1, reference=True)
+    prior_input = parent.request["input_ref"]
+    if current.role == parent.role == "draft":
+        same_version = current.turn.state["draft_revision"] == parent.turn.state["draft_revision"]
+    else:
+        same_version = "draft" not in (current.role, parent.role)
+    require(not same_version or current.subject == parent.subject, "changed matched source")
+    if copies:
+        require(
+            copies[original] == ref
+            and parent.checker_ref in copies
+            and hits[0].public_delta[0]["request_ref"] in copies
+            and (
+                prior_input in copies
+                or (
+                    parent.turn.index[prior_input]["phase"] == "public"
+                    and "origin_scope" not in parent.turn.index[prior_input]
+                    and same(parent.turn.index[prior_input], turn.index[prior_input])
+                )
+            ),
+            "missing matched material",
+        )
+    require(
+        current.request["input_ref"] == copies.get(prior_input, prior_input)
+        and same(current.condition, parent.condition)
+        and same(current.budgets, parent.budgets)
+        and current.runner == parent.runner
+        and current.checker == parent.checker,
+        "changed matched conditions",
+    )
+    return parent
+
+
+def measure(log, number):
+    """A match reuses conditions. It never transfers the earlier researcher's receipt."""
+    result = current = _physical(log, number)
+    while "match_ref" in current.request:
+        current = _matched_parent(log, current)
+    return result

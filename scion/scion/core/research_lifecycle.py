@@ -25,7 +25,9 @@ def validate_investigation(*, run_intent, formal_stage_limit, public_research,
     from scion.observation.config import PublicResearchStop, normalize_public_research
 
     cfg = normalize_public_research(public_research)
-    if ((cfg.code_evidence_guidance or cfg.early_code_abandon)
+    if cfg.counterevidence_guidance and run_intent != "investigation":
+        raise PublicResearchStop("OBS_CONFIG_INVALID")
+    if ((cfg.code_evidence_guidance or cfg.early_code_abandon or cfg.public_abandon_note)
             and (run_intent != "investigation" or formal_stage_limit == 0)):
         raise PublicResearchStop("OBS_CONFIG_INVALID")
     if run_intent != "investigation":

@@ -7,7 +7,18 @@ from collections import Counter
 from pathlib import Path
 
 from scion.proposal.edit_protocol import normalize_patch_typed_edits
-from tools.p6_loop_evidence import binary, measure, path, read, require, same, timeline
+from tools.p6_loop_evidence import (
+    approved_projection,
+    binary,
+    handoff_copies,
+    measure,
+    path,
+    read,
+    require,
+    same,
+    timeline,
+)
+from tools.p6_warehouse_registry import synchronized_registry
 
 ITEMS = ("revision", "inheritance", "joint")
 MISSING = (ValueError, TypeError, KeyError, IndexError, OSError, AttributeError)
@@ -32,12 +43,14 @@ def _revision(log, turn):
     nxt = log.after(turn)
     rev = turn.state["draft_revision"] + 1
     patch = turn.response["patch"]
+    previous = turn.state.get("latest_draft_patch")
     require(
         turn.phase == "code"
+        and ((rev == 1 and previous is None) or (rev > 1 and previous))
         and nxt.state["draft_revision"] == rev
         and same(nxt.state["latest_draft_patch"], patch)
         and same(nxt.state_delta, [{"action": "revise", "ok": True, "draft_revision": rev}])
-        and _edits(turn, patch) != _edits(turn, turn.state["latest_draft_patch"]),
+        and _edits(turn, patch) != _edits(turn, previous),
         "unconfirmed or repeated patch",
     )
 
@@ -79,7 +92,9 @@ def acted(log, turn):
             and nxt.phase == "code"
             and nxt.question == turn.question
             and raw["hypothesis"]
-            and same(nxt.approved, raw["hypothesis"]),
+            and same(
+                nxt.approved, approved_projection(turn) if "match_ref" in turn.options else raw["hypothesis"]
+            ),
             "H did not enter C",
         )
     elif action in ("conclude_research", "abandon"):
@@ -129,7 +144,8 @@ def compare(measurements, conditions):
     code = first.turn.phase == "code"
     if code:
         require(
-            sorted(m.role for m in measurements) == ["base", "draft"] and len(conditions) == 1, "missing pair"
+            sorted(m.role for m in measurements) == ["base", "draft"] and len(conditions) == 1,
+            "missing pair",
         )
         base, draft = sorted(measurements, key=lambda m: m.role)
         expected_tree = base.subject.copy()
@@ -144,7 +160,10 @@ def compare(measurements, conditions):
                 del expected_tree[name]
             else:
                 expected_tree[name] = content
-        require(base.subject != draft.subject == expected_tree, "draft differs from its accepted edit")
+        if draft.subject != expected_tree and any("match_ref" in m.request for m in measurements):
+            require(synchronized_registry(base, expected_tree, draft), "draft differs from its accepted edit")
+        else:
+            require(base.subject != draft.subject == expected_tree, "draft differs from its accepted edit")
         conditions = conditions * 2
     for m, expected in zip(measurements, conditions, strict=True):
         require(
@@ -239,6 +258,16 @@ def _original_file(log, turn, ref, imports, index):
             require(linked == {"scope": scope, "ref": original_ref}, "dependency outside import")
         elif original_ref.startswith("continuity/"):
             require(dep == original_ref, "changed historical edge")
+        elif original_ref.startswith("handoff-"):
+            c_turn = next((t for t in log.turns.values() if t.session == row["session"]), None)
+            require(
+                c_turn
+                and row["phase"] == "code"
+                and linked["scope"] == f"session-{row['session'] - 1:06d}"
+                and index[dep]["branch"] == row["branch"]
+                and handoff_copies(log, c_turn, linked["ref"])[linked["ref"]] == original_ref,
+                "wrong historical handoff",
+            )
         else:
             require(
                 linked["ref"] == original_ref and re.fullmatch(r"session-\d{6}", linked["scope"]),

@@ -1,5 +1,5 @@
 """Explicit public-research opt-in; no scientific budget defaults."""
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 
 from scion.core.execution_outcome import ExecutionOutcome, ExecutionOutcomeRecord
@@ -34,6 +34,9 @@ TERMINAL_REASONS = frozenset({
 })
 
 
+INQUIRY_OPTIONS = ("matched_observations", "public_abandon_note", "counterevidence_guidance")
+
+
 @dataclass(frozen=True)
 class PublicResearchConfig:
     public_observation_enabled: bool = False
@@ -47,26 +50,30 @@ class PublicResearchConfig:
     checker_readback: bool = False
     script_readback: bool = False
     read_research_set: bool = False
+    matched_observations: bool = False
+    public_abandon_note: bool = False
+    counterevidence_guidance: bool = False
 
     def __post_init__(self):
-        if (type(self.public_observation_enabled) is not bool
-                or type(self.research_materials_enabled) is not bool
-                or type(self.link_research_notes) is not bool
-                or type(self.group_source_rows) is not bool
-                or type(self.code_evidence_guidance) is not bool
-                or type(self.early_code_abandon) is not bool
-                or type(self.bounded_subject_diagnostics) is not bool
-                or type(self.checker_readback) is not bool
-                or type(self.script_readback) is not bool
-                or type(self.read_research_set) is not bool
+        if (any(type(getattr(self, f.name)) is not bool for f in fields(self) if f.name != "budget")
                 or ((self.code_evidence_guidance or self.early_code_abandon
+                     or self.matched_observations or self.counterevidence_guidance
                      or self.bounded_subject_diagnostics or self.checker_readback or self.script_readback)
                     and not self.public_observation_enabled)
-                or ((self.link_research_notes or self.group_source_rows or self.read_research_set)
+                or ((self.link_research_notes or self.group_source_rows or self.read_research_set
+                     or self.public_abandon_note)
                     and not self.research_materials_enabled)
                 or ((self.public_observation_enabled or self.research_materials_enabled) and type(self.budget) is not ObservationBudget)
                 or (not (self.public_observation_enabled or self.research_materials_enabled) and self.budget is not None)):
             raise PublicResearchStop("OBS_CONFIG_INVALID")
+
+    def recorded_options(self):
+        # The configuration file itself consumes storage and affects the next prompt.
+        options = asdict(self)
+        if not any(options[k] for k in INQUIRY_OPTIONS):
+            for key in INQUIRY_OPTIONS:
+                del options[key]
+        return options
 
 
 def normalize_public_research(value):
@@ -80,7 +87,7 @@ def normalize_public_research(value):
         required = set(value) - {
             "link_research_notes", "group_source_rows", "code_evidence_guidance", "early_code_abandon",
             "bounded_subject_diagnostics", "checker_readback", "script_readback",
-            "read_research_set",
+            "read_research_set", *INQUIRY_OPTIONS,
         }
         if required not in (
             {"public_observation_enabled", "research_materials_enabled"},

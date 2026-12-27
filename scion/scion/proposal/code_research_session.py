@@ -371,7 +371,8 @@ class CodeResearchSession:
                         snapshot.structured_context["public_observation"]
                     )
                 ):
-                    return CodeResearchAbandon(reason=_abandon_reason(raw, "action"))
+                    decision = self._decision(raw, "action", snapshot, draft_revision)
+                    return CodeResearchAbandon(reason=decision.reason or "abandoned")
                 command = _parse_research_command(raw)
             except ProposalValidationError as exc:
                 result = _research_command_validation_feedback(raw, exc)
@@ -520,7 +521,7 @@ class CodeResearchSession:
             lambda: self._creative.call_code_research_finalize(final_snapshot),
         )
         self._record_action(final_raw)
-        decision = _parse_final_decision(final_raw)
+        decision = self._decision(final_raw, "outcome", final_snapshot, draft_revision)
         if decision.outcome == "abandon":
             return CodeResearchAbandon(reason=decision.reason or "abandoned")
         if draft_patch is not None and _patch_is_rejected(
@@ -549,6 +550,46 @@ class CodeResearchSession:
                 "finalize_patch cannot confirm a falsifier-rejected draft"
             )
         return deepcopy(ready_patch)
+
+    def _decision(
+        self,
+        raw: Mapping[str, Any],
+        field: Literal["action", "outcome"],
+        snapshot: PromptTurnSnapshot,
+        draft_revision: int,
+    ) -> CodeResearchFinalDecision:
+        if field == "outcome" and raw.get(field) == "finalize_patch":
+            _require_exact_keys(raw, {field}, label="finalize_patch")
+            return CodeResearchFinalDecision(outcome="finalize_patch")
+        if raw.get(field) != "abandon":
+            raise ProposalValidationError(
+                "code research final outcome must be finalize_patch or abandon"
+            )
+
+        expected = {field, "reason"}
+        if (
+            "public_judgment" in raw
+            and self._observation is not None
+            and self._observation.allows_code_judgment(
+                snapshot.structured_context["public_observation"]
+            )
+        ):
+            expected.add("public_judgment")
+        _require_exact_keys(raw, expected, label="abandon")
+        reason = _nonempty_text(
+            raw.get("reason"), field="reason", maximum=_MAX_ABANDON_REASON_CHARS
+        )
+        if "public_judgment" in raw:
+            from scion.observation.code_judgment import save_code_judgment
+            from scion.observation.source import ObservationError
+
+            try:
+                save_code_judgment(
+                    self._observation, raw["public_judgment"], draft_revision=draft_revision
+                )
+            except ObservationError:
+                raise ProposalValidationError("invalid public judgment") from None
+        return CodeResearchFinalDecision(outcome="abandon", reason=reason)
 
     def _provider_context(
         self,
@@ -1005,27 +1046,6 @@ def _research_command_validation_feedback(
             else "provide_nonempty_literal_query"
         ),
     }
-
-
-def _abandon_reason(raw: Mapping[str, Any], field: Literal["action", "outcome"]) -> str:
-    _require_exact_keys(raw, {field, "reason"}, label="abandon")
-    return _nonempty_text(
-        raw.get("reason"), field="reason", maximum=_MAX_ABANDON_REASON_CHARS
-    )
-
-
-def _parse_final_decision(raw: Mapping[str, Any]) -> CodeResearchFinalDecision:
-    outcome = raw.get("outcome")
-    if outcome == "finalize_patch":
-        _require_exact_keys(raw, {"outcome"}, label="finalize_patch")
-        return CodeResearchFinalDecision(outcome="finalize_patch")
-    if outcome == "abandon":
-        return CodeResearchFinalDecision(
-            outcome="abandon", reason=_abandon_reason(raw, "outcome")
-        )
-    raise ProposalValidationError(
-        "code research final outcome must be finalize_patch or abandon"
-    )
 
 
 def _source_inventory(source_context: Mapping[str, Any]) -> tuple[str, frozenset[str]]:

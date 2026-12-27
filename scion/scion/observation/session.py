@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import tempfile
 
-from scion.observation import research_set
+from scion.observation import matched_observations, research_set
 from scion.observation.config import PublicResearchStop, TERMINAL_REASONS
 from scion.observation.material_prompt import render_public_data
 from scion.observation.sandbox import RunLimits
@@ -15,6 +15,18 @@ from scion.observation.source import ObservationError, SourceCopier
 from scion.proposal.context_snapshot import _freeze_and_validate, validate_public_research_projection
 
 ACTIONS = frozenset({"observe", "write_research", "read_research", "search_research"})
+_NO_GROUPS = object()
+
+COUNTEREVIDENCE_GUIDE = (
+    "You can explore first. What result would make you narrow or give up an explanation? "
+    "If another explanation predicts something different, you can design a public test "
+    "that separates them. For example, write_research with kind=input can save your own "
+    "JSON variant for subject_run via input_ref. Hold unrelated conditions and budgets "
+    "fixed for comparisons. An ordinary note can record your expectation before testing. "
+    "After reading the checker results, consider what they support, what conflicts and "
+    "what remains uncertain when choosing your next action. No test, note or change "
+    "of view is required. "
+)
 
 
 @dataclass(frozen=True)
@@ -23,6 +35,7 @@ class ResearchHandoff:
     source_root: str
     initial_source: bool
     entries_json: str
+    measurements: tuple[matched_observations.Measurement, ...] = ()
 
 
 def _keys(raw, required, optional=()):
@@ -45,6 +58,7 @@ class PublicResearchSession:
         self.entries = deepcopy(getattr(controller, "fixtures", []))
         self.handoff_entries = [] if handoff is None else json.loads(handoff.entries_json)
         self.entries.extend(deepcopy(self.handoff_entries))
+        self.measurements = {} if handoff is None else {m.refs[0]: m for m in handoff.measurements}
         self.own_refs = set()
         self.results = []
         self.closed = False
@@ -293,14 +307,19 @@ class PublicResearchSession:
             raise ObservationError("REQUEST_INVALID")
         if raw.get("mode") == "subject_run":
             optional = {"read_checker"} if self.controller.checker_readback else set()
-            _keys(raw, {"action", "mode", "source_role", "input_ref", "seed", "public_args", "limits"}, optional)
+            match = self.controller.matched_observations and "match_ref" in raw
+            fields = {"match_ref"} if match else {"input_ref", "seed", "public_args", "limits"}
+            _keys(raw, {"action", "mode", "source_role", *fields}, optional)
             if type(raw.get("read_checker", False)) is not bool:
                 raise ObservationError("REQUEST_INVALID")
             roles = {"current"} if self.phase == "hypothesis" else {"base", "draft"}
             if type(raw["source_role"]) is not str or raw["source_role"] not in roles:
                 raise ObservationError("REQUEST_INVALID")
             role = raw["source_role"]
-            inputs = self._bytes(raw["input_ref"], "input")
+            if match:
+                raw, inputs = matched_observations.expand_request(self, raw)
+            else:
+                inputs = self._bytes(raw["input_ref"], "input")
         elif raw.get("mode") == "analysis":
             _keys(raw, {"action", "mode", "script_ref", "input_refs", "limits"})
             role = "current" if self.phase == "hypothesis" else "base"
@@ -321,7 +340,7 @@ class PublicResearchSession:
             if raw["mode"] == "subject_run":
                 result = svc.observe(binding=binding, raw_input=inputs, public_args=raw["public_args"],
                                      seed=raw["seed"], limits=limits,
-                                     include_checker_bytes=raw.get("read_checker", False))
+                                     include_checker_bytes=self.controller.matched_observations or raw.get("read_checker", False))
             else:
                 result = svc.analyze(binding=binding, script=script, inputs=inputs, limits=limits)
         condition = deepcopy(result["source_condition"])
@@ -347,8 +366,10 @@ class PublicResearchSession:
         request_ref = str((directory / "public_request.json").relative_to(svc.materials.root))
         view["ref"] = public_ref
         view["request_ref"] = request_ref
-        svc._json(svc.materials.root / public_ref, view)
-        svc._json(svc.materials.root / request_ref, raw)
+        if "match_ref" in raw:
+            view["match_ref"] = raw["match_ref"]
+        view_bytes = svc._json(svc.materials.root / public_ref, view)
+        request_bytes = svc._json(svc.materials.root / request_ref, raw)
         for ref in view["output_refs"]:
             self._add(ref, "output", source=condition)
         self._add(request_ref, "request", source=condition)
@@ -363,11 +384,17 @@ class PublicResearchSession:
                     paths.append(ref)
             dependencies = ([raw["input_ref"]] if raw["mode"] == "subject_run" else
                             [raw["script_ref"], *raw["input_refs"]])
+            if "match_ref" in raw:
+                dependencies.append(raw["match_ref"])
             next(e for e in self.entries if e["ref"] == observation_entry["ref"])["dependencies"] = [request_ref, *view["output_refs"], *dependencies, *paths]
         output = {"action": action, "ok": True, **view}
-        if (raw.get("read_checker") and view["execution"] == "completed" and view["capture"] == "complete"
+        if (view["mode"] == "subject_run" and view["execution"] == "completed" and view["capture"] == "complete"
                 and view["data"] == "valid" and view["reason_code"] == "COMPLETED"):
-            output["_checker_bytes"] = result["checker_bytes"]
+            if self.controller.matched_observations:
+                matched_observations.remember(self, view, raw["input_ref"], view_bytes,
+                                              request_bytes, result["checker_bytes"], inputs)
+            if raw.get("read_checker"):
+                output["_checker_bytes"] = result["checker_bytes"]
         return output
 
     def record_result(self, budget, result):
@@ -384,7 +411,7 @@ class PublicResearchSession:
         budget.results[-1] = {"action": result["action"], "ok": result["ok"],
                               "result_available_in": "public_observation"}
 
-    def freeze_handoff(self, hypothesis, refs):
+    def freeze_handoff(self, hypothesis, refs, *, observations=_NO_GROUPS):
         if self.closed:
             raise PublicResearchStop("INTERNAL_ERROR", phase=self.phase)
         if type(refs) is not list or any(type(ref) is not str or ref not in self.own_refs or self._entry(ref)["kind"] == "source" for ref in refs) or len(set(refs)) != len(refs):
@@ -392,8 +419,12 @@ class PublicResearchSession:
         svc = self.service
         if svc.stopped:
             raise PublicResearchStop("GLOBAL_RESEARCH_LIMIT", phase=self.phase)
+        preparing = True
         try:
             with svc.account_host_work():
+                if observations is not _NO_GROUPS:
+                    refs = matched_observations.expand_selection(self, refs, observations)
+                preparing = False
                 self.controller.handoff_count += 1
                 name = f"handoff-{self.controller.handoff_count:06d}"
                 temporary = Path(tempfile.mkdtemp(prefix=".handoff-", dir=svc.materials.root))
@@ -409,17 +440,21 @@ class PublicResearchSession:
                     (temporary / f"copy-{index}" / path.name).rename(target)
                     (temporary / f"copy-{index}").rmdir()
                     selected = deepcopy(original)
-                    if self._linked_notes and selected["kind"] == "note":
-                        # H selected this note, not its graph of earlier research.
+                    if (self.controller.matched_observations or self.controller.public_abandon_note
+                            or (self._linked_notes and selected["kind"] == "note")):
+                        # C gets the selected bytes. Keep H's original dependency graph in P4.
                         selected.pop("dependencies", None)
                         selected.pop("supersedes_ref", None)
                     entries.append({**selected, "ref": f"{name}/{target.name}", "origin_ref": ref})
                 svc._json(temporary / "index.json", entries)
+                measurements = matched_observations.selected(self, entries)
                 temporary.rename(svc.materials.root / name)
                 self.handoff = ResearchHandoff(deepcopy(hypothesis), str(self.source_root),
-                                               self.initial_source, _json(entries))
+                                               self.initial_source, _json(entries), measurements)
                 return self.handoff
         except ObservationError as error:
+            if preparing and error.reason_code not in TERMINAL_REASONS:
+                raise
             reason = "GLOBAL_RESEARCH_LIMIT" if error.reason_code == "LIMIT_NOT_AVAILABLE" else error.reason_code
             raise PublicResearchStop(reason, phase=self.phase) from None
         except OSError:
@@ -440,18 +475,39 @@ class PublicResearchSession:
         run = public.get("research_run", {})
         return (
             self.phase == "code" and not self.closed
-            and public["phase"] == "code" and public["observation_enabled"]
+            and public["phase"] == "code"
             and run.get("run_intent") == "investigation"
             and run["formal_submission_allowed"]
         )
 
     def allows_code_abandon(self, public):
         # Use the context of the dispatched turn, not a fresh budget snapshot.
-        return self.controller.early_code_abandon and self._open_code_investigation(public)
+        return (self.controller.early_code_abandon and public["observation_enabled"]
+                and self._open_code_investigation(public))
 
-    def _code_options(self, tool, public):
+    def allows_code_judgment(self, public):
+        return (self.controller.public_abandon_note and public["materials_enabled"]
+                and self._open_code_investigation(public))
+
+    def _inquiry_guidance(self, public):
+        if (not self.controller.counterevidence_guidance or not public["observation_enabled"]
+                or public.get("research_run", {}).get("run_intent") != "investigation"):
+            return ""
+        if self.phase == "code":
+            return COUNTEREVIDENCE_GUIDE if self._open_code_investigation(public) else ""
+        if public["materials_enabled"]:
+            return (
+                "Earlier notes, including code-phase notes, may explain why a proposal was "
+                "set aside. You can read them with read_research and check whether their "
+                "reasoning applies under the current conditions. "
+                + COUNTEREVIDENCE_GUIDE
+            )
+        return COUNTEREVIDENCE_GUIDE
+
+    def _code_options(self, tool, public, *, actions=True):
         text = ""
-        if self.controller.code_evidence_guidance and self._open_code_investigation(public):
+        if (actions and self.controller.code_evidence_guidance
+                and public["observation_enabled"] and self._open_code_investigation(public)):
             text = (
                 "A successful ready submits this revision immediately. Development checks and "
                 "a valid observation status alone do not show improvement. You can compare the "
@@ -460,7 +516,7 @@ class PublicResearchSession:
                 "note can explain which baseline, revision and results informed your choice, "
                 "what changed your view and what remains uncertain. "
             )
-        if self.allows_code_abandon(public):
+        if actions and self.allows_code_abandon(public):
             from scion.proposal.code_research_session import code_abandon_schema
 
             tool["input_schema"]["oneOf"].append(code_abandon_schema("action"))
@@ -468,11 +524,24 @@ class PublicResearchSession:
                 "You may abandon with a reason now. This ends only this attempt without a "
                 "code submission. The abandon reason is for audit only. "
             )
-            if self.controller.continuity is not None:
+            if self.controller.continuity is not None and not self.allows_code_judgment(public):
                 text += (
                     "Before ending, you can optionally use write_research to leave a "
                     "separate public note for a later H session. "
                 )
+        if self.allows_code_judgment(public):
+            from scion.observation.code_judgment import GUIDE, judgment_schema
+
+            # Extend only an offered abandon choice, including the M-only final turn.
+            field = "action" if actions else "outcome"
+            for option in tool["input_schema"].get("oneOf", ()):
+                properties = option["properties"]
+                if properties.get(field, {}).get("enum") == ["abandon"]:
+                    properties["public_judgment"] = judgment_schema(self.service.budget)
+                    if not actions:
+                        text += "The abandon reason is for audit only. "
+                    text += GUIDE
+                    break
         return text
 
     def _augment(self, snapshot, *, actions=True):
@@ -512,7 +581,7 @@ class PublicResearchSession:
             tool["input_schema"]["oneOf"].append(research_set.read_schema(svc.budget))
         if actions:
             max_links = svc.budget.max_collection_items if self._linked_notes else None
-            schemas = action_schemas(self.phase, max_links=max_links,
+            schemas = action_schemas(self.phase, max_links=max_links, allow_match=self.controller.matched_observations,
                 checker_readback=self.controller.checker_readback, script_readback=self.controller.script_readback)
             tool["input_schema"]["oneOf"].extend(s for s in schemas
                 if self.controller.observation_enabled or s["properties"]["action"]["enum"] != ["observe"])
@@ -530,6 +599,12 @@ class PublicResearchSession:
                                           "uniqueItems": True, "items": {"type": "string"}}}})
                 for schema in tool["input_schema"]["oneOf"]:
                     if schema["properties"]["action"].get("enum", [None])[0] in {"finalize_hypothesis", "select_hypothesis_candidate"}:
+                        if self.controller.matched_observations:
+                            schema["properties"]["handoff_observations"] = {
+                                "type": "array", "items": {"type": "string", "minLength": 1},
+                                "uniqueItems": True, "maxItems": svc.budget.max_collection_items,
+                                "description": matched_observations.HANDOFF_GUIDE,
+                            }
                         schema["properties"]["handoff_refs"] = {
                             "type": "array", "items": {"type": "string"}, "uniqueItems": True,
                             "description": (
@@ -538,7 +613,14 @@ class PublicResearchSession:
                                 "Exclude shared inputs and prior sessions' refs. One ineligible ref rejects the whole selection."
                             ),
                         }
-        code_options = self._code_options(tool, extra["public_observation"]) if actions else ""
+        match_guide = ""
+        if actions and self.controller.matched_observations:
+            match_guide = matched_observations.GUIDE
+            if self.phase == "code":
+                match_guide += matched_observations.CODE_GUIDE
+            elif self.formal_submission_allowed:
+                match_guide += matched_observations.HANDOFF_GUIDE
+        code_options = self._code_options(tool, extra["public_observation"], actions=actions)
         return replace(snapshot, provider_tool=tool, structured_context_json=_json(context),
             user_prompt=snapshot.user_prompt + "\nInvestigate the continuing algorithm question; use ordinary notes for explanations, predictions, source/input conditions and uncertainties. "
             + ("Export H when you choose a candidate for formal testing. No observation or note is required for H export. "
@@ -551,6 +633,8 @@ class PublicResearchSession:
                "that results were read or correct. A handoff of a note does not include its links. "
                if actions and self._linked_notes else "")
             + set_guide
+            + match_guide
+            + (self._inquiry_guidance(extra["public_observation"]) if actions else "")
             + ("In investigation mode an open H may conclude_research without a candidate, source read or history-frontier review. "
                "This ends the campaign, not a scientific judgment. Zero formal capacity forbids hypothesis export/staging/selection. "
                if self.investigation and self.phase == "hypothesis" else "")
@@ -585,7 +669,7 @@ class PublicResearchSession:
             code_options + render_public_data(extra, group_source_rows=self.controller.group_source_rows))
 
 
-def action_schemas(phase, *, max_links=None, checker_readback=False, script_readback=False):
+def action_schemas(phase, *, max_links=None, checker_readback=False, script_readback=False, allow_match=False):
     text = {"type": "string", "minLength": 1}
     integer = {"type": "integer", "minimum": 1}
     def action(name, required, optional=None):
@@ -607,16 +691,21 @@ def action_schemas(phase, *, max_links=None, checker_readback=False, script_read
         kinds.remove("script")
         writes.append(action("write_research", {"kind": {"enum": ["script"]}, "content": {"type": "string"}},
             {"supersedes_ref": text, "read_script": {"type": "boolean"}}))
+    subject = {"mode": {"enum": ["subject_run"]},
+               "source_role": {"enum": ["current"] if phase == "hypothesis" else ["base", "draft"]}}
+    options = {"read_checker": {"type": "boolean"}} if checker_readback else None
+    subjects = [action("observe", {**subject, "input_ref": text,
+        "seed": {"type": "integer", "minimum": 0, "maximum": 2**63-1},
+        "public_args": {"type": "object"}, "limits": limits}, options)]
+    if allow_match:
+        subjects.append(action("observe", {**subject, "match_ref": text}, options))
     return [
         *writes,
         action("write_research", {"kind": {"enum": kinds}, "content": {"type": "string"}}, {"supersedes_ref": text}),
         action("read_research", {"ref": text, "offset": {"type": "integer", "minimum": 0}, "length": integer}),
         action("search_research", {"query": text, "max_matches": integer}, {"cursor": {"type": "object", "additionalProperties": False,
             "required": ["ref", "byte_offset"], "properties": {"ref": text, "byte_offset": {"type": "integer", "minimum": 0}}}}),
-        action("observe", {"mode": {"enum": ["subject_run"]}, "source_role": {"enum": ["current"] if phase == "hypothesis" else ["base", "draft"]},
-            "input_ref": text, "seed": {"type": "integer", "minimum": 0, "maximum": 2**63-1},
-            "public_args": {"type": "object"}, "limits": limits},
-            {"read_checker": {"type": "boolean"}} if checker_readback else None),
+        *subjects,
         action("observe", {"mode": {"enum": ["analysis"]}, "script_ref": text,
             "input_refs": {"type": "array", "items": text}, "limits": limits}),
     ]

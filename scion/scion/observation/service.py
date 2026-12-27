@@ -402,6 +402,7 @@ class ObservationService:
     def _json(self, path, value):
         raw = json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")
         self._bytes(path, raw)
+        return raw
 
     def _bytes(self, path, raw):
         if self.materials.used_bytes() + len(raw) > self.budget.max_storage_bytes:

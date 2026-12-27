@@ -491,6 +491,7 @@ class HypothesisResearchSession:
                 self._budget.record_result(tool_error(raw["action"], "formal_submission_unavailable"))
                 continue
             handoff_refs = []
+            handoff_options = {}
             if self._observation is not None:
                 from scion.observation.session import ACTIONS
                 if type(raw.get("action")) is str and raw["action"] in ACTIONS:
@@ -500,6 +501,8 @@ class HypothesisResearchSession:
                 if type(raw.get("action")) is str and raw["action"] in {"finalize_hypothesis", "select_hypothesis_candidate"}:
                     raw = dict(raw)
                     handoff_refs = raw.pop("handoff_refs", [])
+                    if "handoff_observations" in raw:
+                        handoff_options["observations"] = raw.pop("handoff_observations")
             ordinal_error = _prevalidate_candidate_ordinal(
                 raw,
                 candidate_bank=candidate_bank,
@@ -564,7 +567,9 @@ class HypothesisResearchSession:
                 if self._observation is not None:
                     from scion.observation.source import ObservationError
                     try:
-                        self._observation.freeze_handoff(resolution.hypothesis, handoff_refs)
+                        self._observation.freeze_handoff(
+                            resolution.hypothesis, handoff_refs, **handoff_options
+                        )
                     except ObservationError as error:
                         self._budget.record_result({"action": action, "ok": False,
                                                     "reason_code": error.reason_code})

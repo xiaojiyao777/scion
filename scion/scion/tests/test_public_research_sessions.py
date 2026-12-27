@@ -440,7 +440,9 @@ def test_projection_work_is_charged_and_configuration_is_recorded(tmp_path):
     h.augment(htests._snapshot(include_history=False), actions=False)
     assert ctrl.service.usage["wall_seconds"] > before["wall_seconds"]
     assert ctrl.service.usage["cpu_seconds"] > before["cpu_seconds"]
-    assert json.loads((ctrl.service.materials.root / "configuration.json").read_text()) == asdict(config())
+    recorded = json.loads((ctrl.service.materials.root / "configuration.json").read_text())
+    assert recorded == config().recorded_options()
+    assert normalize_public_research(recorded) == config()
 
 
 def test_initial_registry_loss_does_not_switch_to_defaults(tmp_path):

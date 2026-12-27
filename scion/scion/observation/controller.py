@@ -37,6 +37,9 @@ class PublicResearchController:
         self.checker_readback = False
         self.script_readback = False
         self.read_research_set = False
+        self.matched_observations = False
+        self.public_abandon_note = False
+        self.counterevidence_guidance = False
         self.continuity = None
         self.failure_reason = None
 
@@ -214,6 +217,9 @@ def compose_public_research(*, configuration, adapter, problem_spec, split_manif
         controller.checker_readback = config.checker_readback
         controller.script_readback = config.script_readback
         controller.read_research_set = config.read_research_set
+        controller.matched_observations = config.matched_observations
+        controller.public_abandon_note = config.public_abandon_note
+        controller.counterevidence_guidance = config.counterevidence_guidance
         controller.validate_initial_closure(initial_source_root)
         # Snapshot paths too: copying a file cannot erase its formal-path exclusion.
         with tempfile.TemporaryDirectory(prefix=".closure-", dir=service.materials.root) as directory:
@@ -222,8 +228,7 @@ def compose_public_research(*, configuration, adapter, problem_spec, split_manif
                 spec=service.spec, destination=Path(directory),
                 copier=SourceCopier(forbidden_files=controller.exclusions(Path(source_root)),
                     max_files=config.budget.max_files_per_action, max_bytes=config.budget.max_source_bytes))
-        from dataclasses import asdict
-        service._json(service.materials.root / "configuration.json", asdict(config))
+        service._json(service.materials.root / "configuration.json", config.recorded_options())
         if config.research_materials_enabled:
             from scion.observation.continuity import ResearchContinuity
             with service.account_host_work():
