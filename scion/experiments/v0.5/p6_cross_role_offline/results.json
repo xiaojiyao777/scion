@@ -1,0 +1,675 @@
+{
+  "assignments": [
+    {
+      "slot": 1,
+      "problem": "cvrp",
+      "status": "evaluated",
+      "reason": "formal_stage_limit_reached",
+      "calls": 56,
+      "sessions": [
+        {
+          "first_c": 51,
+          "last_c": 56,
+          "last_revision": 1,
+          "terminal_request": "ready",
+          "runs": [
+            {
+              "turn": 2,
+              "role": "current",
+              "received": 3,
+              "selected": [
+                true,
+                true,
+                true
+              ],
+              "read": [
+                null,
+                null,
+                null
+              ]
+            },
+            {
+              "turn": 12,
+              "role": "current",
+              "received": 13,
+              "selected": [
+                false,
+                false,
+                false
+              ],
+              "read": [
+                null,
+                null,
+                null
+              ]
+            },
+            {
+              "turn": 16,
+              "role": "current",
+              "received": 17,
+              "selected": [
+                true,
+                true,
+                true
+              ],
+              "read": [
+                null,
+                null,
+                null
+              ]
+            },
+            {
+              "turn": 26,
+              "role": "current",
+              "received": 27,
+              "selected": [
+                false,
+                false,
+                false
+              ],
+              "read": [
+                null,
+                null,
+                null
+              ]
+            },
+            {
+              "turn": 44,
+              "role": "current",
+              "received": 45,
+              "selected": [
+                true,
+                true,
+                true
+              ],
+              "read": [
+                null,
+                null,
+                null
+              ]
+            }
+          ],
+          "pairs": [],
+          "gaps": [],
+          "h_export": 50,
+          "expected_effect_present": true
+        }
+      ],
+      "submission": {
+        "turn": 56,
+        "revision": 1
+      }
+    },
+    {
+      "slot": 2,
+      "problem": "warehouse",
+      "status": "evaluated",
+      "reason": "formal_stage_limit_reached",
+      "calls": 36,
+      "sessions": [
+        {
+          "first_c": 26,
+          "last_c": 36,
+          "last_revision": 2,
+          "terminal_request": "ready",
+          "runs": [
+            {
+              "turn": 1,
+              "role": "current",
+              "received": 2,
+              "selected": [
+                true,
+                true,
+                true
+              ],
+              "read": [
+                null,
+                null,
+                null
+              ]
+            },
+            {
+              "turn": 11,
+              "role": "current",
+              "received": 12,
+              "selected": [
+                false,
+                false,
+                false
+              ],
+              "read": [
+                null,
+                null,
+                null
+              ]
+            },
+            {
+              "turn": 28,
+              "role": "draft",
+              "received": 29,
+              "revision": 1
+            }
+          ],
+          "pairs": [
+            {
+              "h": 1,
+              "draft": 28,
+              "revision": 1,
+              "matched": true,
+              "same_input": true,
+              "same_settings": true,
+              "same_limits": true,
+              "same_environment": true,
+              "h_received": 2,
+              "baseline_received_by_c": null,
+              "draft_received": 29,
+              "decision_boundary": 34,
+              "read_before_run": false,
+              "both_by_boundary": false
+            },
+            {
+              "h": 11,
+              "draft": 28,
+              "revision": 1,
+              "matched": true,
+              "same_input": true,
+              "same_settings": false,
+              "same_limits": true,
+              "same_environment": true,
+              "h_received": 12,
+              "baseline_received_by_c": null,
+              "draft_received": 29,
+              "decision_boundary": 34,
+              "read_before_run": false,
+              "both_by_boundary": false
+            }
+          ],
+          "gaps": [],
+          "h_export": 25,
+          "expected_effect_present": true
+        }
+      ],
+      "submission": {
+        "turn": 36,
+        "revision": 2
+      }
+    },
+    {
+      "slot": 3,
+      "problem": "cvrp",
+      "status": "research_concluded",
+      "reason": "research_concluded",
+      "calls": 46,
+      "sessions": []
+    },
+    {
+      "slot": 4,
+      "problem": "warehouse",
+      "status": "evaluated",
+      "reason": "formal_stage_limit_reached",
+      "calls": 38,
+      "sessions": [
+        {
+          "first_c": 29,
+          "last_c": 38,
+          "last_revision": 1,
+          "terminal_request": "ready",
+          "runs": [
+            {
+              "turn": 2,
+              "role": "current",
+              "received": 3,
+              "selected": [
+                true,
+                true,
+                true
+              ],
+              "read": [
+                null,
+                null,
+                null
+              ]
+            },
+            {
+              "turn": 17,
+              "role": "current",
+              "received": 18,
+              "selected": [
+                true,
+                true,
+                true
+              ],
+              "read": [
+                null,
+                null,
+                null
+              ]
+            },
+            {
+              "turn": 37,
+              "role": "draft",
+              "received": 38,
+              "revision": 1
+            }
+          ],
+          "pairs": [
+            {
+              "h": 2,
+              "draft": 37,
+              "revision": 1,
+              "matched": false,
+              "same_input": true,
+              "same_settings": true,
+              "same_limits": false,
+              "same_environment": true,
+              "h_received": 3,
+              "baseline_received_by_c": null,
+              "draft_received": 38,
+              "decision_boundary": 38,
+              "read_before_run": false,
+              "both_by_boundary": false
+            },
+            {
+              "h": 17,
+              "draft": 37,
+              "revision": 1,
+              "matched": false,
+              "same_input": true,
+              "same_settings": false,
+              "same_limits": false,
+              "same_environment": true,
+              "h_received": 18,
+              "baseline_received_by_c": null,
+              "draft_received": 38,
+              "decision_boundary": 38,
+              "read_before_run": false,
+              "both_by_boundary": false
+            }
+          ],
+          "gaps": [],
+          "h_export": 28,
+          "expected_effect_present": true
+        }
+      ],
+      "submission": {
+        "turn": 38,
+        "revision": 1
+      }
+    },
+    {
+      "slot": 5,
+      "problem": "cvrp",
+      "status": "research_concluded",
+      "reason": "research_concluded",
+      "calls": 25,
+      "sessions": []
+    },
+    {
+      "slot": 6,
+      "problem": "warehouse",
+      "status": "evaluated",
+      "reason": "formal_stage_limit_reached",
+      "calls": 50,
+      "sessions": [
+        {
+          "first_c": 20,
+          "last_c": 26,
+          "last_revision": 0,
+          "terminal_request": "abandon",
+          "runs": [
+            {
+              "turn": 2,
+              "role": "current",
+              "received": 3,
+              "selected": [
+                true,
+                true,
+                true
+              ],
+              "read": [
+                null,
+                null,
+                null
+              ]
+            },
+            {
+              "turn": 12,
+              "role": "current",
+              "received": 13,
+              "selected": [
+                true,
+                true,
+                true
+              ],
+              "read": [
+                null,
+                null,
+                null
+              ]
+            }
+          ],
+          "pairs": [],
+          "gaps": [],
+          "h_export": 19,
+          "expected_effect_present": true
+        },
+        {
+          "first_c": 42,
+          "last_c": 50,
+          "last_revision": 1,
+          "terminal_request": "ready",
+          "runs": [
+            {
+              "turn": 30,
+              "role": "current",
+              "received": 31,
+              "selected": [
+                true,
+                true,
+                true
+              ],
+              "read": [
+                null,
+                null,
+                null
+              ]
+            },
+            {
+              "turn": 48,
+              "role": "draft",
+              "received": 49,
+              "revision": 1
+            }
+          ],
+          "pairs": [
+            {
+              "h": 30,
+              "draft": 48,
+              "revision": 1,
+              "matched": false,
+              "same_input": true,
+              "same_settings": true,
+              "same_limits": false,
+              "same_environment": true,
+              "h_received": 31,
+              "baseline_received_by_c": null,
+              "draft_received": 49,
+              "decision_boundary": 50,
+              "read_before_run": false,
+              "both_by_boundary": false
+            }
+          ],
+          "gaps": [],
+          "h_export": 41,
+          "expected_effect_present": true
+        }
+      ],
+      "submission": {
+        "turn": 50,
+        "revision": 1
+      }
+    },
+    {
+      "slot": 7,
+      "problem": "cvrp",
+      "status": "evaluated",
+      "reason": "formal_stage_limit_reached",
+      "calls": 97,
+      "sessions": [
+        {
+          "first_c": 62,
+          "last_c": 97,
+          "last_revision": 2,
+          "terminal_request": "ready",
+          "runs": [
+            {
+              "turn": 2,
+              "role": "current",
+              "received": 3,
+              "selected": [
+                true,
+                true,
+                true
+              ],
+              "read": [
+                null,
+                null,
+                null
+              ]
+            },
+            {
+              "turn": 11,
+              "role": "current",
+              "received": 12,
+              "selected": [
+                true,
+                true,
+                true
+              ],
+              "read": [
+                null,
+                null,
+                null
+              ]
+            },
+            {
+              "turn": 24,
+              "role": "current",
+              "received": 25,
+              "selected": [
+                true,
+                true,
+                true
+              ],
+              "read": [
+                null,
+                null,
+                null
+              ]
+            },
+            {
+              "turn": 28,
+              "role": "current",
+              "failed": true
+            },
+            {
+              "turn": 37,
+              "role": "current",
+              "failed": true
+            },
+            {
+              "turn": 77,
+              "role": "base",
+              "received": 78
+            },
+            {
+              "turn": 95,
+              "role": "draft",
+              "received": 96,
+              "revision": 2
+            }
+          ],
+          "pairs": [
+            {
+              "h": 2,
+              "draft": 95,
+              "revision": 2,
+              "matched": false,
+              "same_input": false,
+              "same_settings": true,
+              "same_limits": false,
+              "same_environment": true,
+              "h_received": 3,
+              "baseline_received_by_c": null,
+              "draft_received": 96,
+              "decision_boundary": 97,
+              "read_before_run": false,
+              "both_by_boundary": false
+            },
+            {
+              "h": 11,
+              "draft": 95,
+              "revision": 2,
+              "matched": false,
+              "same_input": false,
+              "same_settings": true,
+              "same_limits": false,
+              "same_environment": true,
+              "h_received": 12,
+              "baseline_received_by_c": null,
+              "draft_received": 96,
+              "decision_boundary": 97,
+              "read_before_run": false,
+              "both_by_boundary": false
+            },
+            {
+              "h": 24,
+              "draft": 95,
+              "revision": 2,
+              "matched": false,
+              "same_input": false,
+              "same_settings": true,
+              "same_limits": false,
+              "same_environment": true,
+              "h_received": 25,
+              "baseline_received_by_c": null,
+              "draft_received": 96,
+              "decision_boundary": 97,
+              "read_before_run": false,
+              "both_by_boundary": false
+            }
+          ],
+          "gaps": [],
+          "h_export": 61,
+          "expected_effect_present": true
+        }
+      ],
+      "submission": {
+        "turn": 97,
+        "revision": 2
+      }
+    },
+    {
+      "slot": 8,
+      "problem": "warehouse",
+      "status": "evaluated",
+      "reason": "formal_stage_limit_reached",
+      "calls": 24,
+      "sessions": [
+        {
+          "first_c": 21,
+          "last_c": 24,
+          "last_revision": 1,
+          "terminal_request": "ready",
+          "runs": [
+            {
+              "turn": 1,
+              "role": "current",
+              "received": 2,
+              "selected": [
+                true,
+                true,
+                true
+              ],
+              "read": [
+                null,
+                null,
+                null
+              ]
+            },
+            {
+              "turn": 22,
+              "role": "draft",
+              "received": 23,
+              "revision": 1
+            }
+          ],
+          "pairs": [
+            {
+              "h": 1,
+              "draft": 22,
+              "revision": 1,
+              "matched": true,
+              "same_input": true,
+              "same_settings": true,
+              "same_limits": true,
+              "same_environment": true,
+              "h_received": 2,
+              "baseline_received_by_c": null,
+              "draft_received": 23,
+              "decision_boundary": 24,
+              "read_before_run": false,
+              "both_by_boundary": false
+            }
+          ],
+          "gaps": [],
+          "h_export": 20,
+          "expected_effect_present": true
+        }
+      ],
+      "submission": {
+        "turn": 24,
+        "revision": 1
+      }
+    },
+    {
+      "slot": 9,
+      "problem": "cvrp",
+      "status": "not_run",
+      "reason": "no_eligible_publication",
+      "calls": 0
+    },
+    {
+      "slot": 10,
+      "problem": "cvrp",
+      "status": "not_run",
+      "reason": "no_eligible_publication",
+      "calls": 0
+    },
+    {
+      "slot": 11,
+      "problem": "warehouse",
+      "status": "not_run",
+      "reason": "no_eligible_publication",
+      "calls": 0
+    },
+    {
+      "slot": 12,
+      "problem": "warehouse",
+      "status": "not_run",
+      "reason": "no_eligible_publication",
+      "calls": 0
+    },
+    {
+      "slot": 13,
+      "problem": "cvrp",
+      "status": "not_run",
+      "reason": "no_eligible_publication",
+      "calls": 0
+    },
+    {
+      "slot": 14,
+      "problem": "cvrp",
+      "status": "not_run",
+      "reason": "no_eligible_publication",
+      "calls": 0
+    },
+    {
+      "slot": 15,
+      "problem": "warehouse",
+      "status": "not_run",
+      "reason": "no_eligible_publication",
+      "calls": 0
+    },
+    {
+      "slot": 16,
+      "problem": "warehouse",
+      "status": "not_run",
+      "reason": "no_eligible_publication",
+      "calls": 0
+    }
+  ],
+  "selected_groups": 13,
+  "fully_read_groups": 0,
+  "semantic_review_required": true
+}
