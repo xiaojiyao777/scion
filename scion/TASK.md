@@ -4,6 +4,10 @@
 
 **让 agent 围绕一个持续的算法问题，自主观察、实验、修正解释，再提交正式 H/C。** 有证据的无候选结论同样保留。长期目标是完整算法在独立问题人口上保有相对于明确基线的改进。CVRP 原 B0 目标仍待证。
 
+## 当前执行与下一项核验
+
+两类问题四个自然前序、十二个后继。用 `bash scion/experiments/v0.5/p6_inquiry_live/driver.sh --status` 看低频状态。先核全批终态，再按[双评协议](experiments/v0.5/p6_inquiry_live/rubric.md)以两名未参与准备工作的评审者独立初判、封卷、复核、再封卷。主持人逐项核同一见证，列全 16 行及所有失败，分别报告同库配对 M、前序发表和传播 A/P、同库反证实验 G，重点看继承、实测、改判与行动 K。无放弃时保留机会分母为零。禁止把不同人或不同尝试拼成一条链。见[执行和结算](experiments/v0.5/p6_inquiry_live/README.md)。
+
 ## 下一项可证伪工作
 
 [第三批分段双评和原生分析](docs/experiments/v0.5/v05-p6-formal-renewal-postrun-20261226.md)已封存。A、B、C 各 100 槽，分别 66、73、74 槽获得共同支持。仅凭最早判断无法识别后续研究的改进，213 条中 194 条已在首个 H 会话表达。原人工中断继续使 E3 两项 `incomplete`。不要重新派发本批。
@@ -12,7 +16,7 @@
 
 [两题八槽与两阶段双评](docs/experiments/v0.5/v05-p6-loop-postrun-20261226.md)已经完成。[终态复算](experiments/v0.5/p6_loop_live/README.md)含全部八个送筛版本、失败与事后公开复测。最初检查交付 7/8，本单有据送评 8/8。严格改判 0/8，外部前序实质继承 0/4。06 有自然后继 H，但前一个 C 对接口限制的判断只留在审计区。不要重派本批。
 
-1. [四前序八后继终态与两阶段独立双评](docs/experiments/v0.5/v05-p6-transfer-pilot-postrun-20261227.md)已完成，禁止续跑。12/12 有据处置，8/8 后继能按条件选择。外部旧研究 4/4 实收，先说明再行动 1/4，正式 H 同步继承 2/4，严格同人改判和自发新对照均 0/12。相对原树的[公开换序复测](experiments/v0.5/p6_transfer_review/replay.md)有库、空白各 20 胜 12 平。[新机制设计](design/v0.5/v0.5-p6-controlled-inquiry.md)和[离线验收](docs/experiments/v0.5/v05-p6-controlled-inquiry-offline-20261227.md)已验证两题严格配对、放弃时公开判断、后继 H 取证和正反条件。下一项是按开关分离真实研究中自主选择、决定前实收、解释修正与行动。需另行冻结未曝光新任务和独立双评。不得使用校准样例做真实试题。正式 E3 仍待证。
+1. [四前序八后继终态与两阶段独立双评](docs/experiments/v0.5/v05-p6-transfer-pilot-postrun-20261227.md)已完成，禁止续跑。12/12 有据处置，8/8 后继能按条件选择。外部旧研究 4/4 实收，先说明再行动 1/4，正式 H 同步继承 2/4，严格同人改判和自发新对照均 0/12。相对原树的[公开换序复测](experiments/v0.5/p6_transfer_review/replay.md)有库、空白各 20 胜 12 平。[新机制设计](design/v0.5/v0.5-p6-controlled-inquiry.md)和[离线验收](docs/experiments/v0.5/v05-p6-controlled-inquiry-offline-20261227.md)已验证两题严格配对、放弃时公开判断、后继 H 取证和正反条件。[新单分项研究](docs/experiments/v0.5/v05-p6-inquiry-launch-20261227.md)已独立冻结并启动。禁止补跑、续跑或重复探针。正式 E3 仍待证。
 2. [P7 I9 正式隔离](docs/experiments/v0.5/v05-p7-formal-isolation-offline-20261226.md)与[研究侧保管核对](experiments/v0.5/p7_research_custody/README.md)已实际复核。两个入口须显式 `--isolate-formal`，默认路径仍有 [I8 缺口](experiments/v0.5/p7_isolation_rehearsal/README.md)。新版 76 个正式输入原件仍由同一账户持有且可写。下一项验证独立保管账户、逐次正式套件与输入挂载和全时段访问记录。此诊断没有 P7 提名和确认额度。按[前瞻设计](design/v0.5/v0.5-p7-prospective-isolation.md)另行锁定确认研究后才可获得外部随机输入。I9e、E4 尚未完成。
 3. [旧 P7 全分配复核](experiments/v0.5/p7_renewal_audit/postrun.md)的 4、10、11、12 保持未运行，5、6 不补位。268 条原始来源缺口只能按旧合同用当时原件或可关联副本补证。不能为旧批换面板。
 
