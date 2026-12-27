@@ -38,6 +38,12 @@ The optional evidence guidance changes only user text. An independently enabled
 early C abandon reuses the final abandon outcome and ends only the current
 attempt. Both are off by default. Successful ready still exports immediately.
 
+The 2026-12-27 [V3 clarification](v0.5/v0.5-p6-controlled-inquiry.md) allows
+opt-in reuse of public measurement conditions, an independently authored
+public note on C abandonment and optional guidance on designing a test that
+can challenge an explanation. The audit reason stays private. No tool call,
+prediction, submission, extra turn or change of mind is required.
+
 V3 is the sole architecture authority for component ownership and control
 boundaries. This addendum records the smaller v0.4 runtime selected after the
 warehouse/CVRP experiment audit. It prevents old implementation examples from

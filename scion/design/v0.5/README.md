@@ -1,10 +1,12 @@
 # Scion v0.5 持续算法研究设计
 
-2026-12-26 · [状态与原件](../../docs/status/current-state.md) · [下一步工作](../../TASK.md) · [机制复盘](../../docs/planning/v0.5/v05-research-review-and-p6-next-20261213.md)
+2026-12-27 · [状态与原件](../../docs/status/current-state.md) · [下一步工作](../../TASK.md) · [机制复盘](../../docs/planning/v0.5/v05-research-review-and-p6-next-20261213.md)
 
 **围绕持续算法问题，自主观察、实验、修正解释，再决定是否提交正式 H/C。** P0–P4 和 P5c 已接入，O/M 默认关闭。P5 已取得 E2 见证。P6 和 P7 具备评测工具，正式机制效果和独立算法收益尚未验收。下列设计保留起草时的假设与约束，进度以当前证据为准。
 
 ## 本轮离线设计与验收
+
+- [P6 自选对照与判断延续](v0.5-p6-controlled-inquiry.md)承接[十二槽双评](../../docs/experiments/v0.5/v05-p6-transfer-pilot-postrun-20261227.md)。分开验收[同预算实测](v0.5-p6-matched-observations.md)、[公开判断与放弃原因](v0.5-p6-judgment-continuity.md)和[自主反例实验](v0.5-p6-counterevidence.md)。
 
 - [自然前序和新条件配对设计](../../experiments/v0.5/p6_transfer_pilot/design.md)与[联合准备结果](../../docs/experiments/v0.5/v05-p6-transfer-pilot-preparation-20261226.md)覆盖 P4 交接原件、研究分配、故障回放和正式求解留存。[I9e 保管核对](../../experiments/v0.5/p7_research_custody/README.md)仍缺独立权限证据。
 
