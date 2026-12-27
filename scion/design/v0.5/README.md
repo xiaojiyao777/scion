@@ -6,6 +6,8 @@
 
 ## 本轮离线设计与验收
 
+- [研究判断与正式三臂](v0.5-p6-research-continuity.md)分别核对[本人判断](v0.5-p6-judgment-persistence.md)、[跨角色验证](v0.5-p6-cross-role-evidence.md)和[自愿发表](v0.5-p6-voluntary-publication.md)，沿用 E3 原主终点。
+
 - [P6 区分实现诊断、反证和判断传播](v0.5-p6-evidence-calibration.md)与[校准结果](../../docs/experiments/v0.5/v05-p6-evidence-calibration-20261227.md)核对同一作者的实测、事前预测、随后行动，以及公开判断的实际接收机会。
 
 - [P6 自选对照与判断延续](v0.5-p6-controlled-inquiry.md)承接[十二槽双评](../../docs/experiments/v0.5/v05-p6-transfer-pilot-postrun-20261227.md)。分开验收[同预算实测](v0.5-p6-matched-observations.md)、[公开判断与放弃原因](v0.5-p6-judgment-continuity.md)和[自主反例实验](v0.5-p6-counterevidence.md)。[离线结果与失败记录](../../docs/experiments/v0.5/v05-p6-controlled-inquiry-offline-20261227.md)

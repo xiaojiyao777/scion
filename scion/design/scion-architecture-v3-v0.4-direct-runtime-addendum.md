@@ -44,6 +44,11 @@ public note on C abandonment and optional guidance on designing a test that
 can challenge an explanation. The audit reason stays private. No tool call,
 prediction, submission, extra turn or change of mind is required.
 
+The [v0.5 read options](v0.5/v0.5-p6-research-continuity.md) preserve the
+current H/C scope. A writer may request a first page of their own note. C may
+read the three already selected public records of one handed-over measurement
+together. Both are optional and charged. Neither changes the formal lifecycle.
+
 V3 is the sole architecture authority for component ownership and control
 boundaries. This addendum records the smaller v0.4 runtime selected after the
 warehouse/CVRP experiment audit. It prevents old implementation examples from
