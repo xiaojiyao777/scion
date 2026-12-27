@@ -5,6 +5,7 @@ import os
 import signal
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import launch
 import pytest
@@ -132,9 +133,13 @@ def test_serial(tmp_path, monkeypatch, fault, n, stop):
         statvfs = os.statvfs
 
         def failed(path):
-            if path == root and (root / "runs/slot-01/child").exists():
+            if path != root:
+                return statvfs(path)
+            # Give the fake queue a readable disk through admission. This
+            # scenario exercises loss of the reading after a child has started.
+            if (root / "runs/slot-01/child").exists():
                 raise OSError
-            return statvfs(path)
+            return SimpleNamespace(f_frsize=4096, f_bavail=2**22, f_favail=200_000)
 
         monkeypatch.setattr(os, "statvfs", failed)
     else:

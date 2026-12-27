@@ -2,7 +2,8 @@
 
 [当前状态](../../status/current-state.md) · [机制复盘和下一次诊断](../../planning/v0.5/v05-research-review-and-p6-next-20261213.md)
 
-- [P6 执行器验收与真实启动](v05-p6-transfer-pilot-launch-20261227.md)记录 284 项回归、停批和进程回收、候选源码预留、12 槽脚本演练、真实探针与首槽启动。终态与双评待核。
+- [P6 四前序八后继终态与独立双评](v05-p6-transfer-pilot-postrun-20261227.md)已完成。12/12 有据处置，8/8 后继跨条件选择，外部继承先说明再行动 1/4，严格改判 0/12。[逐票复算](../../../experiments/v0.5/p6_transfer_review/README.md)与[68 对公开复测](../../../experiments/v0.5/p6_transfer_review/replay.md)分列。
+- [P6 执行器验收与真实启动](v05-p6-transfer-pilot-launch-20261227.md)记录 284 项回归、停批和进程回收、候选源码预留、12 槽脚本演练、真实探针与首槽启动。
 - [P6 新条件配对诊断与 P7 正式留存联验](v05-p6-transfer-pilot-preparation-20261226.md)含 P4 交接断链修复、12 槽脚本与两题隔离首筛。另见[保管复核](../../../experiments/v0.5/p7_research_custody/README.md)。
 - [P6 跨条件交接、约束变化与平衡复测](v05-p6-transfer-checks-offline-20261226.md)与[两人两阶段校准](v05-p6-transfer-calibration-offline-20261226.md)完成 L12–L15 离线核验。112 次求解、96 次额外映射检查，16 个构造场景。与八槽模型行为及正式 E3 分开。
 - [P7 正式执行逐格隔离](v05-p7-formal-isolation-offline-20261226.md)在公开小例上核验显式隔离的 CLI、Verification、固定漏斗及 retained。独立保管与实际确认另验。

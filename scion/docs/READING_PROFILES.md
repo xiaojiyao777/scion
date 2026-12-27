@@ -4,7 +4,7 @@
 
 |任务|从这里开始|何时继续深入|
 |---|---|---|
-|P6 四前序与八后继准备|[准备结果](experiments/v0.5/v05-p6-transfer-pilot-preparation-20261226.md)、[复核与预算](../experiments/v0.5/p6_transfer_pilot/README.md)、[保管审计](../experiments/v0.5/p7_research_custody/README.md)|先核未启动状态、分配和权限。区分脚本分析、模型研究与独立确认|
+|P6 四前序与八后继|[两阶段双评与终态](experiments/v0.5/v05-p6-transfer-pilot-postrun-20261227.md)、[实收、交接与票据](../experiments/v0.5/p6_transfer_review/README.md)、[平衡复测](../experiments/v0.5/p6_transfer_review/replay.md)|按[原分配](../experiments/v0.5/p6_transfer_pilot/README.md)区分本人实测、评测侧复测和独立确认。禁止重派|
 |P6 跨条件研究验收|[交接、约束与平衡复测](experiments/v0.5/v05-p6-transfer-checks-offline-20261226.md)、[双评校准](experiments/v0.5/v05-p6-transfer-calibration-offline-20261226.md)|核对实际交付和限时波动。脚本举证、事后复测和模型行为分别记账|
 |P7 正式执行隔离|[求解接口](../experiments/v0.5/p7_isolation_rehearsal/formal.md)、[正式测试](../experiments/v0.5/p7_isolation_rehearsal/verification.md)、[入口验收](experiments/v0.5/v05-p7-formal-isolation-offline-20261226.md)|核对两个入口的显式开关、受控工作树、输入、失败与留存。真实全程保管仍待验|
 |P6 两题八槽真实研究|[预注册](experiments/v0.5/v05-p6-loop-preregistration-20261226.md)、[终态和双评](experiments/v0.5/v05-p6-loop-postrun-20261226.md)、[原件复算](../experiments/v0.5/p6_loop_live/README.md)|区分首次交付、本单有据提交、反证改判与事后复测。后续核验[交接边界](../design/v0.5/v0.5-p6-handoff-clarity.md)及[跨条件选择](../design/v0.5/v0.5-p6-transfer-decision.md)|
