@@ -4,6 +4,8 @@
 
 2026-12-27 北京时间 · [项目入口](../../../AGENTS.md) · [当前状态](../status/current-state.md) · [实验索引](../experiments/v0.5/README.md)
 
+[P6 持续判断与正式三臂](../experiments/v0.5/v05-p6-research-continuity-offline-20261227.md)完成离线验收。按[复算入口](../../experiments/v0.5/p6_decision_offline/README.md)在新临时目录检查脚本演练。预置的第二次 H 故障是测试终点，不计代理故障。24 行表未绑定真实执行树，不能作为实跑命令。另行冻结时分开统计本人改判、跨角色核验、放弃者发表与后继使用。
+
 [P6 自主反证与接收对照](../experiments/v0.5/v05-p6-falsification-postrun-20261227.md)已按条件排程结束，双评封存。按[只读复算](../../experiments/v0.5/p6_falsification_review/README.md)重核 execution_stop、conditional_schedule_complete、16 位原表、选材、实际交付、计量及原始票。09–16 全部为 no_eligible_publication，保留全表 incomplete，不能补派或算作复用失败。禁止重探针、准备、续跑或重建评审阶段。
 
 [P6 离线校准](../experiments/v0.5/v05-p6-evidence-calibration-20261227.md)仅按分项入口复算[五卷原票](../../experiments/v0.5/p6_revision_calibration/README.md)、[两题及交付](../../experiments/v0.5/p6_discrimination/README.md)和[判断传播](../../experiments/v0.5/p6_note_reception/README.md)。保留中止目录，区分 checker、完整解和整件诊断。不能用评测侧原件回填研究者的实收。
@@ -34,6 +36,8 @@
 
 |选项|前提与请求|计数和失败|
 |---|---|---|
+|`note_readback`|O 开启。H/C 本人写 note 时可选 `read_note=true`，修订另用 `supersedes_ref`|成功写入后另计一次公开动作读首页，最多 4096 字节且不超过单读上限。完整才有可读原文。读失败保留已写原件，不算实收|
+|`handoff_readback`|O 和 `matched_observations` 开启。C 普通轮对本次完整组用 `read_research`，参数 `handoff_observation` 为 C 所见的观察副本 ref|一动作读状态、请求和 checker 三页。文件数、集合和总字节限额均生效。无部分返回。另读输入，另选复测。按首次实收与实际稿号核对|
 |`matched_observations`|O 开启。H 在获准导出或选择时可用 `handoff_observations` 选本次实测组。H 或 C 的 subject_run 用 `match_ref` 和 `source_role` 选择条件和版本，不可再填输入、种子、求解参数或限额|一次实跑。C 用完整交接副本或自己的实测。前侧需独立读取，选组不证明已读。不可见、缺件或原条件余量不足不自动换条件|
 |`counterevidence_guidance`|O 开启且为 investigation。H 可在零正式额度使用。普通轮介绍自建输入、竞争解释、普通笔记和实测|只有用户文字，未强制预测、复测或改判。是否读过原检查须另查|
 |`public_abandon_note`|M 开启，investigation 的正式额度为正。C 在已有放弃动作中可另附 `public_judgment`|发表计一次写入。普通轮另需提前放弃和 O，终选可仅开 M。审计 reason 不自动发布|

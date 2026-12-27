@@ -4,6 +4,7 @@
 
 |任务|从这里开始|何时继续深入|
 |---|---|---|
+|P6 持续判断与正式三臂准备|[验收与下一项](experiments/v0.5/v05-p6-research-continuity-offline-20261227.md)、[机制与原终点](../design/v0.5/v0.5-p6-research-continuity.md)|分查[跨角色物证](../experiments/v0.5/p6_cross_role_offline/README.md)、[自愿发表和接收](../experiments/v0.5/p6_publication_offline/README.md)与[正式演练](../experiments/v0.5/p6_decision_offline/README.md)。旧批不重评。脚本不作实证票|
 |P6 自主反证与新单接收对照|[结果与下一步](experiments/v0.5/v05-p6-falsification-postrun-20261227.md)、[预注册及启动](experiments/v0.5/v05-p6-falsification-launch-20261227.md)|查[逐卷见证与分歧](../experiments/v0.5/p6_falsification_review/witnesses.md)、[执行与留存](../experiments/v0.5/p6_falsification_review/terminal.md)和[材料资格](../experiments/v0.5/p6_falsification_live/pair.md)。分开核验区分实验、本人改判、修正测试、公开判断资格及接收机会|
 |P6 实现诊断、反证机会、公开判断传播|[三项设计](../design/v0.5/v0.5-p6-evidence-calibration.md)、[校准与后续判据](experiments/v0.5/v05-p6-evidence-calibration-20261227.md)|分别查[新双评](../experiments/v0.5/p6_revision_calibration/README.md)、[订单及读取失败](../experiments/v0.5/p6_discrimination/README.md)、[自然发表与脚本接收](../experiments/v0.5/p6_note_reception/README.md)。开发题已曝光|
 |P6 三项开关与新订单|[双评和三项比较](experiments/v0.5/v05-p6-inquiry-postrun-20261227.md)、[分项配对](../experiments/v0.5/p6_inquiry_live/design.md)、[双评规则](../experiments/v0.5/p6_inquiry_live/rubric.md)|按[复算入口](../experiments/v0.5/p6_inquiry_review/README.md)及[逐卷见证](../experiments/v0.5/p6_inquiry_review/witnesses.md)区分交接、读到、亲自同限额实测和根据冲突改变行为。保留 06、08、16 和分歧，不续跑|
