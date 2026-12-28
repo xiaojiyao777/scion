@@ -2,9 +2,11 @@
 
 ## v0.5 运行与恢复
 
-2026-12-27 北京时间 · [项目入口](../../../AGENTS.md) · [当前状态](../status/current-state.md) · [实验索引](../experiments/v0.5/README.md)
+2026-12-28 北京时间 · [项目入口](../../../AGENTS.md) · [当前状态](../status/current-state.md) · [实验索引](../experiments/v0.5/README.md)
 
-[P6 持续判断与正式三臂](../experiments/v0.5/v05-p6-research-continuity-offline-20261227.md)完成离线验收。按[复算入口](../../experiments/v0.5/p6_decision_offline/README.md)在新临时目录检查脚本演练。预置的第二次 H 故障是测试终点，不计代理故障。24 行表未绑定真实执行树，不能作为实跑命令。另行冻结时分开统计本人改判、跨角色核验、放弃者发表与后继使用。
+[P6 新公开 pilot](../experiments/v0.5/v05-p6-decision-pilot-launch-20261228.md)已启动。只读 `bash scion/experiments/v0.5/p6_decision_pilot/driver.sh --status`，检查 tmux、24 行处置、终态和[空间留存](../../experiments/v0.5/p6_decision_pilot/storage.md)。不重启、不重试、不重复探针。终态和退出均确认后按[预注册双评](../../experiments/v0.5/p6_decision_pilot/review.md)封主表与附页，核对两人原始引文和具体语义，保留所有未知。
+
+[P6 持续判断与正式三臂](../experiments/v0.5/v05-p6-research-continuity-offline-20261227.md)完成离线验收。按[复算入口](../../experiments/v0.5/p6_decision_offline/README.md)在新临时目录检查脚本演练。预置的第二次 H 故障是测试终点，不计代理故障。24 行表未绑定真实执行树，不能作为实跑命令。真实批分开统计本人改判、跨角色核验、放弃者发表与后继使用。
 
 [P6 自主反证与接收对照](../experiments/v0.5/v05-p6-falsification-postrun-20261227.md)已按条件排程结束，双评封存。按[只读复算](../../experiments/v0.5/p6_falsification_review/README.md)重核 execution_stop、conditional_schedule_complete、16 位原表、选材、实际交付、计量及原始票。09–16 全部为 no_eligible_publication，保留全表 incomplete，不能补派或算作复用失败。禁止重探针、准备、续跑或重建评审阶段。
 

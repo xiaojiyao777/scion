@@ -1,6 +1,6 @@
 # Scion 当前状态
 
-2026-12-27 北京时间 · `codex/v0.5-dev` · [任务](../../TASK.md) · [阶段复盘](../planning/v0.5/v05-research-review-and-p6-next-20261213.md) · [设计索引](../../design/v0.5/README.md)
+2026-12-28 北京时间 · `codex/v0.5-dev` · [任务](../../TASK.md) · [阶段复盘](../planning/v0.5/v05-research-review-and-p6-next-20261213.md) · [设计索引](../../design/v0.5/README.md)
 
 ## 当前验收
 
@@ -15,7 +15,9 @@ v0.4 机制阶段已收官，`v0.4` 指向 `eb339d32`，经 `6befa390` 合入 `m
 
 ## 当前准备与待证事项
 
-[P6 持续判断、H→C 实测和自主发表](../experiments/v0.5/v05-p6-research-continuity-offline-20261227.md)完成离线验证。两题三臂均以脚本回答通过真实隔离首筛和下一 H 检查。旧批 13 组交接均无 C 读全任一件的记录。02、08 可核同预算，02 实测和送筛稿不同。旧案没有新增公开判断或可估的接收效应。[24 行离线分配](../../experiments/v0.5/p6_decision_offline/README.md)仅作下一次公开 pilot 准备，未派发真实生成。E3、E4 不变。
+[P6 研究判断延续公开 pilot](../experiments/v0.5/v05-p6-decision-pilot-launch-20261228.md)已于 12 月 28 日 08:06:53 启动。运行版 `898784a8`，控制版 `e590a2ae`。24 槽，gpt-6.2-sol / high，2,880 次研究上限另加一次探针，30 小时串行上限。探针和首槽生成已通过。终态后独立双评，按原主分规划正式样本量，另报实测后改变解释与行动的证据。E3、E4 不变。
+
+[P6 持续判断、H→C 实测和自主发表](../experiments/v0.5/v05-p6-research-continuity-offline-20261227.md)完成离线验证。两题三臂均以脚本回答通过真实隔离首筛和下一 H 检查。旧批 13 组交接均无 C 读全任一件的记录。02、08 可核同预算，02 实测和送筛稿不同。旧案没有新增公开判断或可估的接收效应。[24 行离线分配](../../experiments/v0.5/p6_decision_offline/README.md)为该次离线准备，与上述真实派发分列。E3、E4 不变。
 
 [P6 新订单自主反证双评](../experiments/v0.5/v05-p6-falsification-postrun-20261227.md)已封存。gpt-6.2-sol / high，八位作者，372 次研究生成加一次探针。六份首筛、两次结案，八次均有据。03 在提示侧自选变体区分两说，G 1/8，本人预期被推翻、改判及严格同链 Q/R/L 均 0/8。07 修正测试，06 正式延续旧 H 依据。一次 C 自然放弃未发表，八个后继因无资格留空，接收效应不可估。原始 16 位表仍 incomplete，条件排程已完成。[逐槽与复算](../../experiments/v0.5/p6_falsification_review/README.md)仅供只读复核。本批不改变 E3 或 E4。
 

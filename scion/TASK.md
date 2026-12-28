@@ -1,6 +1,6 @@
 # Scion v0.5 当前任务
 
-2026-12-27 北京时间 · [当前证据](docs/status/current-state.md) · [机制复盘和验证设计](docs/planning/v0.5/v05-research-review-and-p6-next-20261213.md) · [分层验收](design/v0.5/v0.5-research-mechanism-acceptance.md)
+2026-12-28 北京时间 · [当前证据](docs/status/current-state.md) · [机制复盘和验证设计](docs/planning/v0.5/v05-research-review-and-p6-next-20261213.md) · [分层验收](design/v0.5/v0.5-research-mechanism-acceptance.md)
 
 **让 agent 围绕一个持续的算法问题，自主观察、实验、修正解释，再提交正式 H/C。** 有证据的无候选结论同样保留。长期目标是完整算法在独立问题人口上保有相对于明确基线的改进。CVRP 原 B0 目标仍待证。
 
@@ -12,7 +12,7 @@
 
 [研究判断延续与正式对照](docs/experiments/v0.5/v05-p6-research-continuity-offline-20261227.md)已完成[设计](design/v0.5/v0.5-p6-research-continuity.md)、实现和离线验证。两题六槽用脚本回答走完真实隔离首筛与下一 H。本人选择笔记回读，C 可自取获准的整组实测，放弃理由仍由作者自愿发表。旧批 13 组交接均无 C 读全任一件的记录。保留旧结论，未开真实队列。
 
-**下一项准备正式 P6 的新公开 pilot。** [离线矩阵及补充评审表](experiments/v0.5/p6_decision_offline/README.md)已核 8 组三臂、24 行、2,880 次生成和 30 小时串行上限。另行冻结真实树、模型供给、题池与隔离、预算与停止、逐组容量及双评。保留 E3 最早合格结论，另追踪首次判断之后的实际决策。按新 pilot 估算正式样本量，不能沿用旧批 300 槽。调查专属选项分开验证。
+**[P6 24 槽公开 pilot](docs/experiments/v0.5/v05-p6-decision-pilot-launch-20261228.md)已按[冻结方案](experiments/v0.5/p6_decision_pilot/README.md)启动。** 以原始终态和 24 行处置为准，禁止重启或补位。终态后独立双评，先封最早合格结论，另核首次判断之后实测、实收、修正解释与后续实际行动。按原主分和未知项规划正式样本量。不得沿用旧批 300 槽。
 
 ## 下一项可证伪工作
 
