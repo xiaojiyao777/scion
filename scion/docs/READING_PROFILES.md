@@ -4,7 +4,7 @@
 
 |任务|从这里开始|何时继续深入|
 |---|---|---|
-|P6 判断延续公开 pilot|[冻结与启动](experiments/v0.5/v05-p6-decision-pilot-launch-20261228.md)、[控制与输入](../experiments/v0.5/p6_decision_pilot/README.md)|先核 24 行处置及[留存](../experiments/v0.5/p6_decision_pilot/storage.md)，终态后按[双评标准](../experiments/v0.5/p6_decision_pilot/review.md)分查主分、后续改判与样本量|
+|P6 判断延续公开 pilot|[终态与双评](experiments/v0.5/v05-p6-decision-pilot-postrun-20261228.md)、[冻结与启动](experiments/v0.5/v05-p6-decision-pilot-launch-20261228.md)|核[留存](../experiments/v0.5/p6_decision_pilot/storage.md)与[双评标准](../experiments/v0.5/p6_decision_pilot/review.md)。分查原主分、后续改判和保守规划上界|
 |P6 持续判断与正式三臂准备|[验收与下一项](experiments/v0.5/v05-p6-research-continuity-offline-20261227.md)、[机制与原终点](../design/v0.5/v0.5-p6-research-continuity.md)|分查[跨角色物证](../experiments/v0.5/p6_cross_role_offline/README.md)、[自愿发表和接收](../experiments/v0.5/p6_publication_offline/README.md)与[正式演练](../experiments/v0.5/p6_decision_offline/README.md)。旧批不重评。脚本不作实证票|
 |P6 自主反证与新单接收对照|[结果与下一步](experiments/v0.5/v05-p6-falsification-postrun-20261227.md)、[预注册及启动](experiments/v0.5/v05-p6-falsification-launch-20261227.md)|查[逐卷见证与分歧](../experiments/v0.5/p6_falsification_review/witnesses.md)、[执行与留存](../experiments/v0.5/p6_falsification_review/terminal.md)和[材料资格](../experiments/v0.5/p6_falsification_live/pair.md)。分开核验区分实验、本人改判、修正测试、公开判断资格及接收机会|
 |P6 实现诊断、反证机会、公开判断传播|[三项设计](../design/v0.5/v0.5-p6-evidence-calibration.md)、[校准与后续判据](experiments/v0.5/v05-p6-evidence-calibration-20261227.md)|分别查[新双评](../experiments/v0.5/p6_revision_calibration/README.md)、[订单及读取失败](../experiments/v0.5/p6_discrimination/README.md)、[自然发表与脚本接收](../experiments/v0.5/p6_note_reception/README.md)。开发题已曝光|

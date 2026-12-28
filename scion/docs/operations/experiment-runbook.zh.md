@@ -4,7 +4,7 @@
 
 2026-12-28 北京时间 · [项目入口](../../../AGENTS.md) · [当前状态](../status/current-state.md) · [实验索引](../experiments/v0.5/README.md)
 
-[P6 新公开 pilot](../experiments/v0.5/v05-p6-decision-pilot-launch-20261228.md)已启动。只读 `bash scion/experiments/v0.5/p6_decision_pilot/driver.sh --status`，检查 tmux、24 行处置、终态和[空间留存](../../experiments/v0.5/p6_decision_pilot/storage.md)。不重启、不重试、不重复探针。[终态检查与一次性评审交接](../experiments/v0.5/v05-p6-decision-pilot-launch-20261228.md#首槽结算与终态后的单次任务)已安排，先查三个进程及实际输出，勿重复制卷、派评。终态和退出均确认后按[预注册双评](../../experiments/v0.5/p6_decision_pilot/review.md)封主表与附页，核对两人原始引文和具体语义，保留所有未知。
+[P6 24 槽公开 pilot](../experiments/v0.5/v05-p6-decision-pilot-postrun-20261228.md)研究与双评均已结束。三个进程均已退出。按[原启动记录](../experiments/v0.5/v05-p6-decision-pilot-launch-20261228.md)只读核对终态、24 行处置、四份封卷、引文审计和规划结果。不得重启、补位、重复探针、制卷或派评。
 
 [P6 持续判断与正式三臂](../experiments/v0.5/v05-p6-research-continuity-offline-20261227.md)完成离线验收。按[复算入口](../../experiments/v0.5/p6_decision_offline/README.md)在新临时目录检查脚本演练。预置的第二次 H 故障是测试终点，不计代理故障。24 行表未绑定真实执行树，不能作为实跑命令。真实批分开统计本人改判、跨角色核验、放弃者发表与后继使用。
 
