@@ -26,3 +26,18 @@ bash scion/experiments/v0.5/p6_decision_pilot/driver.sh --status
 执行目录为 `/home/clawd/research/scion-experiments/v05-p6-decision-pilot-sol62-20261228/operator/execution`。确认进程退出、`batch-terminal.json` 与 `results.json` 的全部 24 个处置相符、无活动槽后，核对每槽终态、原件、调用、正式阶段和留存。不能根据 pane 或日志末行判定成功。不得重跑探针、补位或把私有副本注入研究。
 
 此后才可按[双评合同](../../../experiments/v0.5/p6_decision_pilot/review.md)用[制卷脚本](../../../experiments/v0.5/p6_decision_pilot/review_packet.py)和[封卷复核脚本](../../../experiments/v0.5/p6_decision_pilot/review_settle.py)处理独立评审。主表按最早合格判断独立评分。附页另从首次外显判断起，追踪测前预期、实际区分力、收到结果、明确修正解释和其后生效的行动。分别列本人、跨角色和跨 attempt，保留两人初票、猜组、分歧、无机会和未知。只由主表计算每层 m，附页不改原终点。P6 正式样本量待两份独立评审、逐项语义对账和原件核验后才可确定。E3 与 E4 尚未通过。
+
+## 首槽结算与终态后的单次任务
+
+08:21:59 [首槽原账](/home/clawd/research/scion-experiments/v05-p6-decision-pilot-sol62-20261228/operator/execution/01.json)记录 40/48 次调用、4/4 正式阶段、230 次隔离求解完成。两处终态一致，轨迹与准入相符，捕获与槽末副本核对没有报错。08:25 第二槽已开始，尚无批次终态或研究评审。正式求解次数不计作研究者实收或改判。
+
+两个只在本批生效的后台任务在研究进程之外，均未改变冻结版本、顺序、配额或研究输入。使用下列命令检查三者状态。
+
+```bash
+tmux list-panes -a -F '#{session_name} dead=#{pane_dead} status=#{pane_dead_status}' | grep 'scion-v05-p6-decision-'
+```
+
+- `scion-v05-p6-decision-terminal-20261228` 运行[终态检查](/home/clawd/research/scion-experiments/v05-p6-decision-preflight-20261228/terminal-only.py)。仅等控制进程退出，再核 24 行结算、留存记录和盲号。只在独立评审根 `/home/clawd/research/scion-experiments/v05-p6-decision-review-20261228` 新建一次只读盲卷。原件清单或容量检查失败时保留失败，禁止把残卷交评。
+- `scion-v05-p6-decision-review-20261228` 运行[一次性评审交接](/home/clawd/research/scion-experiments/v05-p6-decision-preflight-20261228/after-terminal.py)。等制卷进程退出后再核终态、无活动槽、已启动样本、盲包权限、磁盘和未开始评审。届时用本机独立 Codex 任务按[主持规约](/home/clawd/research/scion-experiments/v05-p6-decision-preflight-20261228/chair.md)组织两位全新上下文评审。工作区仅为评审根，禁止恢复研究或打开新矩阵。评审使用开发侧 Codex 会话，不经 Scion 实验路由，不计入研究调用。双评在同一主机逻辑隔离。两位可共用基础模型，来源和猜组须披露。
+- [三项模拟测试](/home/clawd/research/scion-experiments/v05-p6-decision-preflight-20261228/test_followup.log)核活动批次不得启动、已交接不得再领、调用失败保留状态。本机只核了 CLI 版本、登录状态、沙箱与评审脚本导入。真实评审能否完成仍取决于届时的本机会话、可用额度与评审独立性。禁止重复调度。若制卷或接续失败，先查同一预检目录的 `terminal-only.log`、`review-watch.log`、`chair-started.json`、`chair-exit.json` 和评审根的 `blocked.md`，只补核未完成的离线环节，保留已有原票。
+- 完成以评审根的两份主表与两份附页原票、`alignment.json`、`audit.json`、`decisions.json`、`pilot.json` 与 `final-report.md` 为依据。尚未产出时不能引用预期数值。核实后再同步项目状态与后续正式研究条件。

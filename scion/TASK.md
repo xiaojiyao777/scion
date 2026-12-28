@@ -12,7 +12,7 @@
 
 [研究判断延续与正式对照](docs/experiments/v0.5/v05-p6-research-continuity-offline-20261227.md)已完成[设计](design/v0.5/v0.5-p6-research-continuity.md)、实现和离线验证。两题六槽用脚本回答走完真实隔离首筛与下一 H。本人选择笔记回读，C 可自取获准的整组实测，放弃理由仍由作者自愿发表。旧批 13 组交接均无 C 读全任一件的记录。保留旧结论，未开真实队列。
 
-**[P6 24 槽公开 pilot](docs/experiments/v0.5/v05-p6-decision-pilot-launch-20261228.md)已按[冻结方案](experiments/v0.5/p6_decision_pilot/README.md)启动。** 以原始终态和 24 行处置为准，禁止重启或补位。终态后独立双评，先封最早合格结论，另核首次判断之后实测、实收、修正解释与后续实际行动。按原主分和未知项规划正式样本量。不得沿用旧批 300 槽。
+**[P6 24 槽公开 pilot](docs/experiments/v0.5/v05-p6-decision-pilot-launch-20261228.md)已按[冻结方案](experiments/v0.5/p6_decision_pilot/README.md)启动。** 以原始终态和 24 行处置为准，禁止重启或补位。[终态和评审任务](docs/experiments/v0.5/v05-p6-decision-pilot-launch-20261228.md#首槽结算与终态后的单次任务)已安排，先查运行与封卷状态，避免重复派评。终态后独立双评，先封最早合格结论，另核首次判断之后实测、实收、修正解释与后续实际行动。按原主分和未知项规划正式样本量。不得沿用旧批 300 槽。
 
 ## 下一项可证伪工作
 
