@@ -4,6 +4,7 @@
 
 |任务|从这里开始|何时继续深入|
 |---|---|---|
+|P6 六槽订单与解释边界|[冻结与执行](experiments/v0.5/v05-p6-scope-launch-20261229.md)、[研究设计](../experiments/v0.5/p6_scope_live/design.md)|[操作说明](../experiments/v0.5/p6_scope_live/README.md)与[双评标准](../experiments/v0.5/p6_scope_review/review.md)。分开看主动发现、指定条件和 H→C。|
 |P6 同稿后续订单与反证|[机制与验收](../design/v0.5/v0.5-p6-boundary.md)、[两题离线结果](experiments/v0.5/v05-p6-boundary-offline-20261229.md)|查[H→C 交接](../experiments/v0.5/p6_boundary/continuity.md)、[八条脚本与实物负控](../experiments/v0.5/p6_boundary/README.md)。区分自选发现、反向实收与脚本响应。|
 |P6 八槽公开诊断|[双评与分析](experiments/v0.5/v05-p6-choice-factorial-postrun-20261229.md)、[执行与校准](experiments/v0.5/v05-p6-choice-factorial-launch-20261229.md)|核[独立评审口径](../experiments/v0.5/p6_choice_factorial/review.md)与[对照复算](../experiments/v0.5/p6_choice_factorial_review/README.md)，分开看获准、反证实收和自主改判|
 |P6 实测和提交选择|[时序复算](experiments/v0.5/v05-p6-ready-audit-20261229.md)、[角色投影](../experiments/v0.5/p6_hypothesis_transfer/README.md)、[离线验收](experiments/v0.5/v05-p6-research-choice-offline-20261229.md)|查[私有附言和公开配对](../design/v0.5/v0.5-p6-research-choice.md)与[评价标准](../design/v0.5/v0.5-p6-research-decision-assessment.md)。分开核对合法提交、按证据取舍、本人改判和对不同结果的反应|

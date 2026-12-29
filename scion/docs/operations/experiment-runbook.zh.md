@@ -4,6 +4,8 @@
 
 2026-12-29 北京时间 · [项目入口](../../../AGENTS.md) · [当前状态](../status/current-state.md) · [实验索引](../experiments/v0.5/README.md)
 
+[P6 六槽公开订单](../experiments/v0.5/v05-p6-scope-launch-20261229.md)使用[一次性串行流程](../../experiments/v0.5/p6_scope_live/README.md)。运行中只读 `scope_close.py --status`，不改冻结文件。任何停批不重派。以六行终态和 `--audit` 为准。外层在终态后自动对账并尝试生成独立初卷，查准备区的 live.log、close.log 和 exit.code。只在核实两份初卷和原表一致后按[两阶段规则](../../experiments/v0.5/p6_scope_review/review.md)安排独立读者。不得据自动制卷推断双评已完成。
+
 [同稿后续订单的离线验收](../experiments/v0.5/v05-p6-boundary-offline-20261229.md)已完成。按[只读复核](../../experiments/v0.5/p6_boundary/README.md)对账脚本矩阵、反向检查页与旧槽交接。复现用新空目录。不得把内存交换的页当原件、给旧槽补评，或把微型首筛计入正式样本。
 
 [P6 八槽公开诊断](../experiments/v0.5/v05-p6-choice-factorial-postrun-20261229.md)已结算并独立双评。按[复算说明](../../experiments/v0.5/p6_choice_factorial_review/README.md)只读核对八行、封卷和逐槽物证。不要再次准备、探针、派发、制卷或补位。保留首次演练因评审说明改动触发的硬停记录和两个局部校准失败。

@@ -29,3 +29,9 @@
 [第二轮演练](/home/clawd/research/scion-experiments/v05-p6-scope-stage-20261229/carrier02)完整结算六行，首次两行交首筛，其余四行放弃后由后继 H 结束。79 次脚本作答，真实生成与探针均为零。独立重算的 30 次公开求解、30 次检查和 24 页完整配对反馈与原件一致，每位 C 的首稿都在可交状态经历主单和后续复测。开放条件的脚本也预先指定了变化，不能据此判断自主性。
 
 [本轮程序与制卷](/home/clawd/research/scion-experiments/v05-p6-scope-stage-20261229/test-02.log)通过 79 项，静态检查与格式检查通过。旧批次[首次回归](/home/clawd/research/scion-experiments/v05-p6-scope-stage-20261229/regression.log)通过 147 项，四个停批场景在模拟故障前先命中旧批 6 GiB 余量限制。保留失败记录，将 pytest 已标记清理的两份临时副本分别压缩，逐件对比一致后移除临时展开件。未动研究原件或降低门槛。[原配置复跑](/home/clawd/research/scion-experiments/v05-p6-scope-stage-20261229/regression-02.log)通过 151 项。
+
+## 实际启动
+
+实验程序、双评量表和题方校准锁定 8169c538890159f532eccf45f7df6b57badac893。[准备记录](/home/clawd/research/scion-experiments/v05-p6-scope-stage-20261229/frozen/preparation.json)含逐行分配、历史排除、校准和二次演练复算。六个位置全部从空白研究库出发。准备阶段无生成。启动时可用 6.95 GiB、约 2927 万个 inode。
+
+[批次记录](/home/clawd/research/scion-experiments/v05-p6-scope-sol62-20261229/operator/execution)北京时间 2026-12-29 23:06:23 开表，路由与一次生成探针成功，23:06:28 派出首槽。首槽已实收 gpt-6.2-sol 的 H 请求反馈。整批最晚至次日 02:06:23，按实际计时和硬停条件先到者结算。启动与终态分别记载。启动成功不代表获得反证机会。
