@@ -2,9 +2,9 @@
 
 ## v0.5 运行与恢复
 
-2026-12-29 北京时间 · [项目入口](../../../AGENTS.md) · [当前状态](../status/current-state.md) · [实验索引](../experiments/v0.5/README.md)
+2026-12-30 北京时间 · [项目入口](../../../AGENTS.md) · [当前状态](../status/current-state.md) · [实验索引](../experiments/v0.5/README.md)
 
-[P6 六槽公开订单](../experiments/v0.5/v05-p6-scope-launch-20261229.md)使用[一次性串行流程](../../experiments/v0.5/p6_scope_live/README.md)。运行中只读 `scope_close.py --status`，不改冻结文件。任何停批不重派。以六行终态和 `--audit` 为准。外层在终态后自动对账并尝试生成独立初卷，查准备区的 live.log、close.log 和 exit.code。只在核实两份初卷和原表一致后按[两阶段规则](../../experiments/v0.5/p6_scope_review/review.md)安排独立读者。不得据自动制卷推断双评已完成。
+[P6 六槽订单](../experiments/v0.5/v05-p6-scope-postrun-20261230.md)已完整结算、两读封卷。按[只读复核](../experiments/v0.5/v05-p6-scope-postrun-20261230.md#只读复核)检查原件、两份独立票和 04 的输入、实收与复测。不要重新准备、探针、派发、制卷或改票。保留甲首份终票的引用格式拒绝和更正，以及 04 已更正输入未重新测量、评审投影缺项的证据。
 
 [同稿后续订单的离线验收](../experiments/v0.5/v05-p6-boundary-offline-20261229.md)已完成。按[只读复核](../../experiments/v0.5/p6_boundary/README.md)对账脚本矩阵、反向检查页与旧槽交接。复现用新空目录。不得把内存交换的页当原件、给旧槽补评，或把微型首筛计入正式样本。
 

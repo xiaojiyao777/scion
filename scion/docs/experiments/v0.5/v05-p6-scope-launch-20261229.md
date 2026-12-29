@@ -35,3 +35,5 @@
 实验程序、双评量表和题方校准锁定 8169c538890159f532eccf45f7df6b57badac893。[准备记录](/home/clawd/research/scion-experiments/v05-p6-scope-stage-20261229/frozen/preparation.json)含逐行分配、历史排除、校准和二次演练复算。六个位置全部从空白研究库出发。准备阶段无生成。启动时可用 6.95 GiB、约 2927 万个 inode。
 
 [批次记录](/home/clawd/research/scion-experiments/v05-p6-scope-sol62-20261229/operator/execution)北京时间 2026-12-29 23:06:23 开表，路由与一次生成探针成功，23:06:28 派出首槽。首槽已实收 gpt-6.2-sol 的 H 请求反馈。整批最晚至次日 02:06:23，按实际计时和硬停条件先到者结算。启动与终态分别记载。启动成功不代表获得反证机会。
+
+[终态与双评](v05-p6-scope-postrun-20261230.md)已另记。六槽结算，禁止重新派发。

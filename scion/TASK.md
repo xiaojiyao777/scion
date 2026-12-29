@@ -1,12 +1,12 @@
 # Scion v0.5 当前任务
 
-2026-12-29 北京时间 · [当前证据](docs/status/current-state.md) · [机制复盘和验证设计](docs/planning/v0.5/v05-research-review-and-p6-next-20261213.md) · [分层验收](design/v0.5/v0.5-research-mechanism-acceptance.md)
+2026-12-30 北京时间 · [当前证据](docs/status/current-state.md) · [机制复盘和验证设计](docs/planning/v0.5/v05-research-review-and-p6-next-20261213.md) · [分层验收](design/v0.5/v0.5-research-mechanism-acceptance.md)
 
 **让 agent 围绕一个持续的算法问题，自主观察、实验、修正解释，再提交正式 H/C。** 有证据的无候选结论同样保留。长期目标是完整算法在独立问题人口上保有相对于明确基线的改进。CVRP 原 B0 目标仍待证。
 
 ## 当前执行与下一项核验
 
-[P6 六槽订单诊断](docs/experiments/v0.5/v05-p6-scope-launch-20261229.md)已冻结并启动，真实探针成功。将两槽主动发现、四槽指定条件响应和全六槽 H→C 承接分开核验。禁止补跑和提前判读。
+[P6 六槽订单双评](docs/experiments/v0.5/v05-p6-scope-postrun-20261230.md)已封卷。三份 C 开发测试可核 H 命题的承接与执行。两份开放任务无自主推翻本人预期的共同见证。四份指定任务中，仅一份在仍可交时实测指定订单且方向符合预期。零反证机会，条件响应率不可估。保留全部原票、误转写、失败与结案。不续跑。
 
 [P6 同一合格稿的后续订单对照](docs/experiments/v0.5/v05-p6-boundary-offline-20261229.md)已完成离线验收。两题都能在保留提交权时得到相反证据。八条轨迹由脚本作答，四条直接提交、四条改判后换稿复测。八次微型首筛均未过质量。H 经公开笔记到 C 采纳与实测的交接路径可核。自主性和真实继承率仍待验证。
 
@@ -14,7 +14,7 @@
 
 ## 下一项可证伪工作
 
-核六行终态、原件及实际交付后，按[独立双评](experiments/v0.5/p6_scope_review/review.md)先锁定作者测前命题与采纳，再核本人实收反证、仍有选择、修正理由与更晚的行动。零机会时响应率不可估。保留 [V3 权限](design/scion-architecture-v3.md)、原有 veto 和自主提交。不按[旧 pilot](docs/experiments/v0.5/v05-p6-decision-pilot-postrun-20261228.md)规划上界直接扩大样本。
+先用 [04 的旧输入和新输入](docs/experiments/v0.5/v05-p6-scope-postrun-20261230.md#04-给出的具体故障)复核 H 到 C 的实测条件。验证能否区分作者已修正订单、旧结果仍绑定原输入、后继实际重新测量。核对 02、03、05 的正确复用、可交时实测、有据主动结束负控。追查同一条件多次匹配时的离线投影遗漏。另行设计测前承诺后才出现普通后续单的研究，保留开放组、[V3 权限](design/scion-architecture-v3.md)、原生否决和即时提交，先离线审查。暂不按旧 pilot 的规划上界扩大样本。
 
 ## 既往研究与待证事项
 
