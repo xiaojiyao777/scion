@@ -49,6 +49,12 @@ current H/C scope. A writer may request a first page of their own note. C may
 read the three already selected public records of one handed-over measurement
 together. Both are optional and charged. Neither changes the formal lifecycle.
 
+The [2026-12-29 C options](v0.5/v0.5-p6-research-choice.md) allow a private,
+bounded comment on an ordinary action and a separately enabled comparison of
+the current base and draft with existing public tools. Both are optional.
+An accepted ready still exports the exact tested draft immediately. The
+comparison neither runs nor overrides a development check.
+
 V3 is the sole architecture authority for component ownership and control
 boundaries. This addendum records the smaller v0.4 runtime selected after the
 warehouse/CVRP experiment audit. It prevents old implementation examples from
