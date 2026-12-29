@@ -4,6 +4,7 @@
 
 |任务|从这里开始|何时继续深入|
 |---|---|---|
+|P6 八槽公开诊断|[双评与分析](experiments/v0.5/v05-p6-choice-factorial-postrun-20261229.md)、[执行与校准](experiments/v0.5/v05-p6-choice-factorial-launch-20261229.md)|核[独立评审口径](../experiments/v0.5/p6_choice_factorial/review.md)与[对照复算](../experiments/v0.5/p6_choice_factorial_review/README.md)，分开看获准、反证实收和自主改判|
 |P6 实测和提交选择|[时序复算](experiments/v0.5/v05-p6-ready-audit-20261229.md)、[角色投影](../experiments/v0.5/p6_hypothesis_transfer/README.md)、[离线验收](experiments/v0.5/v05-p6-research-choice-offline-20261229.md)|查[私有附言和公开配对](../design/v0.5/v0.5-p6-research-choice.md)与[评价标准](../design/v0.5/v0.5-p6-research-decision-assessment.md)。分开核对合法提交、按证据取舍、本人改判和对不同结果的反应|
 |P6 判断延续公开 pilot|[终态与双评](experiments/v0.5/v05-p6-decision-pilot-postrun-20261228.md)、[冻结与启动](experiments/v0.5/v05-p6-decision-pilot-launch-20261228.md)|核[留存](../experiments/v0.5/p6_decision_pilot/storage.md)与[双评标准](../experiments/v0.5/p6_decision_pilot/review.md)。分查原主分、后续改判和保守规划上界|
 |P6 持续判断与正式三臂准备|[验收与下一项](experiments/v0.5/v05-p6-research-continuity-offline-20261227.md)、[机制与原终点](../design/v0.5/v0.5-p6-research-continuity.md)|分查[跨角色物证](../experiments/v0.5/p6_cross_role_offline/README.md)、[自愿发表和接收](../experiments/v0.5/p6_publication_offline/README.md)与[正式演练](../experiments/v0.5/p6_decision_offline/README.md)。旧批不重评。脚本不作实证票|

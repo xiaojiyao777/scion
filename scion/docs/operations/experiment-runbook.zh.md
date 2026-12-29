@@ -4,6 +4,8 @@
 
 2026-12-29 北京时间 · [项目入口](../../../AGENTS.md) · [当前状态](../status/current-state.md) · [实验索引](../experiments/v0.5/README.md)
 
+[P6 八槽公开诊断](../experiments/v0.5/v05-p6-choice-factorial-postrun-20261229.md)已结算并独立双评。按[复算说明](../../experiments/v0.5/p6_choice_factorial_review/README.md)只读核对八行、封卷和逐槽物证。不要再次准备、探针、派发、制卷或补位。保留首次演练因评审说明改动触发的硬停记录和两个局部校准失败。
+
 [12 月 29 日复盘与校准](../experiments/v0.5/v05-p6-research-choice-offline-20261229.md)仅对旧原件只读复算，在新目录跑脚本。不要把示例票送进原结算，不要按旧主分规划上界启动正式研究。下方列出新增的[C 选项](#c-的研究选择)。
 
 [P6 24 槽公开 pilot](../experiments/v0.5/v05-p6-decision-pilot-postrun-20261228.md)研究与双评均已结束。三个进程均已退出。按[原启动记录](../experiments/v0.5/v05-p6-decision-pilot-launch-20261228.md)只读核对终态、24 行处置、四份封卷、引文审计和规划结果。不得重启、补位、重复探针、制卷或派评。
