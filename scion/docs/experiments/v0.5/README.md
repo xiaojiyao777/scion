@@ -2,6 +2,7 @@
 
 [当前状态](../../status/current-state.md) · [机制复盘和下一次诊断](../../planning/v0.5/v05-research-review-and-p6-next-20261213.md)
 
+- [P6 研究选择与评价校准](v05-p6-research-choice-offline-20261229.md)含[即时提交复盘](v05-p6-ready-audit-20261229.md)、[H 到 C 交接](../../../experiments/v0.5/p6_hypothesis_transfer/README.md)与两题离线验证。两开关默认关闭，旧票不重评。
 - [P6 24 槽公开 pilot 终态与双评](v05-p6-decision-pilot-postrun-20261228.md)及[冻结与启动](v05-p6-decision-pilot-launch-20261228.md)。23/24 共同支持最早判断，0/24 严格改判链，252 槽仅作规划上界。
 - [P6 判断延续、H→C 证据与三臂离线验收](v05-p6-research-continuity-offline-20261227.md)核对旧批 13 组交接、自主发表与接收。两题脚本完成隔离首筛与下一 H。[公开 pilot 离线分配和评审准备](../../../experiments/v0.5/p6_decision_offline/README.md)未派发真实生成。
 - [P6 新订单自主反证双评](v05-p6-falsification-postrun-20261227.md)及[冻结与启动](v05-p6-falsification-launch-20261227.md)。8 位作者中 1 位自选实验区分两说，严格同链 0/8。1 次自然放弃未发表，4 对后继资格不满足。[逐槽与复算](../../../experiments/v0.5/p6_falsification_review/README.md)保留真实失败与两阶段原票。

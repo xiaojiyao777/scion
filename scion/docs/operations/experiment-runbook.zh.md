@@ -2,7 +2,9 @@
 
 ## v0.5 运行与恢复
 
-2026-12-28 北京时间 · [项目入口](../../../AGENTS.md) · [当前状态](../status/current-state.md) · [实验索引](../experiments/v0.5/README.md)
+2026-12-29 北京时间 · [项目入口](../../../AGENTS.md) · [当前状态](../status/current-state.md) · [实验索引](../experiments/v0.5/README.md)
+
+[12 月 29 日复盘与校准](../experiments/v0.5/v05-p6-research-choice-offline-20261229.md)仅对旧原件只读复算，在新目录跑脚本。不要把示例票送进原结算，不要按旧主分规划上界启动正式研究。下方列出新增的[C 选项](#c-的研究选择)。
 
 [P6 24 槽公开 pilot](../experiments/v0.5/v05-p6-decision-pilot-postrun-20261228.md)研究与双评均已结束。三个进程均已退出。按[原启动记录](../experiments/v0.5/v05-p6-decision-pilot-launch-20261228.md)只读核对终态、24 行处置、四份封卷、引文审计和规划结果。不得重启、补位、重复探针、制卷或派评。
 
@@ -110,6 +112,11 @@ df -i .
 遇到分析 `INPUT_INVALID`，先查下一次请求的 `public_observation.tool_results`。若有 `limit_violations`，对照 `requested` 和 `maximum`。原件字节 `raw_input_bytes` 包含每次重复，编码后 `encoded_input_bytes` 包含按引用合并的 Base64 数据、键和 JSON 开销。两者各受相同上限。调整墙钟或输出配额不改变输入大小。引用错误无大小信息，其他输入错误也不能从原因码推断为超限。不要替研究者改样本或重发。见[两题离线复核](../experiments/v0.5/v05-p6-delivery-offline-20261214.md)。
 
 ## C 的研究选择
+
+[提交前的可选研究](../../design/v0.5/v0.5-p6-research-choice.md)适用于已有 C 普通轮，正式与调查模式均可独立开启。旧配置不变。两项均不产生提交义务。
+
+- `--code-research-limits` 的 `max_decision_note_chars` 默认为 0。设为 1–2000 后，C 可在已提供的 revise、test_patch、observe、ready 动作顶层带 `decision_note`。查原响应与后续本人用户区。成功 ready 当场结束，不能要求下一轮回读。私有文字不会自动发表。
+- `--public-research` 的 `paired_observations=true` 要求 O、`matched_observations`、`checker_readback`。C 有稿后可选 observe 的 `compare_sources`，按 `first_role` 顺序各调用一次 subject_run，分别自动读取一页 checker。动作上限四，主体和检查各二。对照两份原生请求及实物和下一成功请求中 `runs` 的两份读取页。若 `PAIR_INCOMPLETE`，先查哪一侧实际执行、是否截断，缺页或状态不可作完整对照。停止时保留已执行部分，不重开终态。只读复核必须按对应版本解析。
 
 采用[代码决定扩展](../planning/v0.5/v05-p6-code-choice-design-20261214.md)时，在 `--public-research` 指向的配置内分别记录下列布尔值。省略均为 false。启用任一要求 `public_observation_enabled=true`、`--run-intent investigation` 和正的 `--formal-stage-limit`。M 独立。类型错误、缺少 O 或运行模式不合适会在派发前报 `OBS_CONFIG_INVALID`。旧批按其原配置复核。
 

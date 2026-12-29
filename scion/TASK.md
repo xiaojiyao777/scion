@@ -1,20 +1,24 @@
 # Scion v0.5 当前任务
 
-2026-12-28 北京时间 · [当前证据](docs/status/current-state.md) · [机制复盘和验证设计](docs/planning/v0.5/v05-research-review-and-p6-next-20261213.md) · [分层验收](design/v0.5/v0.5-research-mechanism-acceptance.md)
+2026-12-29 北京时间 · [当前证据](docs/status/current-state.md) · [机制复盘和验证设计](docs/planning/v0.5/v05-research-review-and-p6-next-20261213.md) · [分层验收](design/v0.5/v0.5-research-mechanism-acceptance.md)
 
 **让 agent 围绕一个持续的算法问题，自主观察、实验、修正解释，再提交正式 H/C。** 有证据的无候选结论同样保留。长期目标是完整算法在独立问题人口上保有相对于明确基线的改进。CVRP 原 B0 目标仍待证。
 
 ## 当前执行与下一项核验
+
+**[P6 24 槽公开 pilot 已完成并封卷](docs/experiments/v0.5/v05-p6-decision-pilot-postrun-20261228.md)。** 22 槽正常完成，05、06 触及单槽调用上限。最早判断共同支持 23/24，严格改判链 0/24。[主终点区分力、实测机会与识臂风险](docs/experiments/v0.5/v05-p6-research-choice-offline-20261229.md)已复核。每层 21 组、252 槽只作保守规划上界，未启动正式批。不重派研究或双评。
+
+## 下一项可证伪工作
+
+[P6 研究选择机制](design/v0.5/v0.5-p6-research-choice.md)与[决策评价](design/v0.5/v0.5-p6-research-decision-assessment.md)仅完成离线验证。在未曝光任务上先验证两种结果可辨、两种行动均合法、盲评不会从工具名称直接获知处理臂。先固定 O/M、角色可见范围和资源，分别验证附言是否仅增加表达、配对是否仅减少调用，再判断是否改善自主研究。保留原主表和严格改判，不将延迟 ready 当成进步。任何新真实研究须另行确定终点、样本、预算、停止和评审，当前不执行。
+
+## 既往研究与待证事项
 
 [新订单自主反证双评](docs/experiments/v0.5/v05-p6-falsification-postrun-20261227.md)已完成。8/8 有据处置，1/8 自主区分，0/8 本人预期冲突，0/8 严格改判链。一次自然放弃未发表，四对后继按资格未运行，复用效应不可估。[只读复核](experiments/v0.5/p6_falsification_review/README.md)保留全部票、原始失败与缺位。本批不补位、不续跑。
 
 [三项离线校准](docs/experiments/v0.5/v05-p6-evidence-calibration-20261227.md)已完成。双评确认 06、08、16 是实测后的实现诊断，未确认严格改判。南浦和另出的望津可区分两说，保留青堤不稳定、整件读取超限和前期失败。自然放弃 0/3 留下可传判断，接收作用不可估。[原分项对照](docs/experiments/v0.5/v05-p6-inquiry-postrun-20261227.md)严格继承链仍 0/12，原票与争议不变，不续跑。
 
 [研究判断延续与正式对照](docs/experiments/v0.5/v05-p6-research-continuity-offline-20261227.md)已完成[设计](design/v0.5/v0.5-p6-research-continuity.md)、实现和离线验证。两题六槽用脚本回答走完真实隔离首筛与下一 H。本人选择笔记回读，C 可自取获准的整组实测，放弃理由仍由作者自愿发表。旧批 13 组交接均无 C 读全任一件的记录。保留旧结论，未开真实队列。
-
-**[P6 24 槽公开 pilot 已完成并封卷](docs/experiments/v0.5/v05-p6-decision-pilot-postrun-20261228.md)。** 22 槽正常完成，05、06 触及单槽调用上限。最早判断共同支持 23/24，严格改判链 0/24。下一项核对主终点区分力、实测后改变行动的机会和识臂风险。每层 21 组、252 槽只作保守规划上界，未启动正式批。不重派研究或双评。
-
-## 下一项可证伪工作
 
 [第三批分段双评和原生分析](docs/experiments/v0.5/v05-p6-formal-renewal-postrun-20261226.md)已封存。A、B、C 各 100 槽，分别 66、73、74 槽获得共同支持。仅凭最早判断无法识别后续研究的改进，213 条中 194 条已在首个 H 会话表达。原人工中断继续使 E3 两项 `incomplete`。不要重新派发本批。
 
