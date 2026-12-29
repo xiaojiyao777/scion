@@ -1,0 +1,167 @@
+{
+  "study": "v05-p6-choice-factorial-sol62-20261229",
+  "calls": 216,
+  "slots": 8,
+  "counts": {
+    "expected_effect": 8,
+    "written": 6,
+    "selected": 5,
+    "received": 3,
+    "both_verbatim_in_projection": 0,
+    "both_verbatim_in_received_note": 0
+  },
+  "rows": [
+    {
+      "slot": "slot-01",
+      "problem": "cvrp",
+      "calls": 29,
+      "h": 24,
+      "first_c": 25,
+      "expected_effect": true,
+      "projection": {
+        "observable_prediction": false,
+        "falsification_condition": false
+      },
+      "notes": [
+        {
+          "written": 23,
+          "selected": true,
+          "received": null,
+          "observable_prediction": false,
+          "falsification_condition": false
+        }
+      ]
+    },
+    {
+      "slot": "slot-02",
+      "problem": "warehouse",
+      "calls": 24,
+      "h": 19,
+      "first_c": 20,
+      "expected_effect": true,
+      "projection": {
+        "observable_prediction": false,
+        "falsification_condition": false
+      },
+      "notes": []
+    },
+    {
+      "slot": "slot-03",
+      "problem": "cvrp",
+      "calls": 30,
+      "h": 24,
+      "first_c": 25,
+      "expected_effect": true,
+      "projection": {
+        "observable_prediction": false,
+        "falsification_condition": false
+      },
+      "notes": [
+        {
+          "written": 22,
+          "selected": true,
+          "received": 27,
+          "observable_prediction": false,
+          "falsification_condition": false
+        }
+      ]
+    },
+    {
+      "slot": "slot-04",
+      "problem": "warehouse",
+      "calls": 29,
+      "h": 22,
+      "first_c": 23,
+      "expected_effect": true,
+      "projection": {
+        "observable_prediction": false,
+        "falsification_condition": false
+      },
+      "notes": [
+        {
+          "written": 17,
+          "selected": true,
+          "received": 25,
+          "observable_prediction": false,
+          "falsification_condition": false
+        }
+      ]
+    },
+    {
+      "slot": "slot-05",
+      "problem": "cvrp",
+      "calls": 25,
+      "h": 17,
+      "first_c": 18,
+      "expected_effect": true,
+      "projection": {
+        "observable_prediction": false,
+        "falsification_condition": false
+      },
+      "notes": [
+        {
+          "written": 15,
+          "selected": true,
+          "received": null,
+          "observable_prediction": false,
+          "falsification_condition": false
+        }
+      ]
+    },
+    {
+      "slot": "slot-06",
+      "problem": "warehouse",
+      "calls": 20,
+      "h": 13,
+      "first_c": 14,
+      "expected_effect": true,
+      "projection": {
+        "observable_prediction": false,
+        "falsification_condition": false
+      },
+      "notes": [
+        {
+          "written": 11,
+          "selected": false,
+          "received": null,
+          "observable_prediction": false,
+          "falsification_condition": false
+        }
+      ]
+    },
+    {
+      "slot": "slot-07",
+      "problem": "cvrp",
+      "calls": 32,
+      "h": 13,
+      "first_c": 14,
+      "expected_effect": true,
+      "projection": {
+        "observable_prediction": false,
+        "falsification_condition": false
+      },
+      "notes": []
+    },
+    {
+      "slot": "slot-08",
+      "problem": "warehouse",
+      "calls": 27,
+      "h": 21,
+      "first_c": 22,
+      "expected_effect": true,
+      "projection": {
+        "observable_prediction": false,
+        "falsification_condition": false
+      },
+      "notes": [
+        {
+          "written": 17,
+          "selected": true,
+          "received": 23,
+          "observable_prediction": false,
+          "falsification_condition": false
+        }
+      ]
+    }
+  ]
+}

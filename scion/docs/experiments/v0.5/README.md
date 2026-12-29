@@ -2,6 +2,7 @@
 
 [当前状态](../../status/current-state.md) · [机制复盘和下一次诊断](../../planning/v0.5/v05-research-review-and-p6-next-20261213.md)
 
+- [P6 同稿后续订单的离线验收](v05-p6-boundary-offline-20261229.md)与[判据](../../../design/v0.5/v0.5-p6-boundary.md)。两题可在不触发否决的情况下推翻原预测。八条脚本均导出，测试用首筛均未过质量。无新增真实模型样本。
 - [P6 八槽研究选择与独立双评](v05-p6-choice-factorial-postrun-20261229.md)及[冻结与启动](v05-p6-choice-factorial-launch-20261229.md)。5 槽首次可交即提交，3 槽再测后交。两次首稿否决保留，仍可提交时的严格改判 0/8。
 - [P6 研究选择与评价校准](v05-p6-research-choice-offline-20261229.md)含[即时提交复盘](v05-p6-ready-audit-20261229.md)、[H 到 C 交接](../../../experiments/v0.5/p6_hypothesis_transfer/README.md)与两题离线验证。两开关默认关闭，旧票不重评。
 - [P6 24 槽公开 pilot 终态与双评](v05-p6-decision-pilot-postrun-20261228.md)及[冻结与启动](v05-p6-decision-pilot-launch-20261228.md)。23/24 共同支持最早判断，0/24 严格改判链，252 槽仅作规划上界。

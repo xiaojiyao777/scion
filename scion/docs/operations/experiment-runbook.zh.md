@@ -4,6 +4,8 @@
 
 2026-12-29 北京时间 · [项目入口](../../../AGENTS.md) · [当前状态](../status/current-state.md) · [实验索引](../experiments/v0.5/README.md)
 
+[同稿后续订单的离线验收](../experiments/v0.5/v05-p6-boundary-offline-20261229.md)已完成。按[只读复核](../../experiments/v0.5/p6_boundary/README.md)对账脚本矩阵、反向检查页与旧槽交接。复现用新空目录。不得把内存交换的页当原件、给旧槽补评，或把微型首筛计入正式样本。
+
 [P6 八槽公开诊断](../experiments/v0.5/v05-p6-choice-factorial-postrun-20261229.md)已结算并独立双评。按[复算说明](../../experiments/v0.5/p6_choice_factorial_review/README.md)只读核对八行、封卷和逐槽物证。不要再次准备、探针、派发、制卷或补位。保留首次演练因评审说明改动触发的硬停记录和两个局部校准失败。
 
 [12 月 29 日复盘与校准](../experiments/v0.5/v05-p6-research-choice-offline-20261229.md)仅对旧原件只读复算，在新目录跑脚本。不要把示例票送进原结算，不要按旧主分规划上界启动正式研究。下方列出新增的[C 选项](#c-的研究选择)。

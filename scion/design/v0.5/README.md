@@ -6,6 +6,7 @@
 
 ## 本轮离线设计与验收
 
+- [同一可提交稿的后续订单对照](v0.5-p6-boundary.md)分开核主动发现、面对反证的决定、H 命题的交接和 C 的实际承接。[两题离线验收](../../docs/experiments/v0.5/v05-p6-boundary-offline-20261229.md)已完成。
 - [实测后的研究选择](v0.5-p6-research-choice.md)及[评价校准](v0.5-p6-research-decision-assessment.md)分开核实测前取舍、实际提交或修订、严格改判和对相反结果的反应。[时序复盘](../../docs/experiments/v0.5/v05-p6-ready-audit-20261229.md)和[离线验收](../../docs/experiments/v0.5/v05-p6-research-choice-offline-20261229.md)说明为何保留即时 ready。
 - [研究判断与正式三臂](v0.5-p6-research-continuity.md)分别核对[本人判断](v0.5-p6-judgment-persistence.md)、[跨角色验证](v0.5-p6-cross-role-evidence.md)和[自愿发表](v0.5-p6-voluntary-publication.md)，沿用 E3 原主终点。[离线结果和正式 pilot 准备](../../docs/experiments/v0.5/v05-p6-research-continuity-offline-20261227.md)
 
