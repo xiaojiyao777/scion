@@ -197,7 +197,10 @@ class PublicResearchSession:
         if self.closed:
             raise PublicResearchStop("INTERNAL_ERROR", phase=self.phase)
         try:
+            pair = raw.get("action") == "observe" and raw.get("mode") == "compare_sources"
             with self.service.action_scope():
+                if pair:
+                    raw = matched_observations.first_request(self, raw, draft, draft_revision)
                 result = self._execute(raw, draft=draft, draft_revision=draft_revision)
                 self.persist_index()
             reason = result.get("reason_code")
@@ -209,6 +212,8 @@ class PublicResearchSession:
                 # Shared exhaustion can first become visible when the read scope closes.
                 if self.service.stopped:
                     raise PublicResearchStop("GLOBAL_RESEARCH_LIMIT", phase=self.phase)
+            if pair:
+                return matched_observations.finish_pair(self, result, draft, draft_revision)
             return result
         except (ReservationUnavailable, AnalysisInputTooLarge) as error:
             return {"action": "observe", "ok": False, "mode": error.mode, "execution": "not_started",
@@ -587,7 +592,10 @@ class PublicResearchSession:
             tool["input_schema"]["oneOf"].append(research_set.read_schema(svc.budget))
         if actions:
             max_links = svc.budget.max_collection_items if self._linked_notes else None
+            offer_pair = (matched_observations.pair_enabled(self)
+                          and "latest_draft_patch" in context.get("code_research", {}))
             schemas = action_schemas(self.phase, max_links=max_links, allow_match=self.controller.matched_observations,
+                allow_pair=offer_pair,
                 checker_readback=self.controller.checker_readback, script_readback=self.controller.script_readback,
                 note_readback=self.controller.note_readback)
             tool["input_schema"]["oneOf"].extend(s for s in schemas
@@ -625,6 +633,8 @@ class PublicResearchSession:
             match_guide = matched_observations.GUIDE
             if self.phase == "code":
                 match_guide += matched_observations.CODE_GUIDE
+                if offer_pair:
+                    match_guide += matched_observations.PAIR_GUIDE
                 if matched_observations.offers_handoff_read(self):
                     match_guide += matched_observations.READ_GUIDE
                     tool["input_schema"]["oneOf"].append({
@@ -693,7 +703,7 @@ class PublicResearchSession:
 
 
 def action_schemas(phase, *, max_links=None, checker_readback=False, script_readback=False,
-                   note_readback=False, allow_match=False):
+                   note_readback=False, allow_match=False, allow_pair=False):
     text = {"type": "string", "minLength": 1}
     integer = {"type": "integer", "minimum": 1}
     def action(name, required, optional=None):
@@ -723,9 +733,12 @@ def action_schemas(phase, *, max_links=None, checker_readback=False, script_read
     subject = {"mode": {"enum": ["subject_run"]},
                "source_role": {"enum": ["current"] if phase == "hypothesis" else ["base", "draft"]}}
     options = {"read_checker": {"type": "boolean"}} if checker_readback else None
-    subjects = [action("observe", {**subject, "input_ref": text,
-        "seed": {"type": "integer", "minimum": 0, "maximum": 2**63-1},
-        "public_args": {"type": "object"}, "limits": limits}, options)]
+    conditions = {"input_ref": text, "seed": {"type": "integer", "minimum": 0, "maximum": 2**63-1},
+                  "public_args": {"type": "object"}, "limits": limits}
+    subjects = [action("observe", {**subject, **conditions}, options)]
+    if allow_pair and phase == "code":
+        subjects.append(action("observe", {"mode": {"enum": ["compare_sources"]},
+            "first_role": {"enum": ["base", "draft"]}, **conditions}))
     if allow_match:
         subjects.append(action("observe", {**subject, "match_ref": text}, options))
     return [

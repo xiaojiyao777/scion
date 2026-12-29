@@ -222,3 +222,115 @@ def selected(session, entries):
         for m in session.measurements.values()
         if all(r in copies for r in m.refs)
     )
+
+
+PAIR_GUIDE = (
+    "For a public comparison you may instead choose observe mode compare_sources. "
+    "Choose first_role (base or draft), input_ref, seed, public_args and limits per side. "
+    "This runs both versions under those conditions, each with its own checker and "
+    "first-page read (up to four public actions). An incomplete first side stops the pair. "
+    "Inspect runs and their readback pages. The base is this session's edit base. "
+    "Check feasibility separately. Completion does not establish improvement or change development eligibility. "
+)
+
+
+def pair_enabled(session):
+    ctrl = session.controller
+    return (
+        session.phase == "code"
+        and ctrl.paired_observations
+        and ctrl.observation_enabled
+        and ctrl.matched_observations
+        and ctrl.checker_readback
+    )
+
+
+def first_request(session, raw, draft, revision):
+    """Admission inside the first charged action. Each side still reserves separately."""
+    from scion.observation.service import ReservationUnavailable
+
+    if (
+        not pair_enabled(session)
+        or draft is None
+        or type(revision) is not int
+        or revision < 1
+        or set(raw)
+        != {
+            "action",
+            "mode",
+            "first_role",
+            "input_ref",
+            "seed",
+            "public_args",
+            "limits",
+        }
+        or raw["first_role"] not in ("base", "draft")
+    ):
+        raise ObservationError("REQUEST_INVALID")
+
+    svc = session.service
+    budget = svc.budget
+    # The first action was charged on entry. Don't strand half a pair when
+    # a count alone already rules it out. Time and bytes can still run out.
+    remaining = {
+        "actions": (4, budget.max_actions_per_session - svc.session_actions + 1),
+        "subjects": (2, budget.max_subject_runs - svc.usage["started_subjects"]),
+        "checkers": (2, budget.max_checker_runs - svc.usage["started_checkers"]),
+    }
+    shortages = {
+        key: {"requested": count, "maximum": left}
+        for key, (count, left) in remaining.items()
+        if count > left
+    }
+    if any(item["maximum"] <= 0 for item in shortages.values()):
+        svc.stopped = True
+        raise ObservationError("GLOBAL_RESEARCH_LIMIT")
+    if shortages:
+        raise ReservationUnavailable("compare_sources", shortages)
+    request = dict(raw)
+    request.update(
+        mode="subject_run", source_role=request.pop("first_role"), read_checker=True
+    )
+    return request
+
+
+def _complete_checker_page(run):
+    page = run.get("readback", {})
+    return run.get("ok") and page.get("ok") and page.get("complete")
+
+
+def finish_pair(session, first, draft, revision):
+    """Leave the first scope before charging the independent matched request."""
+    runs = [first]
+    if _complete_checker_page(first):
+        from scion.observation.config import PublicResearchStop
+
+        if session.check_research_stop is not None:
+            session.check_research_stop(session.phase)
+        ctrl = session.controller
+        if ctrl.pair_stop_requested is not None and ctrl.pair_stop_requested():
+            raise PublicResearchStop("EXTERNAL_STOP_REQUESTED", phase=session.phase)
+        if ctrl.failure_reason:
+            raise PublicResearchStop(ctrl.failure_reason, phase=session.phase)
+        other = "draft" if first["source_condition"]["role"] == "base" else "base"
+        runs.append(
+            session.execute(
+                {
+                    "action": "observe",
+                    "mode": "subject_run",
+                    "source_role": other,
+                    "match_ref": first["ref"],
+                    "read_checker": True,
+                },
+                draft=draft,
+                draft_revision=revision,
+            )
+        )
+    complete = len(runs) == 2 and bool(_complete_checker_page(runs[1]))
+    return {
+        "action": "observe",
+        "mode": "compare_sources",
+        "ok": complete,
+        "reason_code": "COMPLETED" if complete else "PAIR_INCOMPLETE",
+        "runs": runs,
+    }

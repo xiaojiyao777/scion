@@ -371,6 +371,8 @@ def compose_campaign_services(
         experiment_protocol=owner._experiment_protocol,
         research_material_imports=research_material_imports,
     )
+    if owner._public_research is not None and owner._public_research.paired_observations:
+        owner._public_research.pair_stop_requested = owner.should_stop
     if owner._public_research is not None and owner._public_research.continuity is not None:
         owner._workspace_service.retain_source = owner._public_research.retain_before_cleanup
     owner._proposal_pipeline = ProposalPipeline(

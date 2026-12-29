@@ -194,7 +194,8 @@ def test_q14_code_cannot_conclude(tmp_path):
     assert c.conclusion is None
 
 
-def make_campaign(tmp_path, monkeypatch, *, warehouse=False, limit=0, cap=50, materials=True, observation=True):
+def make_campaign(tmp_path, monkeypatch, *, warehouse=False, limit=0, cap=50, materials=True, observation=True,
+                  intent="investigation", public_options=None):
     from scion.config.problem import ProtocolConfig, SplitManifest, SeedLedgerConfig
     from scion.problem.loader import load_problem_adapter
     from scion.protocol.experiment import ExperimentProtocol, SeedLedger, SplitManager
@@ -223,8 +224,9 @@ def make_campaign(tmp_path, monkeypatch, *, warehouse=False, limit=0, cap=50, ma
         code_research_limits=CodeResearchLimits(max_turns=16, max_test_files=128),
         resource_envelope=ResourceEnvelope(provider_call_cap=cap, outer_hardwall_sec=600),
         research_input={"current_question": QUESTION, "observations": []},
-        run_intent="investigation", formal_stage_limit=limit,
+        run_intent=intent, formal_stage_limit=limit,
         public_research=config(research_materials_enabled=materials, public_observation_enabled=observation,
+            **(public_options or {}),
             budget=replace(config().budget, max_source_bytes=64 * 1024**2,
                 max_files_per_action=4000, max_storage_bytes=512 * 1024**2)),
         formal_configuration_files=tuple(str(inputs / p) for p in ("protocol.yaml", "split_manifest.yaml", "seed_ledger.yaml")))

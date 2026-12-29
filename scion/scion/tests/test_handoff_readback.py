@@ -48,7 +48,7 @@ def test_c01_recording_and_dependencies():
     legacy = {
         k: v
         for k, v in asdict(old).items()
-        if k not in ("note_readback", "handoff_readback")
+        if k not in ("note_readback", "handoff_readback", "paired_observations")
     }
     assert old.recorded_options() == legacy
     for change in (

@@ -38,6 +38,8 @@ class PublicResearchController:
         self.script_readback = False
         self.read_research_set = False
         self.matched_observations = False
+        self.paired_observations = False
+        self.pair_stop_requested = None
         self.public_abandon_note = False
         self.counterevidence_guidance = False
         self.note_readback = False
@@ -220,6 +222,7 @@ def compose_public_research(*, configuration, adapter, problem_spec, split_manif
         controller.script_readback = config.script_readback
         controller.read_research_set = config.read_research_set
         controller.matched_observations = config.matched_observations
+        controller.paired_observations = config.paired_observations
         controller.public_abandon_note = config.public_abandon_note
         controller.counterevidence_guidance = config.counterevidence_guidance
         controller.note_readback = config.note_readback

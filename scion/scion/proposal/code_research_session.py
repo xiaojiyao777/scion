@@ -28,6 +28,7 @@ from scion.proposal.bounded_research import bounded_json as _bounded_json
 from scion.proposal.bounded_research import nonempty_text as _nonempty_text
 from scion.proposal.bounded_research import require_exact_keys as _require_exact_keys
 from scion.proposal.bounded_research import tool_error as _tool_error
+from scion.proposal.code_decision_notes import DecisionNotes
 from scion.proposal.edit_protocol.source_discovery import (
     all_source_files_from_context,
     read_only_files_from_context,
@@ -302,6 +303,7 @@ class CodeResearchSession:
         ready_raw: Mapping[str, Any] | None = None
         falsifier_rejected_patches: list[ExecutablePatchValue] = []
 
+        notes = DecisionNotes(self._limits.max_decision_note_chars)
         for turn_index in range(self._limits.max_turns):
             context = self._provider_context(
                 approved_hypothesis=approved_hypothesis,
@@ -348,8 +350,10 @@ class CodeResearchSession:
                     "field."
                 ),
             )
+            snapshot = notes.present(snapshot)
             if self._observation is not None:
                 snapshot = self._observation.augment(snapshot)
+            snapshot = notes.offer(snapshot)
             raw = self._call_provider(
                 snapshot,
                 lambda snapshot=snapshot: self._creative.call_code_research_turn(
@@ -357,11 +361,17 @@ class CodeResearchSession:
                 ),
             )
             self._record_action(raw)
+            try:
+                raw, annotation = notes.separate(raw)
+            except ProposalValidationError:
+                self._record_tool_result(_tool_error("code_research_turn", "invalid_decision_note"))
+                continue
             if self._observation is not None:
                 from scion.observation.session import ACTIONS
                 if type(raw.get("action")) is str and raw["action"] in ACTIONS:
                     result = self._observation.execute(raw, draft=draft_patch, draft_revision=draft_revision)
                     self._observation.record_result(self._budget, result)
+                    notes.remember(annotation, result, turn_index, draft_revision)
                     continue
             try:
                 if (
@@ -494,6 +504,7 @@ class CodeResearchSession:
             if command.action == "ready" and result.get("ok") is True:
                 assert ready_patch is not None
                 return deepcopy(ready_patch)
+            notes.remember(annotation, result, turn_index, draft_revision)
 
         final_context = self._provider_context(
             approved_hypothesis=approved_hypothesis,
@@ -514,6 +525,7 @@ class CodeResearchSession:
                 "You cannot supply or alter a patch in this turn."
             ),
         )
+        final_snapshot = notes.present(final_snapshot, final=True)
         if self._observation is not None:
             final_snapshot = self._observation.augment(final_snapshot, actions=False)
         final_raw = self._call_provider(

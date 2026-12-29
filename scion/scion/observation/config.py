@@ -56,9 +56,11 @@ class PublicResearchConfig:
     counterevidence_guidance: bool = False
     note_readback: bool = False
     handoff_readback: bool = False
+    paired_observations: bool = False
 
     def __post_init__(self):
         if (any(type(getattr(self, f.name)) is not bool for f in fields(self) if f.name != "budget")
+                or (self.paired_observations and not (self.matched_observations and self.checker_readback))
                 or (self.handoff_readback and not self.matched_observations)
                 or ((self.code_evidence_guidance or self.early_code_abandon or self.note_readback
                      or self.matched_observations or self.counterevidence_guidance
@@ -74,7 +76,7 @@ class PublicResearchConfig:
     def recorded_options(self):
         # The configuration file itself consumes storage and affects the next prompt.
         options = asdict(self)
-        for key in READ_OPTIONS:
+        for key in (*READ_OPTIONS, "paired_observations"):
             if not options[key]:
                 del options[key]
         if not any(options[k] for k in INQUIRY_OPTIONS):
@@ -94,7 +96,7 @@ def normalize_public_research(value):
         required = set(value) - {
             "link_research_notes", "group_source_rows", "code_evidence_guidance", "early_code_abandon",
             "bounded_subject_diagnostics", "checker_readback", "script_readback",
-            "read_research_set", *INQUIRY_OPTIONS, *READ_OPTIONS,
+            "read_research_set", "paired_observations", *INQUIRY_OPTIONS, *READ_OPTIONS,
         }
         if required not in (
             {"public_observation_enabled", "research_materials_enabled"},

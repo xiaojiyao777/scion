@@ -38,6 +38,7 @@ class CodeResearchLimits:
     max_tool_result_chars: int = 200_000
     max_transcript_chars: int | None = None
     max_hypothesis_candidates: int = 1
+    max_decision_note_chars: int = 0
 
     def __post_init__(self) -> None:
         _bounded_int(
@@ -45,6 +46,9 @@ class CodeResearchLimits:
             field="max_hypothesis_candidates",
             minimum=1,
             maximum=2,
+        )
+        _bounded_int(
+            self.max_decision_note_chars, field="max_decision_note_chars", minimum=0, maximum=2_000
         )
         _bounded_int(self.max_turns, field="max_turns", minimum=1, maximum=64)
         _bounded_int(
@@ -167,6 +171,8 @@ class CodeResearchLimits:
 
     def to_primitive(self) -> dict[str, int | None]:
         return {
+            **({"max_decision_note_chars": self.max_decision_note_chars}
+               if self.max_decision_note_chars else {}),
             "max_hypothesis_candidates": self.max_hypothesis_candidates,
             "max_turns": self.max_turns,
             "max_read_calls": self.max_read_calls,
@@ -199,6 +205,7 @@ def normalize_code_research_limits(value: Any) -> CodeResearchLimits:
     if not isinstance(value, Mapping):
         raise TypeError("code research limits must be a mapping")
     allowed = {
+        "max_decision_note_chars",
         "max_hypothesis_candidates",
         "max_turns",
         "max_read_calls",
