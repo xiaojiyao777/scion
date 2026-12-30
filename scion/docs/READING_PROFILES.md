@@ -4,6 +4,7 @@
 
 |任务|从这里开始|何时继续深入|
 |---|---|---|
+|P6 核对实际输入与后续订单出现时点|[设计与验收](../design/v0.5/v0.5-p6-followup.md)和[六条离线轨迹](experiments/v0.5/v05-p6-followup-offline-20261230.md)|查[输入与交接](../experiments/v0.5/p6_followup/lineage.md)、[复测来源](../experiments/v0.5/p6_followup/matching.md)和[双评口径](../experiments/v0.5/p6_followup/assessment.md)。先核资格、实收和本人预期，再核行动。|
 |P6 六槽订单与解释边界|[独立双评及复盘](experiments/v0.5/v05-p6-scope-postrun-20261230.md)与[冻结记录](experiments/v0.5/v05-p6-scope-launch-20261229.md)|[研究设计](../experiments/v0.5/p6_scope_live/design.md)、[双评口径](../experiments/v0.5/p6_scope_review/review.md)及[只读复核](../experiments/v0.5/p6_scope_audit/recheck.py)。分开看主动发现、指定条件、H→C 和实际输入。|
 |P6 同稿后续订单与反证|[机制与验收](../design/v0.5/v0.5-p6-boundary.md)、[两题离线结果](experiments/v0.5/v05-p6-boundary-offline-20261229.md)|查[H→C 交接](../experiments/v0.5/p6_boundary/continuity.md)、[八条脚本与实物负控](../experiments/v0.5/p6_boundary/README.md)。区分自选发现、反向实收与脚本响应。|
 |P6 八槽公开诊断|[双评与分析](experiments/v0.5/v05-p6-choice-factorial-postrun-20261229.md)、[执行与校准](experiments/v0.5/v05-p6-choice-factorial-launch-20261229.md)|核[独立评审口径](../experiments/v0.5/p6_choice_factorial/review.md)与[对照复算](../experiments/v0.5/p6_choice_factorial_review/README.md)，分开看获准、反证实收和自主改判|

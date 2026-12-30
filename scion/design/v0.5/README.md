@@ -1,11 +1,12 @@
 # Scion v0.5 持续算法研究设计
 
-2026-12-27 · [状态与原件](../../docs/status/current-state.md) · [下一步工作](../../TASK.md) · [机制复盘](../../docs/planning/v0.5/v05-research-review-and-p6-next-20261213.md)
+2026-12-30 · [状态与原件](../../docs/status/current-state.md) · [下一步工作](../../TASK.md) · [机制复盘](../../docs/planning/v0.5/v05-research-review-and-p6-next-20261213.md)
 
 **围绕持续算法问题，自主观察、实验、修正解释，再决定是否提交正式 H/C。** P0–P4 和 P5c 已接入，O/M 默认关闭。P5 已取得 E2 见证。P6 和 P7 具备评测工具，正式机制效果和独立算法收益尚未验收。下列设计保留起草时的假设与约束，进度以当前证据为准。
 
 ## 本轮离线设计与验收
 
+- [实测输入与后续订单出现的时点](v0.5-p6-followup.md)定义自选比对与首位 C 首次可交时的普通订单交付。[旧订单核对和两题六条脚本](../../docs/experiments/v0.5/v05-p6-followup-offline-20261230.md)均已完成。
 - [同一可提交稿的后续订单对照](v0.5-p6-boundary.md)分开核主动发现、面对反证的决定、H 命题的交接和 C 的实际承接。[两题离线验收](../../docs/experiments/v0.5/v05-p6-boundary-offline-20261229.md)已完成。
 - [实测后的研究选择](v0.5-p6-research-choice.md)及[评价校准](v0.5-p6-research-decision-assessment.md)分开核实测前取舍、实际提交或修订、严格改判和对相反结果的反应。[时序复盘](../../docs/experiments/v0.5/v05-p6-ready-audit-20261229.md)和[离线验收](../../docs/experiments/v0.5/v05-p6-research-choice-offline-20261229.md)说明为何保留即时 ready。
 - [研究判断与正式三臂](v0.5-p6-research-continuity.md)分别核对[本人判断](v0.5-p6-judgment-persistence.md)、[跨角色验证](v0.5-p6-cross-role-evidence.md)和[自愿发表](v0.5-p6-voluntary-publication.md)，沿用 E3 原主终点。[离线结果和正式 pilot 准备](../../docs/experiments/v0.5/v05-p6-research-continuity-offline-20261227.md)

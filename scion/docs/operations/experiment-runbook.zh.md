@@ -4,6 +4,8 @@
 
 2026-12-30 北京时间 · [项目入口](../../../AGENTS.md) · [当前状态](../status/current-state.md) · [实验索引](../experiments/v0.5/README.md)
 
+[P6 输入比对与后续单交付](../experiments/v0.5/v05-p6-followup-offline-20261230.md)已完成离线演练。用[只读审核](../../experiments/v0.5/p6_followup/audit.py)核六条轨迹。复现演练另用新空目录，禁止把脚本回复或微型首筛计入实证。旧 04 独立检查的第二稿补项仅属主单。
+
 [P6 六槽订单](../experiments/v0.5/v05-p6-scope-postrun-20261230.md)已完整结算、两读封卷。按[只读复核](../experiments/v0.5/v05-p6-scope-postrun-20261230.md#只读复核)检查原件、两份独立票和 04 的输入、实收与复测。不要重新准备、探针、派发、制卷或改票。保留甲首份终票的引用格式拒绝和更正，以及 04 已更正输入未重新测量、评审投影缺项的证据。
 
 [同稿后续订单的离线验收](../experiments/v0.5/v05-p6-boundary-offline-20261229.md)已完成。按[只读复核](../../experiments/v0.5/p6_boundary/README.md)对账脚本矩阵、反向检查页与旧槽交接。复现用新空目录。不得把内存交换的页当原件、给旧槽补评，或把微型首筛计入正式样本。
@@ -122,6 +124,8 @@ df -i .
 [提交前的可选研究](../../design/v0.5/v0.5-p6-research-choice.md)适用于已有 C 普通轮，正式与调查模式均可独立开启。旧配置不变。两项均不产生提交义务。
 
 - `--code-research-limits` 的 `max_decision_note_chars` 默认为 0。设为 1–2000 后，C 可在已提供的 revise、test_patch、observe、ready 动作顶层带 `decision_note`。查原响应与后续本人用户区。成功 ready 当场结束，不能要求下一轮回读。私有文字不会自动发表。
+- `--public-research` 的 `compare_inputs=true` 要求 O。H/C 自选两个可见 input 地址按先后比较。成功和拒绝都耗一个公开动作，原件合计及完整差异各须满足单读限制。结果只给结构差异，题方另核哪些字段影响业务。核对比较回执与真实实测输入，改写不等于重测。
+- 同一配置可独立提供 `followup_input`，值为事先固定的公开 JSON 对象原文字符串。要求开启 O，采用 investigation，正式阶段额度大于零，并通过题侧输入校验。先在题侧查正式数据与历史排除，确保初始题面、fixture 和导入材料未含后续单。原文留存于 campaign 根目录 `followup_input.json`，不放进公开配置。首位 C 首个可交普通请求起，核操作者原文、公开材料和用户数据 `followup_input` 与 `followup_input_ref` 对应。仅披露一次，当前 C 普通轮持续可见。发布后沿用共享输入权限。首次无合格稿或只剩终选不补发。披露不扣作者动作，计材料和主机开销。区分未到达、失败请求、实收、主动比较和实际重测。两项默认关闭，详见[接口与失败路由](../../design/v0.5/v0.5-p6-followup.md)。
 - `--public-research` 的 `paired_observations=true` 要求 O、`matched_observations`、`checker_readback`。C 有稿后可选 observe 的 `compare_sources`，按 `first_role` 顺序各调用一次 subject_run，分别自动读取一页 checker。动作上限四，主体和检查各二。对照两份原生请求及实物和下一成功请求中 `runs` 的两份读取页。若 `PAIR_INCOMPLETE`，先查哪一侧实际执行、是否截断，缺页或状态不可作完整对照。停止时保留已执行部分，不重开终态。只读复核必须按对应版本解析。
 
 采用[代码决定扩展](../planning/v0.5/v05-p6-code-choice-design-20261214.md)时，在 `--public-research` 指向的配置内分别记录下列布尔值。省略均为 false。启用任一要求 `public_observation_enabled=true`、`--run-intent investigation` 和正的 `--formal-stage-limit`。M 独立。类型错误、缺少 O 或运行模式不合适会在派发前报 `OBS_CONFIG_INVALID`。旧批按其原配置复核。
