@@ -39,6 +39,8 @@ class PublicResearchController:
         self.read_research_set = False
         self.matched_observations = False
         self.paired_observations = False
+        self.compare_inputs = False
+        self.followup_input = None
         self.pair_stop_requested = None
         self.public_abandon_note = False
         self.counterevidence_guidance = False
@@ -69,6 +71,9 @@ class PublicResearchController:
         self.service.forbidden_files = self.exclusions(Path(source_root))
         self.active = PublicResearchSession(self, phase=phase, source_root=Path(source_root),
             initial_source=initial_source, approved_hypothesis=deepcopy(approved_hypothesis), handoff=handoff, branch=branch)
+        if phase == "code":
+            # Only the first C can release this input. No replacement attempt.
+            self.active.pending_input, self.followup_input = self.followup_input, None
         try:
             with self.service.account_host_work():
                 if self.continuity is not None:
@@ -223,6 +228,7 @@ def compose_public_research(*, configuration, adapter, problem_spec, split_manif
         controller.read_research_set = config.read_research_set
         controller.matched_observations = config.matched_observations
         controller.paired_observations = config.paired_observations
+        controller.compare_inputs = config.compare_inputs
         controller.public_abandon_note = config.public_abandon_note
         controller.counterevidence_guidance = config.counterevidence_guidance
         controller.note_readback = config.note_readback
@@ -235,7 +241,19 @@ def compose_public_research(*, configuration, adapter, problem_spec, split_manif
                 spec=service.spec, destination=Path(directory),
                 copier=SourceCopier(forbidden_files=controller.exclusions(Path(source_root)),
                     max_files=config.budget.max_files_per_action, max_bytes=config.budget.max_source_bytes))
-        service._json(service.materials.root / "configuration.json", config.recorded_options())
+        options = config.recorded_options()
+        if config.followup_input is not None:
+            # Keep even the size of the pending input out of public storage usage.
+            with service.account_host_work():
+                try:
+                    raw = options.pop("followup_input").encode("utf-8")
+                except UnicodeError:
+                    raise PublicResearchStop("OBS_CONFIG_INVALID") from None
+                if len(raw) > config.budget.max_read_bytes:
+                    raise PublicResearchStop("OBS_CONFIG_INVALID")
+                provider.validate_input(service._decode(raw))
+                controller.followup_input = raw
+        service._json(service.materials.root / "configuration.json", options)
         if config.research_materials_enabled:
             from scion.observation.continuity import ResearchContinuity
             with service.account_host_work():

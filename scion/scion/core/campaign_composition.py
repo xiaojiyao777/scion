@@ -373,6 +373,14 @@ def compose_campaign_services(
     )
     if owner._public_research is not None and owner._public_research.paired_observations:
         owner._public_research.pair_stop_requested = owner.should_stop
+    if owner._public_research is not None and owner._public_research.followup_input is not None:
+        from scion.observation.config import PublicResearchStop
+
+        try:
+            with (Path(campaign_dir) / "followup_input.json").open("xb") as out:
+                out.write(owner._public_research.followup_input)
+        except OSError:
+            raise PublicResearchStop("PERSISTENCE_ERROR") from None
     if owner._public_research is not None and owner._public_research.continuity is not None:
         owner._workspace_service.retain_source = owner._public_research.retain_before_cleanup
     owner._proposal_pipeline = ProposalPipeline(

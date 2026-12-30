@@ -352,7 +352,7 @@ class CodeResearchSession:
             )
             snapshot = notes.present(snapshot)
             if self._observation is not None:
-                snapshot = self._observation.augment(snapshot)
+                snapshot = self._observation.augment(snapshot, can_submit=ready_patch is not None)
             snapshot = notes.offer(snapshot)
             raw = self._call_provider(
                 snapshot,
@@ -367,8 +367,8 @@ class CodeResearchSession:
                 self._record_tool_result(_tool_error("code_research_turn", "invalid_decision_note"))
                 continue
             if self._observation is not None:
-                from scion.observation.session import ACTIONS
-                if type(raw.get("action")) is str and raw["action"] in ACTIONS:
+                from scion.observation.session import is_public_action
+                if is_public_action(self._observation, raw.get("action")):
                     result = self._observation.execute(raw, draft=draft_patch, draft_revision=draft_revision)
                     self._observation.record_result(self._budget, result)
                     notes.remember(annotation, result, turn_index, draft_revision)

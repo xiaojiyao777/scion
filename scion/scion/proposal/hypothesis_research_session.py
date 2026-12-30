@@ -493,8 +493,8 @@ class HypothesisResearchSession:
             handoff_refs = []
             handoff_options = {}
             if self._observation is not None:
-                from scion.observation.session import ACTIONS
-                if type(raw.get("action")) is str and raw["action"] in ACTIONS:
+                from scion.observation.session import is_public_action
+                if is_public_action(self._observation, raw.get("action")):
                     result = self._observation.execute(raw)
                     self._observation.record_result(self._budget, result)
                     continue

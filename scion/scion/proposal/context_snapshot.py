@@ -193,7 +193,8 @@ def validate_public_research_projection(context, *, phase):
     if keys != expected:
         raise ValueError("incomplete public research projection")
     capability = context["public_observation"]
-    if type(capability) is not dict or set(capability) - {"research_run", "reservation_bounds"} != {
+    followup = {"followup_input_ref", "followup_input"}
+    if type(capability) is not dict or set(capability) - followup - {"research_run", "reservation_bounds"} != {
         "schema_version", "phase", "input_description", "args_description", "limits",
         "usage", "remaining_actions", "tool_results", "observation_enabled", "materials_enabled",
     } or capability["phase"] != phase or capability["schema_version"] != 1:
@@ -240,6 +241,17 @@ def validate_public_research_projection(context, *, phase):
                 or "\\" in ref or ref in refs or type(entry["bytes"]) is not int or entry["bytes"] < 0):
             raise ValueError("invalid research material reference")
         refs.add(ref)
+    if followup.intersection(capability):
+        ref = capability.get("followup_input_ref")
+        text = capability.get("followup_input")
+        run = capability.get("research_run", {})
+        if (phase != "code" or not capability["observation_enabled"]
+                or run.get("run_intent") != "investigation" or not run["formal_submission_allowed"]
+                or type(text) is not str or not text or type(ref) is not str
+                or not any(entry == {"ref": ref, "kind": "input", "phase": "public",
+                                     "bytes": len(text.encode("utf-8")), "source_condition": None}
+                           for entry in entries)):
+            raise ValueError("invalid followup input projection")
     if phase == "code":
         handoff = context["research_handoff"]
         if type(handoff) is not list or any(type(ref) is not str or ref not in refs for ref in handoff):

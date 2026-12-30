@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import tempfile
 
-from scion.observation import matched_observations, research_set
+from scion.observation import input_comparison, matched_observations, research_set
 from scion.observation.config import PublicResearchStop, TERMINAL_REASONS
 from scion.observation.material_prompt import render_public_data
 from scion.observation.sandbox import RunLimits
@@ -38,6 +38,13 @@ class ResearchHandoff:
     measurements: tuple[matched_observations.Measurement, ...] = ()
 
 
+def is_public_action(session, action):
+    """Leave unsupported actions on the original proposal validation path."""
+    return type(action) is str and (
+        action in ACTIONS or (action == "compare_inputs" and session.controller.compare_inputs)
+    )
+
+
 def _keys(raw, required, optional=()):
     if type(raw) is not dict or not set(required) <= set(raw) or set(raw) - set(required) - set(optional):
         raise ObservationError("REQUEST_INVALID")
@@ -63,6 +70,8 @@ class PublicResearchSession:
         self.results = []
         self.closed = False
         self.handoff = None
+        self.pending_input = None
+        self.followup = None
         self.conclusion = None
         self.research_context = None
         self.check_research_stop = None
@@ -277,6 +286,9 @@ class PublicResearchSession:
     def _execute(self, raw, *, draft, draft_revision):
         action = raw.get("action")
         svc = self.service
+        if action == "compare_inputs" and self.controller.compare_inputs:
+            _keys(raw, {"action", "refs"})
+            return input_comparison.compare(self, raw["refs"])
         if action == "write_research":
             optional = {"supersedes_ref"}
             if self._linked_notes and raw.get("kind") == "note":
@@ -473,10 +485,31 @@ class PublicResearchSession:
         except KeyboardInterrupt:
             raise PublicResearchStop("USER_INTERRUPTED", phase=self.phase) from None
 
-    def augment(self, snapshot, *, actions=True):
+    def _release_input(self):
+        """Publish the preselected input once, separately from any author action."""
+        raw = self.pending_input
+        try:
+            ref = self.service.materials.append("input", raw)
+            entry = {"ref": ref, "kind": "input", "phase": "public",
+                     "bytes": len(raw), "source_condition": None}
+            self.entries.append(entry)
+            self.persist_index()
+        except ObservationError as exc:
+            raise PublicResearchStop(exc.reason_code, phase=self.phase) from None
+        except OSError:
+            raise PublicResearchStop("PERSISTENCE_ERROR", phase=self.phase) from None
+        self.controller.fixtures.append(deepcopy(entry))
+        self.followup = {"followup_input_ref": ref, "followup_input": raw.decode("utf-8")}
+        self.pending_input = None
+
+    def augment(self, snapshot, *, actions=True, can_submit=False):
         if self.check_research_stop is not None:
             self.check_research_stop(self.phase)
         with self.service.account_host_work():
+            if (actions and can_submit and self.pending_input is not None
+                    and self.phase == "code" and not self.closed and not self.service.stopped
+                    and self.investigation and self.formal_submission_allowed):
+                self._release_input()
             result = self._augment(snapshot, actions=actions)
         if self.service.stopped:
             raise PublicResearchStop("GLOBAL_RESEARCH_LIMIT", phase=self.phase)
@@ -578,6 +611,8 @@ class PublicResearchSession:
                 mode: svc.reservation_bounds(mode) for mode in ("subject_run", "analysis")}
         if self.research_context is not None:
             extra["public_observation"]["research_run"] = self.research_context()
+        if actions and self.followup is not None:
+            extra["public_observation"].update(self.followup)
         validate_public_research_projection(extra, phase=self.phase)
         extra = _freeze_and_validate(extra, path="$", active_ids=set()).to_primitive()
         context = snapshot.structured_context
@@ -591,6 +626,14 @@ class PublicResearchSession:
                 extra["research_material_index"]))
             tool["input_schema"]["oneOf"].append(research_set.read_schema(svc.budget))
         if actions:
+            if self.controller.compare_inputs:
+                tool["input_schema"]["oneOf"].append(deepcopy(input_comparison.SCHEMA))
+                set_guide += input_comparison.GUIDE
+            if self.followup is not None:
+                set_guide += (
+                    "An additional public input is available as followup_input and "
+                    "followup_input_ref. It is ordinary input data. Its use is optional. "
+                )
             max_links = svc.budget.max_collection_items if self._linked_notes else None
             offer_pair = (matched_observations.pair_enabled(self)
                           and "latest_draft_patch" in context.get("code_research", {}))
