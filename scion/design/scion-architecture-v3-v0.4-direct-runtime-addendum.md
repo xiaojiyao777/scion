@@ -55,6 +55,11 @@ the current base and draft with existing public tools. Both are optional.
 An accepted ready still exports the exact tested draft immediately. The
 comparison neither runs nor overrides a development check.
 
+The [2026-12-30 input options](v0.5/v0.5-p6-followup.md) allow comparison
+of two visible public inputs and, independently, a preselected public input
+on the first ordinary turn where the first C can submit. No extra call,
+selection by effect, mandatory test or delayed ready is introduced.
+
 V3 is the sole architecture authority for component ownership and control
 boundaries. This addendum records the smaller v0.4 runtime selected after the
 warehouse/CVRP experiment audit. It prevents old implementation examples from
